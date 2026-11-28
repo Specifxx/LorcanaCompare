@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "lorcana",
- "generatedAt": "2026-11-27T16:50:20.636Z",
+ "generatedAt": "2026-11-28T15:41:00.439Z",
  "links": {
   "US": {
    "deals": "https://www.lorcanacompare.com/black-friday",
@@ -19,7 +19,7 @@
    "currency": "USD",
    "store": "Minted TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723336_200w.jpg",
-   "refCents": 29258,
+   "refCents": 29134,
    "refLabel": "TCGplayer market price",
    "savingPct": 51
   },
@@ -33,23 +33,9 @@
    "currency": "USD",
    "store": "Lazarus Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723343_200w.jpg",
-   "refCents": 11326,
+   "refCents": 11328,
    "refLabel": "TCGplayer market price",
    "savingPct": 34
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Hyperia City Gift Box - Beast",
-   "url": "https://www.lorcanacompare.com/card/disney-lorcana-hyperia-city-gift-box-beast",
-   "cents": 3699,
-   "currency": "USD",
-   "store": "Many Realms",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/719729_200w.jpg",
-   "refCents": 5400,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 31
   },
   {
    "kind": "deal",
@@ -75,7 +61,7 @@
    "currency": "USD",
    "store": "Gnome Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/555130_200w.jpg",
-   "refCents": 14769,
+   "refCents": 14905,
    "refLabel": "TCGplayer market price",
    "savingPct": 14
   },
@@ -89,9 +75,23 @@
    "currency": "USD",
    "store": "Galactic Toys & Collectibles",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/482411_200w.jpg",
-   "refCents": 39545,
+   "refCents": 39441,
    "refLabel": "TCGplayer market price",
-   "savingPct": 12
+   "savingPct": 11
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Attack of the Vine! Booster Box",
+   "url": "https://www.lorcanacompare.com/card/disney-lorcana-attack-of-the-vine-booster-box",
+   "cents": 15999,
+   "currency": "USD",
+   "store": "On-Board Gaming",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/690384_200w.jpg",
+   "refCents": 17488,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 9
   },
   {
    "kind": "preorder",
