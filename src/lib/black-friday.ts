@@ -61,6 +61,19 @@ export type HolidayEvent = "black-friday" | "cyber-monday";
 export const EVENT_NAME: Record<HolidayEvent, string> = { "black-friday": "Black Friday", "cyber-monday": "Cyber Monday" };
 
 /**
+ * Title candidates for the two holiday pages, longest first (`fitTitle` takes the first that fits 60). Led by today's real
+ * US deal count and best saving (2026-11-28, page scorecard 23 Nov: /cyber-monday at position 6.6 with 0 clicks under a
+ * 72-character "Store Prices Compared" title Google cut). No deals today keeps the plain title: never an invented saving.
+ */
+export function holidayTitleCandidates(event: HolidayEvent, year: number, game: string, deals: number, best: number): string[] {
+  const head = `${game} ${EVENT_NAME[event]} Deals ${year}`;
+  const plain = event === "black-friday" ? `${head}: Store Prices Under TCGplayer` : `${head}: Store Prices Compared`;
+  if (deals <= 0 || best <= 0) return [plain, head];
+  const n = `${deals} ${deals === 1 ? "Deal" : "Deals"}`;
+  return [`${head}: ${n}, Up to ${best}% Off`, `${head}: Up to ${best}% Off`, `${game} ${EVENT_NAME[event]} ${year}: Up to ${best}% Off`, head];
+}
+
+/**
  * The one-line strip under the header on every page, and the nav link beside it (DECISIONS.md, "Black Friday
  * strip", 2026-11-07): Black Friday from 1 November to the Saturday after it, then Cyber Monday to the day
  * after Cyber Monday, then nothing (the homepage keeps linking both until a week after). A link in the server
