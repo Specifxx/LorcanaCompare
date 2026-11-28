@@ -40,11 +40,11 @@ test("the strip shows Black Friday from 1 November, then Cyber Monday, then noth
 
 test("holiday titles lead with today's real deal count and best saving, and fit 60 characters", async () => {
   const { holidayTitleCandidates } = await import("../src/lib/black-friday");
-  const cm = holidayTitleCandidates("cyber-monday", 2026, "Lorcana", 37, 42);
-  assert.equal(cm[0], "Lorcana Cyber Monday Deals 2026: 37 Deals, Up to 42% Off");
+  const cm = holidayTitleCandidates("cyber-monday", 2026, "Acme", 37, 42);
+  assert.equal(cm[0], "Acme Cyber Monday Deals 2026: 37 Deals, Up to 42% Off");
   assert.ok(cm[0].length <= 60);
-  assert.equal(holidayTitleCandidates("black-friday", 2026, "Lorcana", 1, 15)[0], "Lorcana Black Friday Deals 2026: 1 Deal, Up to 15% Off");
+  assert.equal(holidayTitleCandidates("black-friday", 2026, "Acme", 1, 15)[0], "Acme Black Friday Deals 2026: 1 Deal, Up to 15% Off");
   // No deals: the plain title, never a saving we cannot show.
-  assert.deepEqual(holidayTitleCandidates("cyber-monday", 2026, "Lorcana", 0, 0)[0], "Lorcana Cyber Monday Deals 2026: Store Prices Compared");
-  assert.ok(!holidayTitleCandidates("black-friday", 2026, "Lorcana", 5, 0).some((t) => t.includes("% Off")));
+  assert.deepEqual(holidayTitleCandidates("cyber-monday", 2026, "Acme", 0, 0)[0], "Acme Cyber Monday Deals 2026: Store Prices Compared");
+  assert.ok(!holidayTitleCandidates("black-friday", 2026, "Acme", 5, 0).some((t) => t.includes("% Off")));
 });
