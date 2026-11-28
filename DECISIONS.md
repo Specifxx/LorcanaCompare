@@ -2960,3 +2960,11 @@ shipping on Direct orders over $50, help.tcgplayer.com "Buying from TCGplayer Di
 code, credit or countdown (`tests/offer-calendar.test.ts`). The card keeps its rules: once a visit, the visit's one prompt slot,
 never while typing; after the sale its ✕ keeps it away for 7 days instead of for good. Both re-read the clock in the browser, so the
 switch needs no build. Change a partner line only after reading its page again.
+
+## 2026-11-28 — Holiday page titles lead with today's deal count and best saving
+
+The 23 Nov page scorecard put /cyber-monday at position 6.6 with 0 clicks under "Lorcana Cyber Monday Deals 2026: Store Prices
+Compared | Lorcana Compare" (72 characters, cut by Google). Both holiday pages now take their title from
+`holidayTitleCandidates` (`lib/black-friday.ts`) through `fitTitle`: "Lorcana Cyber Monday Deals 2026: 93 Deals, Up to 51% Off",
+counted from the same US `saleDealRows` the page's lede counts, so the title never claims a deal the page does not show. The
+description leads with the same numbers. No deals today keeps the plain title; a saving is never invented. h1 and URL unchanged.

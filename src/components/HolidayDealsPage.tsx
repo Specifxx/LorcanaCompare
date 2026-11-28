@@ -6,10 +6,10 @@ import { meta } from "@/lib/data";
 import { SaleDeals } from "@/components/SaleDeals";
 import { SaleNav } from "@/components/SaleNav";
 import { saleDealRows } from "@/lib/sale-deals-data";
-import { blackFriday, cyberMonday, EVENT_NAME, holidayFaq, longDate, seasonYear, type HolidayEvent } from "@/lib/black-friday";
+import { blackFriday, cyberMonday, EVENT_NAME, holidayFaq, holidayTitleCandidates, longDate, seasonYear, type HolidayEvent } from "@/lib/black-friday";
 import { listRegions } from "@/lib/sale-seasons";
 import { FamilyCluster } from "@/components/FamilyCluster";
-import { fitDescription } from "@/lib/seo-title";
+import { fitDescription, fitTitle } from "@/lib/seo-title";
 import { IN } from "@/components/SaleSeasonPage";
 import { postsAbout } from "@/lib/posts";
 import type { Market } from "@/lib/site-types";
@@ -29,16 +29,21 @@ function regions(): string {
 
 export function holidayMetadata(event: HolidayEvent): Metadata {
   const year = seasonYear(today());
+  // The same US rows the page's lede counts, so the title never claims a deal the page does not show.
+  const us = saleDealRows(event).filter((r) => r.market === "US");
+  const best = Math.max(0, ...us.map((r) => Math.max(r.tcg?.pct ?? 0, r.median?.pct ?? 0)));
+  const title = fitTitle(holidayTitleCandidates(event, year, SITE.gameShort, us.length, best));
+  const lead = us.length && best ? `${us.length} US ${SITE.gameShort} deals today, up to ${best}% off, from ${SITE.stores.length} stores.` : null;
   if (event === "black-friday") {
     return {
-      title: `${SITE.gameShort} Black Friday Deals ${year}: Store Prices Under TCGplayer`,
-      description: fitDescription(`Black Friday and Cyber Monday ${year} ${SITE.game} deals: sealed product and cards that ${SITE.stores.length} stores sell under TCGplayer's market price today, updated every day.`),
+      title,
+      description: fitDescription(lead ? `${lead} Black Friday and Cyber Monday ${year} sealed and card prices under TCGplayer's, updated daily.` : `Black Friday and Cyber Monday ${year} ${SITE.game} deals: sealed product and cards that ${SITE.stores.length} stores sell under TCGplayer's market price today, updated every day.`),
       ...canon("/black-friday"),
     };
   }
   return {
-    title: `${SITE.gameShort} Cyber Monday Deals ${year}: Store Prices Compared`,
-    description: fitDescription(`Cyber Monday ${year} ${SITE.game} deals: booster boxes, sealed product and cards that ${SITE.stores.length} online stores sell under TCGplayer's market price today, updated every day.`),
+    title,
+    description: fitDescription(lead ? `${lead} Cyber Monday ${year} booster boxes, sealed and cards under TCGplayer's price, updated daily.` : `Cyber Monday ${year} ${SITE.game} deals: booster boxes, sealed product and cards that ${SITE.stores.length} online stores sell under TCGplayer's market price today, updated every day.`),
     ...canon("/cyber-monday"),
   };
 }
