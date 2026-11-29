@@ -2981,3 +2981,10 @@ credit, 11PM New York time on 30 Nov, from its Impact affiliate email of 17 Nov 
 link, affiliate tags untouched, `prefers-reduced-motion` stops the movement. One deliberate exception to "closed for good": the earlier
 ✕ does not keep THIS card away, because the final push is a new message; its own ✕ keeps it away for six hours. The offer calendar
 takes over after the sale as before. The files can lose the last-chance code after 1 Dec. `tests/bf-mode.test.ts`.
+## 2026-11-29 — Unpriced pre-order sealed pages are noindex until a store or TCGplayer prices them
+
+The 23 Nov page scorecard listed /card/disney-lorcana-into-the-inkdark-booster-pack (pre-order, position 63). All eight Into the Inkdark
+products (release 5 Feb 2027, 68 days out) have no TCGplayer price and no store listing, so they were a template with a name in it.
+`cardAsksIndex` (`lib/indexing.ts`) now keeps a sealed product in an upcoming set out of the index and the sitemap while it has neither,
+unless search already finds it. The first store listing or TCGplayer price flips it back automatically. The set page and /preorders
+page are unchanged; singles in upcoming sets keep their reveal-week rule. Nothing deleted, no URL changed.
