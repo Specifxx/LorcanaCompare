@@ -2988,3 +2988,13 @@ products (release 5 Feb 2027, 68 days out) have no TCGplayer price and no store 
 `cardAsksIndex` (`lib/indexing.ts`) now keeps a sealed product in an upcoming set out of the index and the sitemap while it has neither,
 unless search already finds it. The first store listing or TCGplayer price flips it back automatically. The set page and /preorders
 page are unchanged; singles in upcoming sets keep their reveal-week rule. Nothing deleted, no URL changed.
+
+## 2026-11-30 — The offer calendar knows the year's named shopping days (owner)
+
+Bill (2026-11-30): "make sure we are prepared for these". `offerPhase` (lib/offer-calendar.ts, the same file in every site) now
+names the shopping days that have a fixed rule: Black Friday to Cyber Monday (from 2027, the day after the fourth Thursday of
+November; the year BF_MODE runs TCGplayer's own sale it keeps the slot), Green Monday (second Monday of December), Boxing Day,
+Lunar New Year (published dates in `LUNAR_NEW_YEAR`), Valentine's Day (9 to 14 February) and Singles Day (11 November). The
+chip and the TCGplayer card's headline follow it; the words still claim only TCGplayer's standing offer. A sale whose dates its
+organiser announces each year (Prime Day, Click Frenzy, EOFY, a partner's own promotion) is never guessed: a standing weekly
+watch adds it as a site's OfferEvent or a new BF_MODE once it is published.
