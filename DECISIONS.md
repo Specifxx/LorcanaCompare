@@ -2969,6 +2969,18 @@ Compared | Lorcana Compare" (72 characters, cut by Google). Both holiday pages n
 counted from the same US `saleDealRows` the page's lede counts, so the title never claims a deal the page does not show. The
 description leads with the same numbers. No deals today keeps the plain title; a saving is never invented. h1 and URL unchanged.
 
+## 2026-11-30: LAST CHANCE on TCGplayer's final day (owner: "make it bright and flashy, very urgent")
+
+Cyber Monday in Sydney (owner, 2026-11-30): "a pop-up on all our websites … last day to get 10% store credit for every TCG player
+purchase … moving … last chance, last chance". From 2026-11-29T20:00Z (`BF_MODE.lastChance`) to the sale's end (04:00Z 1 Dec) the
+existing TCGplayer card (`TcgSalePopup`) turns into the LAST CHANCE card: a red scrolling "LAST CHANCE" marquee, a flashing border, a
+"Sale ends in 31h 05m 09s" countdown that ticks off the real clock and removes the card at zero, and TCGplayer's own two or three
+tagged links. The bar's chip flashes LAST CHANCE on the sites that carry the sale link. Facts claimed are only TCGplayer's own (10% store
+credit, 11PM New York time on 30 Nov, from its Impact affiliate email of 17 Nov and its banners). It keeps every UX rule: once a visit
+(the same prompt slot), never while the visitor is typing (opens 5 s in rather than 9), no backdrop, nothing moved, no eBay or Amazon
+link, affiliate tags untouched, `prefers-reduced-motion` stops the movement. One deliberate exception to "closed for good": the earlier
+✕ does not keep THIS card away, because the final push is a new message; its own ✕ keeps it away for six hours. The offer calendar
+takes over after the sale as before. The files can lose the last-chance code after 1 Dec. `tests/bf-mode.test.ts`.
 ## 2026-11-29 — Unpriced pre-order sealed pages are noindex until a store or TCGplayer prices them
 
 The 23 Nov page scorecard listed /card/disney-lorcana-into-the-inkdark-booster-pack (pre-order, position 63). All eight Into the Inkdark
