@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "lorcana",
- "generatedAt": "2026-11-28T15:41:00.439Z",
+ "generatedAt": "2026-11-29T15:43:05.430Z",
  "links": {
   "US": {
    "deals": "https://www.lorcanacompare.com/black-friday",
@@ -61,9 +61,9 @@
    "currency": "USD",
    "store": "Gnome Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/555130_200w.jpg",
-   "refCents": 14905,
+   "refCents": 15001,
    "refLabel": "TCGplayer market price",
-   "savingPct": 14
+   "savingPct": 15
   },
   {
    "kind": "deal",
@@ -89,7 +89,7 @@
    "currency": "USD",
    "store": "On-Board Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/690384_200w.jpg",
-   "refCents": 17488,
+   "refCents": 17619,
    "refLabel": "TCGplayer market price",
    "savingPct": 9
   },
