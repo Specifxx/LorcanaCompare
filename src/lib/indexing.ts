@@ -31,6 +31,9 @@ export function cardAsksIndex(
   found: boolean,
 ): boolean {
   if (!cardIndexable(p, refCents, offerCount, set)) return false;
+  // 2026-11-29: a pre-order sealed page with no price and no store listing yet (Into the Inkdark, 68 days out, pos 63) is a
+  // template with a name in it; it asks to be indexed once a store or TCGplayer prices it, or once search finds it.
+  if (p.kind === "sealed" && set?.upcoming && refCents == null && offerCount === 0) return found;
   if (p.kind === "sealed" || set?.upcoming || found) return true;
   return (refCents ?? 0) >= CARD_INDEX_MIN_CENTS && storeCount > 0;
 }

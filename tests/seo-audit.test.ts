@@ -46,6 +46,10 @@ test("card pages with no price and no listing are kept out of the index", async 
   assert.equal(cardAsksIndex(single, 900, 2, 1, { upcoming: false }, false), true);
   assert.equal(cardAsksIndex(single, 900, 1, 0, { upcoming: false }, false), false, "no store sells it");
   assert.equal(cardAsksIndex({ kind: "sealed", sealedType: "Booster Box" }, null, 1, 1, { upcoming: false }, false), true);
+  const box = { kind: "sealed" as const, sealedType: "Booster Pack" };
+  assert.equal(cardAsksIndex(box, null, 0, 0, { upcoming: true }, false), false, "an unpriced pre-order pack is noindex");
+  assert.equal(cardAsksIndex(box, null, 0, 0, { upcoming: true }, true), true, "unless search finds it");
+  assert.equal(cardAsksIndex(box, null, 1, 1, { upcoming: true }, false), true, "indexed once a store lists it");
   assert.match(src, /priceValidUntil: priceValidUntil\(\)/);
   // A Product with no offers is a Search Console error (Gundam, 20 pages, 2026-11-04):
   // the block is rendered only when an in-stock US offer backs it.
