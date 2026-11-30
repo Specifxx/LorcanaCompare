@@ -3010,3 +3010,22 @@ stand. Owner, 2026-11-29: deploy sale work urgently and ignore the deploy limits
 ## 2026-11-30 — The TCGplayer sale card never covers a bar at the foot of the screen
 
 On phones the sale card (TcgSalePopup) is a sheet along the bottom at a high z-index. On Dex it hid the quick-buy bar from 28 Nov and phone store clicks per visit fell by about a third (Click Integrity). While the card is open it now checks the bottom edge every 600 ms. Any fixed or sticky bar there (a quick-buy bar or a dock) lifts the card above it. The same code is on every card site, because each has its own bottom bars. Rides the next release: the CSS lift (Click Integrity, same day) already shipped for the quick-buy bar, and its !important rule wins where both apply.
+
+## 2026-11-30: Bot clicks stop at the redirect: HEAD, no Accept-Language and more crawler names go out untagged (owner)
+
+Owner (2026-11-30): the affiliate dashboards (Impact, EPN, Awin, Amazon) showed outbound clicks peaking near 45K a day over about two weeks with
+conversions flat (0.32%), so bots and crawlers were following links. Every outbound link already went through a redirect here (`/go` or
+`/out/tcgplayer`) with `lib/bot-click.ts`, which untagged only a declared crawler or an empty User-Agent. A crawler that came back with full
+browser headers (14 Nov) reached the networks tagged, by design (2026-11-22).
+
+Changed: the redirect now also sends a request to the merchant's own page, with no affiliate parameter, when it is a **HEAD** probe or has **no
+Accept-Language** (`untagReason`), and the crawler list gained `anthropic`, `scrap`, `whatsapp`, `discordbot`, `slackbot`, `twitterbot`
+(`bot\b` already covered Googlebot, Bingbot, Yandexbot and the rest). A listing URL that already carries our EPN or Amazon tag (eBay's
+`itemAffiliateWebUrl`) is stripped before it is sent (`stripAffiliateParams`), so an untagged click really is untagged. Every click logs one line,
+`{"evt":"bot_filter","route":…,"verdict":"allowed"|"untagged","reason":…,"allowed":n,"untagged":n}`, with the instance's running counts.
+
+Never a 403: a person this misjudges still reaches the shop and costs us only the commission, which is the safe side of the trade (it reverses the
+2026-11-22 line that a missing Accept-Language stays tagged; that line protected the sale, this one protects the network's click count, and the
+owner chose it). Still tagged, on purpose: a missing Sec-Fetch-* (iOS before 16.4, in-app browsers) and a Sec-Fetch-Site of `none` or `cross-site`
+(a pasted link, Discord, an email). Not done here: eBay, Amazon and Awin links that sit directly in a page's HTML on sites without a redirect for them
+(see the pull request).

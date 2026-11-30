@@ -6,7 +6,7 @@
 import { NextResponse } from "next/server";
 import { SITE } from "@/site.config";
 import { subId, tagged } from "@/lib/affiliate";
-import { looksLikeBot } from "@/lib/bot-click";
+import { logClickVerdict, stripAffiliateParams, untagReason } from "@/lib/bot-click";
 
 export const dynamic = "force-dynamic";
 
@@ -33,11 +33,18 @@ export function GET(req: Request) {
   const adRaw = u.searchParams.get("ad") ?? "";
   const ad = /^[a-z]{2,8}$/.test(adRaw) ? adRaw : null;
   // c=1: an in-stock Shopify store row, sent straight to its checkout (lib/checkout-link.ts).
-  // A bot still reaches the shop, untagged, so the affiliate network never counts it as our click (lib/bot-click.ts).
-  const target = looksLikeBot(req.headers) ? dest : tagged(dest, subId(market, ad, page, pid), { checkout: u.searchParams.get("c") === "1" });
+  // A bot (HEAD, no User-Agent, a crawler UA, no Accept-Language) still reaches the shop, untagged, so the affiliate network never counts it as our click (lib/bot-click.ts).
+  const why = untagReason(req);
+  logClickVerdict("go", why, host);
+  const target = why ? stripAffiliateParams(dest) : tagged(dest, subId(market, ad, page, pid), { checkout: u.searchParams.get("c") === "1" });
   const res = NextResponse.redirect(target, 302);
   res.headers.set("X-Robots-Tag", "noindex, nofollow");
   // Affiliate links must be non-indexed and non-cacheable (Amazon Associates Operating Agreement, 2026-11-02).
   res.headers.set("Cache-Control", "private, no-store");
   return res;
+}
+
+// A HEAD probe is answered like a GET but always untagged (untagReason), so a link checker never reaches a network.
+export function HEAD(req: Request) {
+  return GET(req);
 }
