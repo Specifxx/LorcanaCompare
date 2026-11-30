@@ -3010,3 +3010,9 @@ stand. Owner, 2026-11-29: deploy sale work urgently and ignore the deploy limits
 ## 2026-11-30 — The TCGplayer sale card never covers a bar at the foot of the screen
 
 On phones the sale card (TcgSalePopup) is a sheet along the bottom at a high z-index. On Dex it hid the quick-buy bar from 28 Nov and phone store clicks per visit fell by about a third (Click Integrity). While the card is open it now checks the bottom edge every 600 ms. Any fixed or sticky bar there (a quick-buy bar or a dock) lifts the card above it. The same code is on every card site, because each has its own bottom bars. Rides the next release: the CSS lift (Click Integrity, same day) already shipped for the quick-buy bar, and its !important rule wins where both apply.
+
+## 2026-11-30 — The last-day sale card is calm (owner)
+
+Bill (2026-11-30): the flashing red LAST CHANCE card was "way too salesy". The last-day card is now a large white card labelled
+"Cyber Monday · last day" with the time left as plain text: nothing flashes or moves and nothing is red. The everyday offer card
+takes the same palette, and the bar's chip no longer flashes. Same rules: once a visit, never while typing, no backdrop.
