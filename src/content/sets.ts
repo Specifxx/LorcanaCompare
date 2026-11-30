@@ -52,7 +52,23 @@ const OWN: Record<string, SetPageCopy> = {
   },
 };
 
-export function setCopy(s: Pick<SetInfo, "slug" | "code" | "name">): SetPageCopy | null {
+/** Promo sets (D23 Promos, Disney100 Promos, ...): TCGplayer lists them as sets of their own, outside the numbered main line. */
+function promo(s: Pick<SetInfo, "name" | "releasedOn">): SetPageCopy {
+  const when = s.releasedOn && /^\d{4}-\d{2}-\d{2}/.test(s.releasedOn) ? new Date(`${s.releasedOn.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : null;
+  return {
+    facts: [
+      { label: "Product line", value: "Promo cards" },
+      ...(when ? [{ label: "Listed on TCGplayer", value: when }] : []),
+    ],
+    faq: [
+      { q: `What is ${s.name}?`, a: `A promo set: TCGplayer lists these cards as a set of their own rather than inside a numbered main set${when ? `, from ${when}` : ""}. Promo cards carry their own numbering, so a store may write the same card as "14/P3" or "14/D23"; the table above matches those to the card and shows TCGplayer's market price for each.` },
+      { q: `Why does a ${s.name} card show only a market price?`, a: "Promo cards are listed by few stores. When no store we track has a card in stock, the page shows TCGplayer's market price and says so, and it switches to the cheapest in-stock store price as soon as one lists it." },
+    ],
+  };
+}
+
+export function setCopy(s: Pick<SetInfo, "slug" | "code" | "name"> & { releasedOn?: string | null }): SetPageCopy | null {
+  if (/\bpromos?\b/i.test(s.name)) return promo({ name: s.name, releasedOn: s.releasedOn ?? null });
   const quest = s.code ? QUESTS[s.code] : undefined;
   if (quest) {
     const name = s.name.replace(/^Illumineer's Quest:\s*/, "");
