@@ -67,7 +67,12 @@ export function HolidayStrip() {
       {strip}
     </BfModeBar>
     {/* TCGplayer's sale card (owner, 2026-11-27): once a visit, never while typing, closes for good (TcgSalePopup.tsx). */}
-    <TcgSalePopup slotKey="prompt-slot" dealsHref="/black-friday" offerHref={"/sealed"}>
+    <TcgSalePopup slotKey="prompt-slot" dealsHref="/black-friday" offerHref={"/sealed"} gifts={<>
+        <a href={goHref({ url: `https://www.tcgplayer.com/search/${SITE.tcgplayerSlug}/product?productLineName=${SITE.tcgplayerSlug}&q=booster+pack&ProductTypeName=Sealed+Products`, source: "tcgplayer", market: "US" }, undefined, "gift_popup")} rel="sponsored nofollow noopener"><b>Stocking stuffers</b><span>Booster packs</span></a>
+        <a href={goHref({ url: `https://www.tcgplayer.com/search/${SITE.tcgplayerSlug}/product?productLineName=${SITE.tcgplayerSlug}&q=booster+box&ProductTypeName=Sealed+Products`, source: "tcgplayer", market: "US" }, undefined, "gift_popup")} rel="sponsored nofollow noopener"><b>The big gift</b><span>A booster box</span></a>
+        <a href={goHref({ url: `https://www.tcgplayer.com/search/${SITE.tcgplayerSlug}/product?productLineName=${SITE.tcgplayerSlug}&q=starter+deck&ProductTypeName=Sealed+Products`, source: "tcgplayer", market: "US" }, undefined, "gift_popup")} rel="sponsored nofollow noopener"><b>For a new player</b><span>Starter decks</span></a>
+        <a href={goHref({ url: `https://www.tcgplayer.com/search/${SITE.tcgplayerSlug}/product?productLineName=${SITE.tcgplayerSlug}&ProductTypeName=Cards`, source: "tcgplayer", market: "US" }, undefined, "gift_popup")} rel="sponsored nofollow noopener"><b>For the collector</b><span>Chase singles</span></a>
+      </>}>
       <a href={goHref({ url: `https://www.tcgplayer.com/search/${SITE.tcgplayerSlug}/product?productLineName=${SITE.tcgplayerSlug}&q=booster+box&ProductTypeName=Sealed+Products`, source: "tcgplayer", market: "US" }, undefined, "bf_popup")} rel="sponsored nofollow noopener">Booster boxes</a>
       <a href={goHref({ url: `https://www.tcgplayer.com/search/${SITE.tcgplayerSlug}/product?productLineName=${SITE.tcgplayerSlug}&ProductTypeName=Sealed+Products`, source: "tcgplayer", market: "US" }, undefined, "bf_popup")} rel="sponsored nofollow noopener">All sealed</a>
       <a href={goHref({ url: `https://www.tcgplayer.com/search/${SITE.tcgplayerSlug}/product?productLineName=${SITE.tcgplayerSlug}&ProductTypeName=Cards`, source: "tcgplayer", market: "US" }, undefined, "bf_popup")} rel="sponsored nofollow noopener">Singles</a>
