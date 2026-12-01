@@ -78,6 +78,8 @@ export const STORES: StoreConfig[] = [
   { key: "boutiquelechevalier", name: "Le Chevalier", base: "https://boutiquelechevalier.com", market: "CA", collections: ["lorcana-singles", "lorcana", "lorcana-hyperia-city"], kind: "both" },
   { key: "cardboardclassics", name: "Cardboard Classics", base: "https://cardboardclassics.ca", market: "CA", collections: ["lorcana-singles", "lorcana-products", "in-stock-lorcana-sealed-product"], kind: "both" },
   { key: "cardboardhero", name: "Cardboard Hero", base: "https://cardboardhero.com", market: "CA", collections: ["lorcana-singles", "disney-lorcana-sealed-boxes", "disney-lorcana-booster-boxes", "disney-lorcana-troves-gift-sets"], kind: "both" },
+  // Cardboard Hero Fredericton (NB): the same owner's second shop, separate stock (GoAffPro ref COMPAREEMPIRE, 2026-11-24).
+  { key: "cardboardherofredericton", name: "Cardboard Hero Fredericton", base: "https://www.cardboardherofredericton.com", market: "CA", collections: ["lorcana-booster-boxes", "lorcana-booster-packs"], kind: "sealed" },
   { key: "cardboardmemories", name: "Cardboard Memories Inc.", base: "https://cardboardmemories.ca", market: "CA", collections: ["lorcana"], kind: "sealed" },
   { key: "cardbrawlers", name: "Card Brawlers", base: "https://cardbrawlers.com", market: "CA", collections: ["disney-lorcana-singles", "disney-lorcana", "lorcana-sealed"], kind: "both" },
   { key: "cardcastergames", name: "Card Caster", base: "https://cardcastergames.com", market: "CA", collections: ["disney-lorcana-singles", "disney-lorcana-1", "lorcana-scelle-soldes"], kind: "both" },
