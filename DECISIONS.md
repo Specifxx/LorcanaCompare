@@ -3016,3 +3016,7 @@ On phones the sale card (TcgSalePopup) is a sheet along the bottom at a high z-i
 Bill (2026-11-30): the flashing red LAST CHANCE card was "way too salesy". The last-day card is now a large white card labelled
 "Cyber Monday · last day" with the time left as plain text: nothing flashes or moves and nothing is red. The everyday offer card
 takes the same palette, and the bar's chip no longer flashes. Same rules: once a visit, never while typing, no backdrop.
+
+## 2026-12-01 — Premium keeps the ads (owner)
+
+The owner found that "no ads" was a Premium perk while most new accounts were on a free pass or the free week, so those visitors saw no eBay or TCGplayer links at all. Those ads are useful to a buyer and are the sites' income, so **members see every ad**. The `data-adfree` flag is never set now (the boot script is empty, the sync only clears a leftover one) and every "no banner ads" / "ad-free" line is gone from the Premium copy. The pop-up rules still hold: one a visit, never while typing, no eBay or Amazon in pop-ups.
