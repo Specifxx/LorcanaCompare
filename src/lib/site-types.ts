@@ -369,6 +369,8 @@ export interface Offer {
   shippingCents?: number | null;
   /** When this offer's price was last checked (eBay state `at`, a carried TCGplayer low's date); absent means the run's own time (Meta.updatedAt). */
   checkedAt?: string;
+  /** Past the eBay/TCGplayer age bound: the last price we have, with its last-checked time, never the best price (owner, 2026-12-02: keep expired eBay and TCGplayer data instead of an empty row). */
+  stale?: boolean;
 }
 
 export interface TcgPrice {

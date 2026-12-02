@@ -232,7 +232,14 @@ async function main() {
           try {
             usage.calls++;
             const offer = await searchLowest(token, c.product, c.market, ref, fx[CURRENCY[c.market]] ?? 1);
-            (ebayState[c.product.id] ??= {})[c.market] = { at: now.toISOString(), offer };
+            // Owner, 2026-12-02: a search that finds nothing keeps the last price, stamped with the day it was last
+            // verified, rather than an empty row. The listing may have ended; the row says how old its price is.
+            const prev = ebayState[c.product.id]?.[c.market];
+            (ebayState[c.product.id] ??= {})[c.market] = offer
+              ? { at: now.toISOString(), offer }
+              : prev?.offer
+                ? { at: prev.at, offer: prev.offer }
+                : { at: now.toISOString(), offer: null };
             refreshed++;
           } catch (e) {
             if ((e as { quota?: boolean }).quota) stop = true;
@@ -276,9 +283,12 @@ async function main() {
     const ref = refUsd.get(p.id);
     const ebayRef = ebayReferenceUsd(ref, offers.filter((o) => o.inStock).map((o) => o.cents / (fx[o.currency] ?? 1)));
     for (const [market, e] of Object.entries(ebayState[p.id] ?? {}) as [Market, { at: string; offer: Offer | null }][]) {
-      if (!e.offer || now.getTime() - new Date(e.at).getTime() >= EBAY_MAX_AGE_H * 3_600_000) continue;
+      if (!e.offer) continue;
+      // Owner, 2026-12-02: an eBay result past EBAY_MAX_AGE_H keeps showing as the last-known price with its
+      // last-checked time, never the best price, instead of an empty row.
+      const stale = now.getTime() - new Date(e.at).getTime() >= EBAY_MAX_AGE_H * 3_600_000;
       if (!ebayTrusted(e.offer.cents / (fx[e.offer.currency] ?? 1), ebayRef)) continue;
-      offers.push({ ...e.offer, market });
+      offers.push({ ...e.offer, market, ...(stale ? { inStock: false, stale: true, checkedAt: e.at } : {}) });
     }
     const tcgLow = Object.values(t).map((x) => x.low).filter((x): x is number => x != null);
     const tcgCents = tcgplayerOfferCents(tcgLow, ref);
@@ -292,6 +302,11 @@ async function main() {
         url: p.tcgUrl,
         title: `${p.name} on TCGplayer`,
       });
+    } else {
+      // Owner, 2026-12-02: TCGplayer left the feed for this product — keep the last price we have, with its
+      // last-checked time, instead of no row. Never the best price.
+      const prevTcg = prevPrices.byId[p.id]?.offers.find((o) => o.source === "tcgplayer");
+      if (prevTcg) offers.push({ ...prevTcg, inStock: false, stale: true, checkedAt: prevTcg.checkedAt || prevPrices.generatedAt || undefined });
     }
     offers.sort((a, b) => Number(b.inStock) - Number(a.inStock) || a.cents - b.cents);
     offerCount += offers.length;

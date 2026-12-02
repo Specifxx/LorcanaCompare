@@ -46,3 +46,21 @@ test("display: cheapest first by delivered total, then the other live rows, then
   const none = priceRows([o("store1", "US", 1000)], "US");
   assert.deepEqual(none.pinned, []);
 });
+
+const staleO = (source: string, market: Offer["market"], cents: number): Offer => ({ source, market, currency: market === "US" ? "USD" : "AUD", cents, inStock: false, stale: true, checkedAt: "2026-11-27T10:00:00.000Z", url: "", title: "" });
+
+test("stale marketplace rows: kept with their last price, never the best price, after the live rows (owner, 2026-12-02)", () => {
+  const r = priceRows([o("store1", "US", 1000), staleO("ebay", "US", 500), staleO("tcgplayer", "US", 600), o("store2", "US", 900, false)], "US");
+  assert.deepEqual(r.stale.map((x) => x.source), ["ebay", "tcgplayer"]);
+  assert.deepEqual(r.inStock.map((x) => x.source), ["store1"]);
+  assert.deepEqual(r.outOfStock.map((x) => x.source), ["store2"], "a stale row is not an out-of-stock row");
+  assert.equal(r.cheapest?.source, "store1", "a stale eBay row at half the store price is never the cheapest");
+  assert.equal(r.paidAlternative, null, "a stale row is never the paid alternative");
+  assert.deepEqual(r.display.map((x) => x.source), ["store1", "ebay", "tcgplayer", "store2"]);
+});
+
+test("stale rows are the only marketplace rows: the table still has them, with no live row", () => {
+  const r = priceRows([staleO("ebay", "US", 1200)], "US");
+  assert.deepEqual(r.display.map((x) => x.source), ["ebay"]);
+  assert.equal(r.cheapest, null);
+});
