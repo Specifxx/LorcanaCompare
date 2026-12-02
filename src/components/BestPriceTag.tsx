@@ -23,7 +23,7 @@ export function BestPriceTag({ treatment }: { treatment: BestTreatment }) {
           >
             i
           </button>
-          {open && <span className="basis-full text-[11px] font-normal normal-case text-muted">{treatment.hint}</span>}
+          {open && <span className="basis-full text-xs font-normal normal-case text-muted">{treatment.hint}</span>}
         </>
       )}
     </span>
