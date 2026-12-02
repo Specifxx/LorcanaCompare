@@ -2,13 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-// Owner, 2026-11-17 (final): eBay first, then TCGplayer, then Amazon. Since the owner's 2026-11-23 UX review (P1 10) that block sits
-// under the stores on the product page, under one "Marketplaces · Ad" line; the quick view keeps it on top.
-test("Amazon sits right under the last pinned row (eBay, then TCGplayer)", () => {
+// Owner, 2026-12-02: eBay, TCGplayer and Amazon are the first rows of the one table (no "Marketplaces" block below the stores);
+// lib/price-rows.ts `display` puts the pinned rows first and the cheapest row, whichever it is, wears the Best price tag.
+test("the table has no separate Marketplaces block: the marketplaces lead the one table", () => {
   const s = readFileSync(new URL("../src/components/PriceTable.tsx", import.meta.url), "utf8");
-  assert.match(s, /shown\.reduce\(\(at, o, i\) => \(pinned\.includes\(o\) \? i : at\), -1\);/);
-  assert.match(s, /const lead = below && cheapest && pinned\.includes\(cheapest\) \? cheapest : null;/, "the best price leads even when it is a marketplace");
-  assert.match(s, /const below = !compact && !maxRows && /);
-  assert.match(s, /Marketplaces <span className="ad-pill/);
-  assert.doesNotMatch(s, /norm\(a\) - norm\(b\)/);
+  assert.doesNotMatch(s, /data-marketplaces/);
+  assert.doesNotMatch(s, /const below = /);
+  assert.match(s, /const amazonAfter = shown\.reduce\(\(at, o, i\) => \(pinned\.includes\(o\) \? i : at\), -1\);/, "Amazon sits right under the last pinned row");
+  assert.match(s, /\{best && \(/, "the Best price tag goes on the cheapest row, whichever it is");
 });

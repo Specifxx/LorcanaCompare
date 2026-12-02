@@ -35,13 +35,13 @@ test("paidAlternative: eBay or TCGplayer within 50% when a store is cheapest, wi
 
 test("display: cheapest first by delivered total, then the other live rows, then out of stock; pinned still holds eBay and TCGplayer (mobile fixes 2026-12-02, DexCompare BUG-02)", () => {
   const us = priceRows([o("store1", "US", 1000), o("tcgplayer", "US", 1100), o("store2", "US", 1050), o("ebay", "US", 1300), o("store3", "US", 900, false)], "US");
-  assert.deepEqual(us.display.map((x) => x.source), ["store1", "store2", "tcgplayer", "ebay", "store3"]);
+  assert.deepEqual(us.display.map((x) => x.source), ["ebay", "tcgplayer", "store1", "store2", "store3"]);
   assert.deepEqual(us.pinned.map((x) => x.source), ["ebay", "tcgplayer"]);
   assert.deepEqual(priceRows([o("ebay", "US", 1000), o("tcgplayer", "US", 1100)], "US").pinned.map((x) => x.source), ["ebay", "tcgplayer"], "eBay cheaper");
   assert.deepEqual(priceRows([o("ebay", "US", 1100), o("tcgplayer", "US", 1100)], "US").pinned.map((x) => x.source), ["ebay", "tcgplayer"], "a tie: eBay still first");
   assert.equal(us.cheapest?.source, "store1");
   const au = priceRows([o("au1", "AU", 3000), o("tcgplayer", "US", 50), o("ebay", "US", 40)], "AU");
-  assert.deepEqual(au.display.map((x) => x.source), ["au1", "ebay", "tcgplayer"]);
+  assert.deepEqual(au.display.map((x) => x.source), ["ebay", "tcgplayer", "au1"]);
   assert.equal(au.cheapest?.source, "au1");
   const none = priceRows([o("store1", "US", 1000)], "US");
   assert.deepEqual(none.pinned, []);
@@ -56,7 +56,7 @@ test("stale marketplace rows: kept with their last price, never the best price, 
   assert.deepEqual(r.outOfStock.map((x) => x.source), ["store2"], "a stale row is not an out-of-stock row");
   assert.equal(r.cheapest?.source, "store1", "a stale eBay row at half the store price is never the cheapest");
   assert.equal(r.paidAlternative, null, "a stale row is never the paid alternative");
-  assert.deepEqual(r.display.map((x) => x.source), ["store1", "ebay", "tcgplayer", "store2"]);
+  assert.deepEqual(r.display.map((x) => x.source), ["ebay", "tcgplayer", "store1", "store2"]);
 });
 
 test("stale rows are the only marketplace rows: the table still has them, with no live row", () => {
