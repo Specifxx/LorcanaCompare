@@ -12,6 +12,9 @@ export function SearchBox({ big = false, placeholder }: { big?: boolean; placeho
   const [fixed, setFixed] = useState<string | null>(null);
   const [popular, setPopular] = useState(false);
   const [open, setOpen] = useState(false);
+  // BUG-03 (2026-12-02): the header box is ~130px wide on a phone, so typed text is cut off. While it has focus it takes
+  // the full width under the header, like its suggestions panel already does, so the whole text is visible.
+  const [focused, setFocused] = useState(false);
   const router = useRouter();
   const t = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => {
@@ -43,8 +46,8 @@ export function SearchBox({ big = false, placeholder }: { big?: boolean; placeho
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onFocus={() => { setFocused(true); setOpen(true); }}
+        onBlur={() => setTimeout(() => { setOpen(false); setFocused(false); }, 150)}
         placeholder={placeholder ?? (SITE.kits ? `Search any card, sealed product or ${SITE.kits.label} kit…` : "Search any card or sealed product…")}
         aria-label="Search cards"
         className={`w-full rounded-lg border border-ink-700 bg-ink-900 text-fg placeholder:text-muted focus:border-brand focus:outline-none ${big ? "px-5 py-4 text-lg" : "px-3 py-1.5 text-sm"}`}

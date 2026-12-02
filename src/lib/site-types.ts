@@ -367,6 +367,8 @@ export interface Offer {
   printing?: string; // "Foil", "Normal"…
   preorder?: boolean;
   shippingCents?: number | null;
+  /** When this offer's price was last checked (eBay state `at`, a carried TCGplayer low's date); absent means the run's own time (Meta.updatedAt). */
+  checkedAt?: string;
 }
 
 export interface TcgPrice {

@@ -30,6 +30,8 @@ export function GET(_req: Request, { params }: { params: { slug: string } }) {
       id: p.id,
       offers: priceOf(p.id).offers,
       fx: meta()?.fx ?? { USD: 1 },
+      // When the prices were last checked (Meta.updatedAt): the quick view's rows show "In stock as of …" from it (BUG-08).
+      checkedAt: meta()?.updatedAt ?? null,
       // The price history chart at the top of the panel (2026-11-17): the card page's own series.
       history: historyOf(p),
       // The chart's local line (cheapest store price per market) and its right edge (2026-11-19).
