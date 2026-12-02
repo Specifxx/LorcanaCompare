@@ -78,9 +78,8 @@ export function StockAge({ at }: { at: string | null | undefined }) {
 export function PriceTable({ offers, fx, productId, page, compact = false, maxRows, amazon = null, tableId = PRICE_TABLE_ID, product, image = null, fetchTcg = null, cartTitle }: { /** Fetch TCG's own price of this card (Australia only, lib/fetchtcg.ts): a marketplace row after eBay and Amazon, never ranked */ fetchTcg?: FetchRows | null } & { /** the product's picture, for the cart list (components/cart) */ image?: string | null; offers: Offer[]; fx: Record<string, number>; productId: number; page: string; compact?: boolean; /** the quick view lists at most this many rows (owner, 2026-11-17: 10 stores), pinned paid rows first, then the cheapest; the full page lists all */ maxRows?: number; amazon?: Partial<Record<Market, string | AmazonCell>> | null; /** null in the quick view: the page's own table keeps the id the buy bar watches */ tableId?: string | null; /** the product's name: shows "Report a wrong price" under the table */ product?: string; /** the cart's line title where `product` is left out (the quick view) */ cartTitle?: string }) {
   const { market, setMarket } = useMarket();
   const [showOut, setShowOut] = useState(false);
-  // Cheapest first, whatever its source (mobile test BUG-02, 2026-12-02): the cheapest row leads with the loud Best price
-  // tag, then the other in-stock stores by delivered total; eBay, TCGplayer and Amazon sit in a labelled
-  // "Marketplaces · Ad" block below them. Amazon is drawn exactly like a store row, with the same button, tagged "Ad"
+  // eBay, TCGplayer and Amazon lead the one table (owner, 2026-12-02), then the stores by delivered total; the cheapest row, whichever
+  // it is, wears the Best price tag. Amazon is drawn exactly like a store row, with the same button, tagged "Ad"
   // (owner, 2026-11-01), and with no Amazon price there is no row (owner, 2026-11-12); Amazon is never ranked and
   // never the cheapest. Both marketplaces keep the store row's thumbs and cart button (lib/cart-list.ts: manual lines
   // on their tagged links).
@@ -120,18 +119,10 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
   // Out-of-stock rows show when asked, or when nothing is in stock at all.
   const unfold = showOut || live.length === 0;
   // Owner, 2026-11-17 (final): eBay first, then TCGplayer, then Amazon (priced), all above the stores; the pinned rows keep that order.
-  // Stores first, marketplaces below (owner, 2026-11-23 UX review, P1 10: "lead with the best-price store and move marketplaces to a
-  // labelled block below"): on the full page the store rows lead, cheapest first, and eBay, TCGplayer and Amazon follow under one
-  // "Marketplaces · Ad" line. This reverses the 2026-11-17 pinned-at-top order for the product page only; the quick view keeps it.
-  // A marketplace that IS the best price still leads the table: the best price always comes first.
-  const below = !compact && !maxRows && live.some((o) => !pinned.includes(o));
-  const lead = below && cheapest && pinned.includes(cheapest) ? cheapest : null;
-  const market$ = (o: Offer) => pinned.includes(o) && o !== lead;
-  const byPrice = (list: Offer[]) =>
-    below
-      ? [...(lead ? [lead] : []), ...list.filter((o) => live.includes(o) && !pinned.includes(o)), ...list.filter(market$), ...list.filter((o) => !live.includes(o) && !pinned.includes(o))]
-      : list;
-  const uncapped = byPrice(compact ? rows.slice(0, 6) : unfold ? rows : rows.filter((o) => live.includes(o)));
+  // Marketplaces first (owner, 2026-12-02: "eBay and TCGplayer should behave exactly like the other store prices … except they have an
+  // extra best price tag, are always shown on top, and have coloured buttons"): eBay, TCGplayer, then Amazon, then the stores, in the one
+  // table (lib/price-rows.ts `display` puts the pinned rows first). "Best price" sits on the cheapest row, whichever it is.
+  const uncapped = compact ? rows.slice(0, 6) : unfold ? rows : rows.filter((o) => live.includes(o));
   const shown = maxRows ? uncapped.slice(0, maxRows) : uncapped;
   const moreRows = maxRows ? uncapped.length - shown.length + (compact || unfold ? 0 : outOfStock.length) : 0;
   const folded = compact || maxRows ? 0 : unfold ? 0 : outOfStock.length;
@@ -190,19 +181,8 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
     return at;
   };
   const fetchRowsAt = (i: number) => fetchRow.filter((f) => fetchAt(f.r.priceCents) === i).map((f) => f.node);
-  // Amazon is the second row, right under eBay (first when there is no eBay row).
   // Amazon is the row right under the last pinned row (eBay, then TCGplayer), first when there is none.
-  const lastStore = shown.reduce((at, o, i) => (!market$(o) && live.includes(o) ? i : at), -1);
-  const amazonAfter = below ? shown.reduce((at, o, i) => (market$(o) ? i : at), amazonRow ? lastStore : -1) : shown.reduce((at, o, i) => (pinned.includes(o) ? i : at), -1);
-  // The one label row over the marketplaces block: before the first pinned row, else before Amazon alone.
-  const firstPinned = shown.findIndex(market$);
-  const marketsLabel = below && (firstPinned >= 0 || amazonRow) ? (
-    <tr className="border-t border-line bg-raised" data-marketplaces>
-      <td colSpan={4} className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
-        Marketplaces <span className="ad-pill ml-1 normal-case">Ad</span>
-      </td>
-    </tr>
-  ) : null;
+  const amazonAfter = shown.reduce((at, o, i) => (pinned.includes(o) ? i : at), -1);
   return (
     <div id={tableId ?? undefined} className="overflow-hidden rounded-xl border border-ink-700/60">
       {picker}
@@ -224,7 +204,6 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
             const loud = best && treatment.loud;
             return (
               <Fragment key={i}>
-                {below && i === firstPinned && marketsLabel}
                 <tr className={`border-t border-ink-800 ${loud ? "bg-buy/10" : ""} ${o.inStock || o.stale ? "" : "opacity-60"} ${best && inStock.length > 1 ? PIN_OUTLINE.cheapest : o.source === "ebay" && pinned.includes(o) ? PIN_OUTLINE.ebay : ""}`}>
                   <td className="px-3 py-2.5">
                     <span className="font-medium text-fg [overflow-wrap:anywhere]">{sourceName(o)}</span>
@@ -267,7 +246,6 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
                     </span>
                   </td>
                 </tr>
-                {i === amazonAfter && firstPinned < 0 && marketsLabel}
                 {i === amazonAfter && amazonRow}
                 {fetchRowsAt(i)}
               </Fragment>

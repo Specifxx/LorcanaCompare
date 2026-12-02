@@ -30,12 +30,11 @@ export interface PriceRows {
   /** Stale marketplace rows (eBay/TCGplayer past their age bound): the last price with its last-checked time, never the best price (owner, 2026-12-02). */
   stale: Offer[];
   /**
-   * The table's display order (mobile test BUG-02, 2026-12-02: cheapest first):
-   * the market's cheapest in-stock row first, whatever its source (a cheapest
-   * eBay or TCGplayer row leads, with the loud Best price tag), then every
-   * other live row by delivered total (in stock, then references), then the
-   * stale marketplace rows, then out of stock. `pinned` still holds the cheapest eBay and TCGplayer rows (used for
-   * their button style and click tags, not for order).
+   * The table's display order (owner, 2026-12-02: eBay and TCGplayer are
+   * "always shown on top"): the pinned eBay and TCGplayer rows first, then a
+   * stale marketplace row, then every other live row by delivered total (in
+   * stock, then references), then out of stock. `cheapest` wears the Best
+   * price tag whichever row it is.
    */
   display: Offer[];
   pinned: Offer[];
@@ -84,9 +83,10 @@ export function priceRows(offers: Offer[], market: Market): PriceRows {
   const live = [...inStock, ...refs];
   const pick = (src: string) => inStock.find((o) => o.source === src) ?? refs.find((o) => o.source === src);
   const pinned = pinnedOrder(pick("ebay") ?? null, pick("tcgplayer") ?? null, market);
-  // Cheapest first, whatever its source: the cheapest row leads, then the other live rows by delivered total, then the stale
-  // marketplace rows with their last price, then out of stock.
-  const display = [...(cheapest ? [cheapest] : []), ...live.filter((o) => o !== cheapest), ...stale.filter((o) => !live.includes(o)), ...outOfStock];
+  // Marketplaces first (owner, 2026-12-02): the pinned eBay and TCGplayer rows lead, then a stale marketplace row (its last price, labelled),
+  // then every other live row by delivered total (the cheapest store first), then out of stock. "Best price" is the cheapest row's tag.
+  const staleOnly = stale.filter((o) => !live.includes(o));
+  const display = [...pinned, ...staleOnly, ...live.filter((o) => !pinned.includes(o)), ...outOfStock];
   return { inStock, refs, outOfStock, stale, cheapest, paidAlternative, display, pinned };
 }
 
