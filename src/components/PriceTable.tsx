@@ -8,16 +8,16 @@
 import { StoreVote } from "./StoreVote";
 import { bestTreatment } from "@/lib/best-price";
 import { BestPriceTag } from "./BestPriceTag";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { AmazonPrice, AMAZON_PRICE_DISCLAIMER } from "./AmazonPrice";
 import type { AmazonCell } from "@/lib/amazon-live";
 import { SITE } from "@/site.config";
 import { CURRENCY, MARKETS, MARKET_LABEL, type Market, type Offer } from "@/lib/site-types";
-import { money } from "@/lib/format";
+import { ago, money } from "@/lib/format";
 import { Flag } from "./Flag";
 import { goHref, subId, tagged } from "@/lib/affiliate";
 import { CartAddButton } from "./cart/CartAddButton";
-import { priceRows } from "@/lib/price-rows";
+import { priceRows, totalCents } from "@/lib/price-rows";
 import type { FetchRows } from "@/lib/fetchtcg";
 import { useMarket } from "./ClientPrefs";
 import { ReportPrice } from "./ReportForms";
@@ -51,30 +51,33 @@ export const PIN_OUTLINE = {
 /** Where the phone's sticky buy bar hides (components/CardBuy.tsx). */
 export const PRICE_TABLE_ID = "price-comparison";
 
+ /** "In stock as of 5 hours ago" (BUG-08, 2026-12-02): relative in the browser, because the page around it is cached for hours. */
+export function StockAge({ at }: { at: string | null | undefined }) {
+  const [text, setText] = useState<string | null>(null);
+  useEffect(() => setText(ago(at)), [at]);
+  if (!at) return null;
+  return (
+    <span className="block text-xs text-muted" title={new Date(at).toUTCString()} suppressHydrationWarning>
+      In stock as of {text ?? new Date(at).toISOString().slice(0, 10)}
+    </span>
+  );
+}
+
 export function PriceTable({ offers, fx, productId, page, compact = false, maxRows, amazon = null, tableId = PRICE_TABLE_ID, product, image = null, fetchTcg = null, cartTitle }: { /** Fetch TCG's own price of this card (Australia only, lib/fetchtcg.ts): a marketplace row after eBay and Amazon, never ranked */ fetchTcg?: FetchRows | null } & { /** the product's picture, for the cart list (components/cart) */ image?: string | null; offers: Offer[]; fx: Record<string, number>; productId: number; page: string; compact?: boolean; /** the quick view lists at most this many rows (owner, 2026-11-17: 10 stores), pinned paid rows first, then the cheapest; the full page lists all */ maxRows?: number; amazon?: Partial<Record<Market, string | AmazonCell>> | null; /** null in the quick view: the page's own table keeps the id the buy bar watches */ tableId?: string | null; /** the product's name: shows "Report a wrong price" under the table */ product?: string; /** the cart's line title where `product` is left out (the quick view) */ cartTitle?: string }) {
   const { market, setMarket } = useMarket();
   const [showOut, setShowOut] = useState(false);
-  // eBay and TCGplayer lead the table (lib/price-rows.ts `display`); "Cheapest"
-  // stays on the real cheapest and a dearer pinned row says by how much. No
-  // wording about the order (owner, 2026-10-30): the paid rows are simply first.
-  // Amazon (a tagged search of the market's own Amazon, only where that store has
-  // our tag: lib/affiliate.ts) comes third, right under the pinned eBay and
-  // TCGplayer rows (owner, 2026-11-03: "the third row out of the three"), or
-  // first when neither is shown: no price, never ranked, never the cheapest.
-  // Both are drawn exactly like a store row, tagged "Ad" (owner, 2026-11-01:
-  // "blend in and look exactly the same as the other price rows").
-  // Since 2026-11-06 (owner: "eBay prices and Amazon prices should function exactly
-  // like a normal store price row … add to cart … if it's in stock … it just sits on
-  // the very top. And it has a different colored outline"): eBay is always the first
-  // row with a green outline, Amazon the second with an amber one, and both carry the
-  // store row's thumbs and cart button (lib/cart-list.ts: manual lines on their tagged
-  // links). With no Amazon price there is no row (owner, 2026-11-12).
+  // Cheapest first, whatever its source (mobile test BUG-02, 2026-12-02): the cheapest row leads with the loud Best price
+  // tag, then the other in-stock stores by delivered total; eBay, TCGplayer and Amazon sit in a labelled
+  // "Marketplaces · Ad" block below them. Amazon is drawn exactly like a store row, with the same button, tagged "Ad"
+  // (owner, 2026-11-01), and with no Amazon price there is no row (owner, 2026-11-12); Amazon is never ranked and
+  // never the cheapest. Both marketplaces keep the store row's thumbs and cart button (lib/cart-list.ts: manual lines
+  // on their tagged links).
   const { inStock, refs, outOfStock, cheapest, display, pinned } = priceRows(offers, market);
   const rows = display;
   // A cheapest row that pays nothing gets a plain tag, not the loud highlight (lib/best-price.ts, owner 2026-11-18).
   const treatment = bestTreatment(cheapest, rows);
   const cur = CURRENCY[market];
-  const conv = (o: Offer) => (o.currency === cur ? null : Math.round((o.cents / (fx[o.currency] ?? 1)) * (fx[cur] ?? 1)));
+  const conv = (o: Offer) => (o.currency === cur ? null : Math.round((totalCents(o) / (fx[o.currency] ?? 1)) * (fx[cur] ?? 1)));
   // DexCompare's conversion layout (its buy-click rate is the family's highest, ~44%): the market the prices are for is stated and
   // switchable right above the rows, the best price is the one loud button, every other row says "View deal".
   const storesIn = new Set(inStock.filter((o) => o.source !== "tcgplayer" && o.source !== "ebay").map((o) => o.source)).size;
@@ -138,7 +141,7 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
       <td className="px-3 py-2.5 text-right">
         <span className="inline-flex items-center justify-end gap-2">
           {!compact && amazonCart && <CartAddButton {...amazonCart} className="hidden text-muted sm:inline-flex" />}
-          <a href={goHref({ url: amazonUrl, source: "amazon", market }, productId, `${page}_pinned`)} rel="sponsored nofollow noopener" target="_blank" className="btn-amazon min-h-10 whitespace-nowrap px-3 py-1.5">
+          <a href={goHref({ url: amazonUrl, source: "amazon", market }, productId, `${page}_pinned`)} rel="sponsored nofollow noopener" target="_blank" className="btn-soft min-h-11 whitespace-nowrap px-3 py-1.5">
             View deal <span aria-hidden="true">↗</span>
           </a>
         </span>
