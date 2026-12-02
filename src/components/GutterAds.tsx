@@ -7,8 +7,7 @@
 //   • Only where it fits: from GUTTER_MIN px wide, sized to the empty space right of the page (globals.css `.gutter-ads`), never over
 //     the page, the header or the footer: it sits absolutely inside <main>, just past the page's right edge, and its card is sticky under the header.
 //   • Browser only: nothing in the server HTML (no SEO change), absolutely placed, so nothing moves when it mounts (CLS 0).
-//   • Labelled "Ad", rel sponsored through /go under `gutter-tcg` (and `-all`). TCGplayer only, never Amazon. Ad-free members get
-//     nothing (html[data-adfree] [data-ad]), and neither do the ad-free pages (AdRouteGate).
+//   • Labelled "Ad", rel sponsored through /go under `gutter-tcg` (and `-all`). TCGplayer only, never Amazon.
 //   • Static: nothing animates, opens or covers anything; the tiles scroll inside the card on a short window.
 import { useEffect, useState } from "react";
 import { goHref } from "@/lib/affiliate";
@@ -33,7 +32,7 @@ export function GutterAds() {
   const [wide, setWide] = useState(false);
   const [data, setData] = useState<AdPayload | null>(null);
   useEffect(() => {
-    if (document.documentElement.matches("[data-adfree], .capacitor-native")) return;
+    if (document.documentElement.matches(".capacitor-native")) return;
     const mq = window.matchMedia(`(min-width: ${GUTTER_MIN}px)`);
     const update = () => setWide(mq.matches);
     update();
