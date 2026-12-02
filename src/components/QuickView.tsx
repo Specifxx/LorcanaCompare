@@ -162,13 +162,13 @@ export function QuickView() {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={name}>
       <button type="button" aria-label="Close" tabIndex={-1} className="qv-backdrop absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={close} />
-      <div className="qv-panel relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-ink-700/60 bg-ink-900 shadow-2xl sm:rounded-2xl">
+      <div className="qv-panel relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-ink-700/60 bg-ink-900 shadow-2xl sm:rounded-2xl">
         <div className="flex items-start gap-4 border-b border-ink-800 p-4 sm:p-5">
-          <div className="grid h-28 w-20 shrink-0 place-items-center overflow-hidden rounded-lg bg-ink-850">
+          <div className="grid h-32 w-24 shrink-0 place-items-center overflow-hidden rounded-lg bg-ink-850">
             {img ? <img src={img} alt="" className="h-full w-full object-contain p-1" /> : <span className="p-2 text-center text-[11px] text-muted">No image yet</span>}
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-lg font-bold leading-snug text-fg">{name || <span className="qv-shimmer inline-block h-5 w-48 rounded" />}</h2>
+            <h2 className="text-xl font-bold leading-snug text-fg">{name || <span className="qv-shimmer inline-block h-5 w-48 rounded" />}</h2>
             {sub && <p className="mt-0.5 text-sm text-muted">{sub}</p>}
             {name && <ShareButton path={href} name={name} medium="card" offers={got?.offers} className="mt-2" />}
           </div>
@@ -179,14 +179,15 @@ export function QuickView() {
           </button>
         </div>
         <div className="flex-1 overflow-y-auto p-4 sm:p-5">
-          <h3 className="mb-3 text-sm font-semibold text-fg">Compare prices</h3>
+          <h3 className="mb-3 text-base font-semibold text-fg">Compare prices</h3>
           {data === "loading" ? (
             <Skeleton />
           ) : data ? (
             <>
+              {/* The eBay + TCGplayer ad pair leads the prices (2026-12-02: ads at the point of decision, above the rows, on phones
+                  and desktop alike; below the table they sat under ten rows and were never seen). Never Amazon here. */}
+              {data.ads && data.adSearch && <div className="mb-4"><QuickAds ads={data.ads} adSearch={data.adSearch} /></div>}
               <PriceTable offers={data.offers} fx={data.fx} productId={data.id} page="quickview" maxRows={10} amazon={data.amazon} tableId={null} fetchTcg={data.fetchTcg ?? null} image={data.img} cartTitle={data.name} />
-              {/* The eBay + TCGplayer ad pair (owner, 2026-11-18: "ads can show in the quick view"). Never Amazon here. */}
-              {data.ads && data.adSearch && <div className="mt-4"><QuickAds ads={data.ads} adSearch={data.adSearch} /></div>}
             </>
           ) : (
             <p className="rounded-xl border border-ink-700/60 p-4 text-sm text-muted">Prices did not load. The full page has every price.</p>
@@ -199,7 +200,7 @@ export function QuickView() {
           )}
         </div>
         <div className="border-t border-ink-800 p-4 sm:px-5">
-          <Link href={href} onClick={hide} data-qv-full-page className="btn-primary flex min-h-12 w-full justify-center px-5 py-3 text-[15px]">
+          <Link href={href} onClick={hide} data-qv-full-page className="btn-primary flex min-h-14 w-full justify-center px-5 py-3.5 text-base">
             See full page: price history and details <span aria-hidden>→</span>
           </Link>
         </div>
@@ -212,12 +213,12 @@ function Skeleton() {
   return (
     <div className="divide-y divide-ink-800 overflow-hidden rounded-xl border border-ink-700/60" aria-label="Loading prices" aria-busy="true">
       {[0, 1, 2, 3, 4].map((i) => (
-        <div key={i} className="flex items-center gap-3 px-3 py-3">
+        <div key={i} className="flex items-center gap-3 px-4 py-4">
           <div className="flex-1 space-y-1.5">
             <div className="qv-shimmer h-3.5 w-1/3 rounded" />
             <div className="qv-shimmer h-2.5 w-1/4 rounded" />
           </div>
-          <div className="qv-shimmer h-9 w-20 rounded-lg" />
+          <div className="qv-shimmer h-11 w-24 rounded-lg" />
         </div>
       ))}
     </div>
