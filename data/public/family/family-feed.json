@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "lorcana",
- "generatedAt": "2026-11-30T19:24:25.892Z",
+ "generatedAt": "2026-12-02T02:41:22.043Z",
  "links": {
   "US": {
    "deals": "https://www.lorcanacompare.com/black-friday",
@@ -19,23 +19,9 @@
    "currency": "USD",
    "store": "Minted TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723336_200w.jpg",
-   "refCents": 28615,
+   "refCents": 28399,
    "refLabel": "TCGplayer market price",
-   "savingPct": 50
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Attack of the Vine! Illumineer's Trove",
-   "url": "https://www.lorcanacompare.com/card/disney-lorcana-attack-of-the-vine-illumineers-trove",
-   "cents": 5499,
-   "currency": "USD",
-   "store": "Wulf Gaming",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/690388_200w.jpg",
-   "refCents": 8309,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 34
+   "savingPct": 49
   },
   {
    "kind": "deal",
@@ -47,23 +33,9 @@
    "currency": "USD",
    "store": "Lazarus Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723343_200w.jpg",
-   "refCents": 11328,
+   "refCents": 11296,
    "refLabel": "TCGplayer market price",
    "savingPct": 34
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Attack of the Vine! Booster Box",
-   "url": "https://www.lorcanacompare.com/card/disney-lorcana-attack-of-the-vine-booster-box",
-   "cents": 14999,
-   "currency": "USD",
-   "store": "Wulf Gaming",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/690384_200w.jpg",
-   "refCents": 17669,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 15
   },
   {
    "kind": "deal",
@@ -75,9 +47,23 @@
    "currency": "USD",
    "store": "Galactic Toys & Collectibles",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/482411_200w.jpg",
-   "refCents": 39441,
+   "refCents": 39395,
    "refLabel": "TCGplayer market price",
    "savingPct": 11
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Attack of the Vine! Booster Box",
+   "url": "https://www.lorcanacompare.com/card/disney-lorcana-attack-of-the-vine-booster-box",
+   "cents": 15999,
+   "currency": "USD",
+   "store": "On-Board Gaming",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/690384_200w.jpg",
+   "refCents": 17712,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 10
   },
   {
    "kind": "deal",
@@ -89,9 +75,23 @@
    "currency": "USD",
    "store": "Impact Gaming Center",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/623064_200w.jpg",
-   "refCents": 15427,
+   "refCents": 15460,
    "refLabel": "TCGplayer market price",
    "savingPct": 9
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Rise of the Floodborn Booster Box",
+   "url": "https://www.lorcanacompare.com/card/disney-lorcana-rise-of-the-floodborn-booster-box",
+   "cents": 15999,
+   "currency": "USD",
+   "store": "GuuBuu Hobby",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/516276_200w.jpg",
+   "refCents": 17305,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 8
   },
   {
    "kind": "preorder",
