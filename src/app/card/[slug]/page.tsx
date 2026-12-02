@@ -27,7 +27,6 @@ import { fetchRowsFor } from "@/lib/fetchtcg";
 import { abs } from "@/lib/site";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ShareButton } from "@/components/ShareButton";
-import { DropShare } from "@/components/DropShare";
 import { attrHref, rarityHref, sealedHref } from "@/lib/hubs";
 
 import { cardDescriptionCandidates, cardTitleCandidates, firstThatFits, fitDescription, fitTitle } from "@/lib/seo-title";
@@ -162,7 +161,6 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             {/* One short row of actions (Fiverr usability review, 2026-11-25: "a lot of the buttons have a lot of text"). */}
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
               <VaultOwn id={p.id} name={`${name}${p.number ? ` ${p.number}` : ""}`} href={`/card/${p.slug}`} image={p.image ? imageAt(p.image, "200w") : null} prices={lowestByMarket(e.offers)} hint={false} />
-              <DropShare path={`/card/${p.slug}`} name={`${name}${p.number ? ` ${p.number}` : ""}`} offers={e.offers} short />
             </div>
             {Object.keys(e.tcg).length > 1 && (
               <p className="mt-2 flex flex-wrap gap-2 text-xs">
