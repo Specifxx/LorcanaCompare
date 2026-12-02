@@ -36,6 +36,8 @@ interface Data {
   /** The cheapest store price per market, and the data's last day (absent in an older cached response). */
   lows?: Record<string, Series>;
   through?: number;
+  /** When the prices were last checked (Meta.updatedAt): the rows show "In stock as of …" from it (BUG-08). */
+  checkedAt?: string | null;
   amazon: Partial<Record<Market, string>> | null;
   name: string;
   sub: string;
