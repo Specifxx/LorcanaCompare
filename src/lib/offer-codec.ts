@@ -4,7 +4,7 @@
 // fraction of that.
 //
 //   [source, cents, flags, ref, printing?, shippingCents?, market?, checkedAt?]
-//   flags: 1 = in stock, 2 = pre-order
+//   flags: 1 = in stock, 2 = pre-order, 4 = stale (last-known price, never the best price)
 //   ref:   store offers → "handle?variant=id" (after <base>/products/);
 //          eBay / TCGplayer → the full URL
 //   market: only for eBay and TCGplayer (stores take theirs from config)
@@ -16,7 +16,7 @@ export type OfferTuple = [string, number, number, string, string?, (number | nul
 const STORE = new Map(SITE.stores.map((s) => [s.key, s]));
 
 export function encodeOffer(o: Offer): OfferTuple | null {
-  const flags = (o.inStock ? 1 : 0) | (o.preorder ? 2 : 0);
+  const flags = (o.inStock ? 1 : 0) | (o.preorder ? 2 : 0) | (o.stale ? 4 : 0);
   const store = STORE.get(o.source);
   if (store) {
     const prefix = `${store.base}/products/`;
@@ -53,6 +53,7 @@ export function decodeOffer(t: OfferTuple): Offer | null {
     cents,
     inStock: (flags & 1) === 1,
     preorder: (flags & 2) === 2 || undefined,
+    stale: (flags & 4) === 4 || undefined,
     url,
     title: "",
     printing: printing || undefined,
