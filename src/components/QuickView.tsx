@@ -202,7 +202,7 @@ export function QuickView() {
           )}
         </div>
         <div className="border-t border-ink-800 p-4 sm:px-5">
-          <Link href={href} onClick={hide} data-qv-full-page className="btn-primary flex min-h-14 w-full justify-center px-5 py-3.5 text-base">
+          <Link href={href} onClick={hide} data-qv-full-page className="btn-primary flex min-h-12 w-full justify-center px-5 py-3.5 text-base">
             See full page: price history and details <span aria-hidden>→</span>
           </Link>
         </div>
