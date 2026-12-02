@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { InlineAds } from "@/components/InlineAds";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { WatchesView } from "@/components/premium/WatchesView";
 
@@ -16,6 +17,7 @@ export default function WatchesPage() {
       <div className="mt-6">
         <WatchesView />
       </div>
+      <InlineAds page="watches" />
     </div>
   );
 }
