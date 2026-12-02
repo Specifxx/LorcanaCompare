@@ -173,8 +173,9 @@ function safeHost(url: string): string {
 /** The /go link a buy button renders: logs the click, then redirects. */
 export function goHref(o: { url: string; source: string; market: string; inStock?: boolean }, productId?: number, page?: string): string {
   const q = new URLSearchParams({ u: o.url, s: o.source, m: o.market });
-  // An in-stock store row whose URL names its Shopify variant: /go opens the store's checkout.
-  if (o.inStock && !/^(ebay|tcgplayer|amazon)/.test(o.source) && shopifyCartUrl(o.url)) q.set("c", "1");
+  // Mobile test BUG-01 (2026-12-02): a buy button goes to the store's product page, never straight to its checkout. The old
+  // `c=1` (an in-stock Shopify row opened the cart with the variant in it) is gone; /go ignores `c` too, so an old link
+  // still lands on the product page. The cart feature (CartAddButton, tagged with checkout: true) is a different control.
   if (productId) q.set("p", String(productId));
   if (page) q.set("from", page);
   return `/go?${q}`;
