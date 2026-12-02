@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { InlineAds } from "@/components/InlineAds";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PremiumPanel } from "@/components/premium/PremiumPanel";
 import { SITE } from "@/site.config";
@@ -52,6 +53,7 @@ export default function PremiumPage() {
         </p>
         <p className="text-sm text-muted">Questions? <a href={`mailto:${CONTACT_EMAIL}`} className="underline">{CONTACT_EMAIL}</a>. Billing: Manage billing on this page once you are signed in.</p>
       </div>
+      <InlineAds page="premium" />
     </div>
   );
 }

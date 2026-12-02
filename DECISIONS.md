@@ -3036,3 +3036,11 @@ owner's go (decision card, 1 Dec 07:36 UTC).
 ## 2026-12-02: "Share this deal" button retired
 
 The group-chat share button under the best price (DropShare, 23 Nov) logged 2 shares and 0 visits from its links across all nine card sites from 23 Nov to 2 Dec, including Black Friday and Cyber Weekend. Product & UX rule (24 Nov handover): near zero after Cyber Weekend means remove it to cut clutter (UX guard, Bill 23 Nov). The component and its mount are gone; the text helpers in lib stay (tested, cheap) in case a share idea comes back as a test. The regular Share button is unchanged.
+
+## 2026-12-02: Every visitor sees every ad, on every page
+
+Owner, 2026-12-02: "every single user must be able to see the ads", signed in and Premium included (Premium has no ad-free perk since the
+same day). The 2026-11-19 ad-free list (`ad-free-paths.ts`, `AdRouteGate.tsx`) is removed: the gutter column and the phone dock now draw on
+every route, and /premium, /account, /collection and /watches carry the page banner under their content like any page. The prompt rules are
+unchanged: one prompt per visit, never while typing, no eBay in a pop-up, no Amazon in a pop-up or the strip.
+`tests/ads-for-everyone.test.ts` pins that no ad unit reads the visitor or the route. Reverses 2026-11-19.

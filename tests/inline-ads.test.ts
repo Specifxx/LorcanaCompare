@@ -62,7 +62,7 @@ test("the gutter column (owner, 2026-11-25): right of the page only, wide window
   assert.doesNotMatch(g, /source: "(ebay|amazon)"/, "TCGplayer only");
   const css = read("src/app/globals.css");
   assert.match(css, /\.gutter-ads \{[^}]*left: calc\(100% - 2px\)/, "just past the page's right edge, never over it");
-  assert.match(read("src/app/layout.tsx"), /<main className="relative [^"]*">[\s\S]*<AdRouteGate><GutterAds \/><\/AdRouteGate>\s*<\/main>/);
+  assert.match(read("src/app/layout.tsx"), /<main className="relative [^"]*">[\s\S]*<GutterAds \/>\s*<\/main>/);
 });
 
 test("no old rail is left: no fixed column, no CSS for one, the dock stays", () => {

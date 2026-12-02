@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { InlineAds } from "@/components/InlineAds";
 import { VaultView } from "@/components/vault/VaultView";
 import { SITE } from "@/site.config";
 import { fitDescription } from "@/lib/seo-title";
@@ -21,6 +22,7 @@ export default function CollectionPage() {
       <h1 className="page-title">My collection</h1>
       <p className="page-lede">What everything you own is worth at today&apos;s store prices. Saved in this browser only.</p>
       <VaultView />
+      <InlineAds page="collection" />
     </div>
   );
 }

@@ -38,7 +38,6 @@ import { historyOn } from "@/lib/data";
 import { fitDescription } from "@/lib/seo-title";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
 import { SinceLastVisit } from "@/components/SinceLastVisit";
-import { AdRouteGate } from "@/components/AdRouteGate";
 import { GutterAds } from "@/components/GutterAds";
 
 export const metadata: Metadata = {
@@ -119,12 +118,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {SITE.priceAlerts && <SinceLastVisit />}
               {children}
               {/* The gutter column (owner, 2026-11-25): a labelled TCGplayer column in the empty right side of a wide window (1800px+). */}
-              <AdRouteGate><GutterAds /></AdRouteGate>
+              <GutterAds />
             </main>
             <Footer />
           </div>
           {/* The phone dock (PhoneDock.tsx): browser-only, after a scroll, narrow screens only; wide screens get the in-page ad block. */}
-          <AdRouteGate><PhoneDockAds /></AdRouteGate>
+          <PhoneDockAds />
           {/* The phone bottom nav (BottomNav.tsx, owner 2026-11-18): SITE.bottomNav "optin" (?bn=1 only), "on" or "off" (the rollback). */}
           {(SITE.bottomNav ?? "off") !== "off" && <BottomNav mode={SITE.bottomNav ?? "off"} />}
           <QuickView />
