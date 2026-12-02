@@ -27,12 +27,14 @@ export interface PriceRows {
    * row at its real price, never called cheaper, never reordered.
    */
   paidAlternative: { offer: Offer; pctMore: number } | null;
+  /** Stale marketplace rows (eBay/TCGplayer past their age bound): the last price with its last-checked time, never the best price (owner, 2026-12-02). */
+  stale: Offer[];
   /**
    * The table's display order (mobile test BUG-02, 2026-12-02: cheapest first):
    * the market's cheapest in-stock row first, whatever its source (a cheapest
    * eBay or TCGplayer row leads, with the loud Best price tag), then every
-   * other live row by delivered total (in stock, then references), then out of
-   * stock. `pinned` still holds the cheapest eBay and TCGplayer rows (used for
+   * other live row by delivered total (in stock, then references), then the
+   * stale marketplace rows, then out of stock. `pinned` still holds the cheapest eBay and TCGplayer rows (used for
    * their button style and click tags, not for order).
    */
   display: Offer[];
@@ -67,7 +69,9 @@ export function cheapestOf(inStock: Offer[]): Offer | null {
 export function priceRows(offers: Offer[], market: Market): PriceRows {
   const local = offers.filter((o) => o.market === market);
   const inStock = local.filter((o) => o.inStock).sort(byPrice);
-  const outOfStock = local.filter((o) => !o.inStock).sort(byPrice);
+  // Stale marketplace rows are neither live nor out of stock: they keep showing with their last price and last-checked time.
+  const stale = local.filter((o) => o.stale && (o.source === "ebay" || o.source === "tcgplayer")).sort(byPrice);
+  const outOfStock = local.filter((o) => !o.inStock && !o.stale).sort(byPrice);
   const refs = market === "US" ? [] : offers.filter((o) => o.market === "US" && (o.source === "tcgplayer" || o.source === "ebay")).sort(byPrice);
   const cheapest = cheapestOf(inStock);
   let paidAlternative: PriceRows["paidAlternative"] = null;
@@ -80,9 +84,10 @@ export function priceRows(offers: Offer[], market: Market): PriceRows {
   const live = [...inStock, ...refs];
   const pick = (src: string) => inStock.find((o) => o.source === src) ?? refs.find((o) => o.source === src);
   const pinned = pinnedOrder(pick("ebay") ?? null, pick("tcgplayer") ?? null, market);
-  // Cheapest first, whatever its source: the cheapest row leads, then the other live rows by delivered total, then out of stock.
-  const display = [...(cheapest ? [cheapest] : []), ...live.filter((o) => o !== cheapest), ...outOfStock];
-  return { inStock, refs, outOfStock, cheapest, paidAlternative, display, pinned };
+  // Cheapest first, whatever its source: the cheapest row leads, then the other live rows by delivered total, then the stale
+  // marketplace rows with their last price, then out of stock.
+  const display = [...(cheapest ? [cheapest] : []), ...live.filter((o) => o !== cheapest), ...stale.filter((o) => !live.includes(o)), ...outOfStock];
+  return { inStock, refs, outOfStock, stale, cheapest, paidAlternative, display, pinned };
 }
 
 /**
