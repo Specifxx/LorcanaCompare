@@ -2,12 +2,14 @@
 // table, the phone buy block and the sticky buy bar so they can never disagree
 // about which row is "cheapest" (RiftCompare's computeMarket, same rule).
 //
-//   1. the market's own in-stock offers, cheapest item price first
+//   1. the market's own in-stock offers, cheapest delivered total first
 //   2. outside the US, TCGplayer and eBay US as the reference ("≈" converted)
 //   3. the market's out-of-stock offers, cheapest first (the table folds them)
 //
-// Item price only, like every RiftCompare row: postage is shown, never added,
-// because most stores' postage depends on the basket.
+// Delivered total (item + postage where the postage is known): the table shows
+// the total as the main price, so the order a buyer reads is the order the
+// prices go up in (mobile test BUG-05, 2026-12-02). Where postage is unknown
+// the row shows the item price with "+ postage".
 import type { Market, Offer } from "./site-types";
 
 export interface PriceRows {
@@ -26,11 +28,12 @@ export interface PriceRows {
    */
   paidAlternative: { offer: Offer; pctMore: number } | null;
   /**
-   * The table's display order (owner, 2026-10-27: "the top rows should be eBay
-   * and TCGplayer, even if they are not the cheapest"): the market's cheapest
-   * eBay offer and its cheapest TCGplayer offer (a local row, else the US
-   * reference), eBay on top (`pinnedOrder`), then every other live row (in stock, then references), then
-   * out of stock. `pinned` holds the two moved rows. `cheapest` is unchanged.
+   * The table's display order (mobile test BUG-02, 2026-12-02: cheapest first):
+   * the market's cheapest in-stock row first, whatever its source (a cheapest
+   * eBay or TCGplayer row leads, with the loud Best price tag), then every
+   * other live row by delivered total (in stock, then references), then out of
+   * stock. `pinned` still holds the cheapest eBay and TCGplayer rows (used for
+   * their button style and click tags, not for order).
    */
   display: Offer[];
   pinned: Offer[];
@@ -41,7 +44,10 @@ export const PAID_ALTERNATIVE_BAND = 1.5;
 
 const isPaidSource = (o: Offer) => o.source === "ebay" || o.source === "tcgplayer";
 
-const byPrice = (a: Offer, b: Offer) => a.cents - b.cents;
+/** The delivered total: item + postage where the postage is known, else the item price. */
+export const totalCents = (o: Offer) => o.cents + (o.shippingCents ?? 0);
+
+const byPrice = (a: Offer, b: Offer) => totalCents(a) - totalCents(b);
 
 /**
  * Amazon is never "the cheapest" or "Best price" (its price is licensed for 24 hours and is not in this data). An eBay listing IS the cheapest
@@ -54,7 +60,7 @@ export function cheapestOf(inStock: Offer[]): Offer | null {
   const candidates = inStock.filter((o) => !neverCheapest(o));
   const store = candidates.find((o) => o.source !== "ebay") ?? null;
   const ebay = candidates.find((o) => o.source === "ebay") ?? null;
-  if (store && ebay && ebay.cents < store.cents && ebay.cents >= store.cents * EBAY_MAX_UNDER_STORES) return ebay;
+  if (store && ebay && totalCents(ebay) < totalCents(store) && totalCents(ebay) >= totalCents(store) * EBAY_MAX_UNDER_STORES) return ebay;
   return store;
 }
 
@@ -67,14 +73,15 @@ export function priceRows(offers: Offer[], market: Market): PriceRows {
   let paidAlternative: PriceRows["paidAlternative"] = null;
   if (cheapest && !isPaidSource(cheapest)) {
     const alt = inStock.find(isPaidSource);
-    if (alt && alt.cents >= cheapest.cents && alt.cents <= cheapest.cents * PAID_ALTERNATIVE_BAND) {
-      paidAlternative = { offer: alt, pctMore: cheapest.cents > 0 ? Math.round(((alt.cents - cheapest.cents) / cheapest.cents) * 100) : 0 };
+    if (alt && totalCents(alt) >= totalCents(cheapest) && totalCents(alt) <= totalCents(cheapest) * PAID_ALTERNATIVE_BAND) {
+      paidAlternative = { offer: alt, pctMore: totalCents(cheapest) > 0 ? Math.round(((totalCents(alt) - totalCents(cheapest)) / totalCents(cheapest)) * 100) : 0 };
     }
   }
   const live = [...inStock, ...refs];
   const pick = (src: string) => inStock.find((o) => o.source === src) ?? refs.find((o) => o.source === src);
   const pinned = pinnedOrder(pick("ebay") ?? null, pick("tcgplayer") ?? null, market);
-  const display = [...pinned, ...live.filter((o) => !pinned.includes(o)), ...outOfStock];
+  // Cheapest first, whatever its source: the cheapest row leads, then the other live rows by delivered total, then out of stock.
+  const display = [...(cheapest ? [cheapest] : []), ...live.filter((o) => o !== cheapest), ...outOfStock];
   return { inStock, refs, outOfStock, cheapest, paidAlternative, display, pinned };
 }
 
