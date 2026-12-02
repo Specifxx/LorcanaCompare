@@ -7,10 +7,10 @@ import type { BestTreatment } from "@/lib/best-price";
 
 export function BestPriceTag({ treatment }: { treatment: BestTreatment }) {
   const [open, setOpen] = useState(false);
-  if (treatment.loud) return <span className="ml-2 rounded-full bg-open-soft px-1.5 py-0.5 text-[10px] font-bold uppercase text-open">Best price</span>;
+  if (treatment.loud) return <span className="ml-2 inline-block whitespace-nowrap rounded-full bg-open-soft px-1.5 py-0.5 text-[10px] font-bold uppercase text-open">Best price</span>;
   return (
     <span className="ml-2 inline-flex flex-wrap items-center gap-1 align-middle" data-best-plain="">
-      <span className="rounded border border-ink-700 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-muted">Best price</span>
+      <span className="whitespace-nowrap rounded border border-ink-700 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-muted">Best price</span>
       {treatment.hint && (
         <>
           <button
