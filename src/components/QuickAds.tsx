@@ -1,7 +1,7 @@
 "use client";
 // The quick view's ad pair (owner, 2026-11-18: "ads can show in the quick view"): a slim box of real eBay Buy It Now
-// listings (the visitor's market, else eBay US) and TCGplayer market prices from the product's own set, under the
-// quick view's price rows. The quick view opens only when a visitor clicks a product, so this is shown after they
+// listings (the visitor's market, else eBay US) and TCGplayer market prices from the product's own set, above the
+// quick view's price rows, at the point of decision (2026-12-02). The quick view opens only when a visitor clicks a product, so this is shown after they
 // engage and is never in a page's crawled HTML. Labelled "Ad", every link rel sponsored through /go under
 // `quickview-mini-ebay` / `quickview-mini-tcg` (and `-all`). Never Amazon, never a price row, never "the cheapest".
 import { SITE } from "@/site.config";
@@ -13,14 +13,14 @@ import { useMarket } from "./ClientPrefs";
 
 /** A row shows from this many tiles; fewer, and that retailer's row is left out. */
 const MIN_TILES = 3;
-const LIMIT = 6;
+const LIMIT = 8;
 
 function Row({ brand, accent, all, tiles, tileHref, sub }: { brand: string; accent: string; all: string; tiles: AdTile[]; tileHref: (t: AdTile) => string; sub: string }) {
   return (
     <div className="flex min-w-0 items-stretch gap-2">
-      <a href={all} rel="sponsored nofollow noopener" target="_blank" className="flex w-16 shrink-0 flex-col items-center justify-center gap-1 rounded-md text-center" aria-label={`See all on ${brand}`}>
-        <span className="text-[13px] font-black leading-none tracking-tight" style={{ color: accent }}>{brand}</span>
-        <span className="text-[10px] font-bold text-muted">All →</span>
+      <a href={all} rel="sponsored nofollow noopener" target="_blank" className="flex w-20 shrink-0 flex-col items-center justify-center gap-1 rounded-md text-center" aria-label={`See all on ${brand}`}>
+        <span className="text-sm font-black leading-none tracking-tight" style={{ color: accent }}>{brand}</span>
+        <span className="text-xs font-bold text-muted">All →</span>
       </a>
       <div className="flex min-w-0 flex-1 snap-x gap-2 overflow-x-auto pb-1">
         {tiles.map((t) => (
@@ -31,12 +31,12 @@ function Row({ brand, accent, all, tiles, tileHref, sub }: { brand: string; acce
             target="_blank"
             title={`${t.name} · ${money(t.cents, t.currency)} · ${sub}`}
             aria-label={`${t.name}, ${money(t.cents, t.currency)}, ${sub}`}
-            className="flex w-[60px] shrink-0 snap-start flex-col overflow-hidden rounded-md border border-ink-700 hover:opacity-90"
+            className="flex w-[84px] shrink-0 snap-start flex-col overflow-hidden rounded-md border border-ink-700 hover:opacity-90"
           >
             <span className="relative block aspect-[5/7] overflow-hidden bg-ink-850">
               {t.image && <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-contain p-0.5" />}
             </span>
-            <span className="truncate px-1 py-0.5 text-center text-[10px] font-black tabular-nums text-white" style={{ background: accent }}>
+            <span className="truncate px-1.5 py-1 text-center text-xs font-black tabular-nums text-white" style={{ background: accent }}>
               {money(t.cents, t.currency)}
             </span>
           </a>
@@ -56,7 +56,7 @@ export function QuickAds({ ads, adSearch }: AdPayload) {
   if (!showEbay && !showTcg) return null;
   const sm = searchMarketOf(market);
   return (
-    <aside data-ad aria-label="Sponsored listings on eBay and TCGplayer" className="grid gap-2 rounded-xl border border-ink-700/60 p-2">
+    <aside data-ad aria-label="Sponsored listings on eBay and TCGplayer" className="grid gap-3 rounded-xl border border-ink-700/60 p-3">
       {showEbay && (
         <Row
           brand="eBay"
@@ -77,7 +77,7 @@ export function QuickAds({ ads, adSearch }: AdPayload) {
           sub="TCGplayer market"
         />
       )}
-      <p className="flex items-center gap-2 text-[10px] leading-tight text-muted">
+      <p className="flex items-center gap-2 text-[11px] leading-tight text-muted">
         <span className="rounded border border-ink-700 px-1 font-bold">Ad</span>
         <span>
           {SITE.name} may earn a commission from eBay and TCGplayer purchases, at no cost to you.
