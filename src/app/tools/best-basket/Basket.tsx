@@ -160,7 +160,7 @@ function SplitSection({ split }: { split: NonNullable<Result["split"]> }) {
             <b>{SITE.name} Premium</b> shows which store to buy each card from, each store&apos;s shipping and the best one-store order. The cheapest price of every card stays free.
           </p>
           <a className="btn-primary mt-2 inline-block" href="/premium?from=best-basket" onClick={() => trackPremium("premium_cta", { surface: "best-basket" })}>
-            Try Premium free for 14 days
+            See Premium
           </a>
         </div>
       )}
