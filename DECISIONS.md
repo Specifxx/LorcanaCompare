@@ -3068,3 +3068,15 @@ whether eBay earns more, so it is 50/50 by visitor, not a switch (RiftCompare DE
   `ebay_empty`. The last-day Cyber Monday card is never part of it.
 - Measured with `popup_shown {arm, site, market}` and `popup_click {arm, site, kind}` (3 properties each) and the networks' own
   custom id per placement; read on 6 Dec (first) and 10 Dec (earnings per exposed visitor). Keep eBay: `popupArm()` returns `ebay`.
+
+## 2026-12-03 — A released sealed product asks to be indexed only with two or more stores
+
+The Search Console review after the November core update (report in the project's `seo/ranking-review-2026-12-03/`) found
+Lorcana's impressions flat at about 1,200 a week while the average position fell from 14 to 29, and 55% of the sitemap's URLs
+earned no impression in 90 days. Product pages here carry about 2,100 characters of text against 9,500 on RiftCompare and
+21,000 on DexCompare. A sealed product one store lists is a price table with one row in it: thin, and the kind of page the
+update discounted. `cardAsksIndex` now lets a released sealed product ask to be indexed only when `SEALED_INDEX_MIN_STORES`
+(2) stores sell it, unless search already finds it or its set is upcoming. On 3 Dec that takes 57 of 213 sealed pages out of
+the index and the sitemap (45 with no store, 12 with one). Nothing is deleted and no URL changes: the pages stay live, linked,
+noindex, follow, and return on their own when a second store lists them. Engine file: the same change goes to Cyberpunk Compare.
+Read again with the TCGEmpire `gsc-trend` task on 17 Dec.

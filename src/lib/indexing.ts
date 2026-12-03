@@ -19,9 +19,10 @@ export function cardIndexable(p: { kind: "card" | "sealed"; sealedType: string |
  * indexed and Search Console showed people finding 49 of them in 56 days; the long tail of cheap singles with no store
  * listing reads as a template. A single now asks to be indexed when it is in an upcoming set, when search already finds
  * it (lib/search-demand.ts), or when it is worth CARD_INDEX_MIN_CENTS+ on TCGplayer AND a store sells it. Sealed products
- * keep the zero-data rule. The rest stay live, linked, noindex, follow. DECISIONS.md, 2026-11-19.
+ * need two stores (2026-12-03). The rest stay live, linked, noindex, follow. DECISIONS.md, 2026-11-19.
  */
 export const CARD_INDEX_MIN_CENTS = 500;
+export const SEALED_INDEX_MIN_STORES = 2;
 export function cardAsksIndex(
   p: { kind: "card" | "sealed"; sealedType: string | null },
   refCents: number | null,
@@ -34,7 +35,10 @@ export function cardAsksIndex(
   // 2026-11-29: a pre-order sealed page with no price and no store listing yet (Into the Inkdark, 68 days out, pos 63) is a
   // template with a name in it; it asks to be indexed once a store or TCGplayer prices it, or once search finds it.
   if (p.kind === "sealed" && set?.upcoming && refCents == null && offerCount === 0) return found;
-  if (p.kind === "sealed" || set?.upcoming || found) return true;
+  if (set?.upcoming || found) return true;
+  // 2026-12-03 (Search Console review after the core update): a released sealed product asks to be indexed only when two or
+  // more stores sell it. 55% of the sitemap earned no impression in 90 days; a box one store lists is a thin comparison.
+  if (p.kind === "sealed") return storeCount >= SEALED_INDEX_MIN_STORES;
   return (refCents ?? 0) >= CARD_INDEX_MIN_CENTS && storeCount > 0;
 }
 
