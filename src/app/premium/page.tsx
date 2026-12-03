@@ -23,7 +23,7 @@ export default function PremiumPage() {
     <div className="max-w-3xl py-6">
       <Breadcrumbs items={[{ name: "Premium" }]} />
       <div className="prose-site mt-6">
-        <p className="text-xs font-bold uppercase tracking-wider text-brand-400">New · 14 days free</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-brand-400">New</p>
         <h1 className="font-display text-3xl font-black mt-1">
           {SITE_NAME} <span className="bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text text-transparent">Premium</span>
         </h1>
@@ -43,8 +43,8 @@ export default function PremiumPage() {
         </ul>
         <h2>How it works</h2>
         <p>
-          Sign in on {SITE_NAME} with Google, Discord or an emailed link (no password), pick monthly or yearly, and start the 14-day trial through Stripe&rsquo;s secure checkout.
-          You are not charged until day 15, and you can cancel any time from <strong>Manage billing</strong> on this page. The same account works on our other card sites. If it lapses, the extras stop; your free alerts keep working.
+          Sign in on {SITE_NAME} with Google, Discord or an emailed link (no password), pick monthly or yearly, and subscribe through Stripe&rsquo;s secure checkout.
+          You can cancel any time from <strong>Manage billing</strong> on this page. The same account works on our other card sites. If it lapses, the extras stop; your free alerts keep working.
         </p>
         <h2>What it does not do</h2>
         <p>
