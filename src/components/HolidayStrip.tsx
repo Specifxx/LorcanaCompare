@@ -49,7 +49,7 @@ export function HolidayStrip() {
           rel="sponsored nofollow noopener"
           className="underline underline-offset-2"
         >
-          <span style={{ color: "#fff" }}>{TCGPLAYER_STANDING.short}</span> · Ad
+          <span style={{ color: "#fff" }}>{TCGPLAYER_STANDING.short}</span>
         </a>
         ),
       }}
@@ -61,7 +61,7 @@ export function HolidayStrip() {
           rel="sponsored nofollow noopener"
           className="underline underline-offset-2"
         >
-          <span style={{ color: "#fff" }}>TCGplayer sale: 10% store credit on everything</span> · Ad
+          <span style={{ color: "#fff" }}>TCGplayer sale: 10% store credit on everything</span>
         </a>
       }
     >
