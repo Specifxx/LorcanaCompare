@@ -34,6 +34,8 @@ export function Footer() {
             <li><Link href="/methodology">How prices work</Link></li>
             <li><Link href="/blog">Guides</Link></li>
             <li><Link href="/contact">Contact</Link></li>
+            {/* Suggest a store (owner, 2026-12-04: "make sure suggest a store is visible"). */}
+            <li><Link href="/stores#suggest" prefetch={false}>Suggest a store</Link></li>
             <li><Link href="/how-we-pick-stores">How we pick stores</Link></li>
             <li><a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a></li>
             <li><Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></li>
