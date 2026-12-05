@@ -31,7 +31,7 @@ export function CompactKitAds({ tiles, page }: { tiles: KitAdTile[]; page: strin
   if (tiles.length < MIN_TILES) return null;
   const tag = `${page}-mini-ebay-kit`;
   return (
-    <aside data-ad aria-label="Sponsored: these kits on eBay" className="flex flex-col gap-1.5 rounded-lg border border-ink-700 bg-ink-900/60 p-2">
+    <aside data-ad aria-label="Ad: these kits on eBay" className="flex flex-col gap-1.5 rounded-lg border border-ink-700 bg-ink-900/60 p-2">
       <div className="flex items-stretch gap-2">
         <a href={href("", undefined, `${tag}-all`)} rel="sponsored nofollow noopener" target="_blank" className="flex w-12 shrink-0 flex-col items-center justify-center gap-1 text-center">
           <EbayWord className="text-base" />
@@ -56,7 +56,7 @@ export function CompactKitAds({ tiles, page }: { tiles: KitAdTile[]; page: strin
       </div>
       <p className="flex items-center gap-2 text-[10px] leading-tight text-muted">
         <AdLabel />
-        <span>Sponsored: {SITE.name} may earn a commission from eBay purchases, at no cost to you.</span>
+        <span>Ad: {SITE.name} may earn a commission from eBay purchases, at no cost to you.</span>
       </p>
     </aside>
   );
@@ -99,7 +99,7 @@ export function KitEbayStrip({ tiles, page, title }: { tiles: KitAdTile[]; page:
           <span className="text-[11px] font-normal text-muted">Every listing, sorted by price</span>
         </a>
       </div>
-      <p className="px-4 pb-3 text-[11px] text-muted">Sponsored: {SITE.name} may earn a commission from eBay purchases, at no cost to you.</p>
+      <p className="px-4 pb-3 text-[11px] text-muted">Ad: {SITE.name} may earn a commission from eBay purchases, at no cost to you.</p>
     </section>
   );
 }

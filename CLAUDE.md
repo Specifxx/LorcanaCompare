@@ -21,6 +21,8 @@ shows what still differs. The weekly *Engine drift* workflow fails (and
 emails the owner) if `main` differs from a sister's `main`. Anything one game
 needs is an option in `site.config.ts`, off by default.
 
+Game values that the engine reads live in `src/site.config.ts` as options: `directReferrals` (a store's own referral code, lib/awin.ts), `fetchTcg` (Fetch TCG's game id, foil finish and probe set), `popupSite` (the pop-up test's name) and `christmas.guideHref` / `guideMore` (the Christmas guide link). Site-only files that one game needs are listed in `exclude` in `engine.json`, so the sync never touches them.
+
 ## Deploys are gated — do not add `[deploy]` to commit subjects
 
 **One production build per 12 hours, and production only (owner, 2026-11-02: Vercel spend capped at $5–6 a

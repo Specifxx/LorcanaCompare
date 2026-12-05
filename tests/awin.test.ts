@@ -35,13 +35,19 @@ test("the /go redirect sends a store that accepted us on Awin through its deep l
   assert.match(src, /const awin = awinUrl\(plain, clickref\(SITE\.key, sub\)\);\n  if \(awin\) return awin;/);
 });
 
-test("Cardboard Hero (GoAffPro): a link to its own site gains our referral code, other stores do not", async () => {
+test("a direct referral programme adds its code to its own store only (fixture list, not any site's)", async () => {
   const { directReferralUrl } = await import("../src/lib/awin");
-  assert.equal(awinUrl("https://cardboardhero.com/products/box?utm_source=x", "ref1"), "https://cardboardhero.com/products/box?utm_source=x&ref=apthvqnu");
-  assert.equal(awinUrl("https://www.cardboardhero.com/products/box", "ref1"), "https://www.cardboardhero.com/products/box?ref=apthvqnu");
-  assert.equal(directReferralUrl("https://cardboardhero.com/?ref=other"), "https://cardboardhero.com/?ref=other");
-  assert.equal(awinUrl("https://notcardboardhero.com/products/box", "ref1"), null);
-  assert.equal(directReferralUrl("https://cardboardhero.com.evil.example/x"), null);
-  assert.equal(directReferralUrl("https://www.cardboardherofredericton.com/products/box"), "https://www.cardboardherofredericton.com/products/box?ref=COMPAREEMPIRE");
-  assert.equal(directReferralUrl("https://cardboardhero.com/products/box"), "https://cardboardhero.com/products/box?ref=apthvqnu");
+  const list = [{ name: "Fixture Shop", domains: ["fixture-shop.test"], param: "ref", code: "abc123" }];
+  assert.equal(directReferralUrl("https://fixture-shop.test/products/box?utm_source=x", list), "https://fixture-shop.test/products/box?utm_source=x&ref=abc123");
+  assert.equal(directReferralUrl("https://www.fixture-shop.test/products/box", list), "https://www.fixture-shop.test/products/box?ref=abc123");
+  assert.equal(directReferralUrl("https://fixture-shop.test/?ref=other", list), "https://fixture-shop.test/?ref=other", "an existing ref is kept");
+  assert.equal(directReferralUrl("https://notfixture-shop.test/products/box", list), null);
+  assert.equal(directReferralUrl("https://fixture-shop.test.evil.example/x", list), null);
+});
+
+test("every direct referral a site lists has a store, a domain, a parameter and a code", async () => {
+  const { SITE } = await import("../src/site.config");
+  for (const r of SITE.directReferrals ?? []) {
+    assert.ok(r.name && r.param && r.code && r.domains.length > 0, r.name);
+  }
 });

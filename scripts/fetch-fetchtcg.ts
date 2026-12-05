@@ -6,8 +6,10 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { cents, pickCondition } from "../src/lib/fetchtcg";
+import { SITE } from "../src/site.config";
 
-const GAME_ID = "lorc";
+// The feed's game id for this site (SITE.fetchTcg in src/site.config.ts); no game configured means no feed is kept.
+const GAME_ID = SITE.fetchTcg?.gameId ?? "";
 const OUT_DIR = "data/fetch-live";
 
 interface Product {

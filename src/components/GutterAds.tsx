@@ -64,7 +64,7 @@ function GutterAdsOn() {
   const us = market === "US";
   return (
     <div className="gutter-ads">
-      <aside data-ad aria-label="Sponsored: TCGplayer" className="gutter-card rounded-xl border border-ink-700/60 bg-ink-900">
+      <aside data-ad aria-label="Ad: TCGplayer" className="gutter-card rounded-xl border border-ink-700/60 bg-ink-900">
         <p className="flex shrink-0 items-center gap-1.5">
           <span className="rounded border border-ink-700 px-1.5 text-[11px] font-bold leading-[18px] text-muted">Ad</span>
           <span className="truncate text-sm font-bold tracking-tight">TCGplayer</span>

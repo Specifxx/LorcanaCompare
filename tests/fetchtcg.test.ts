@@ -4,6 +4,10 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { cents, pickCondition } from "../src/lib/fetchtcg";
+import { SITE } from "../src/site.config";
+
+/** The site's foil finish name in Fetch's feed (SITE.fetchTcg.foilFinish). */
+const FOIL = SITE.fetchTcg?.foilFinish ?? "Foil";
 
 test("Fetch's price is dollars; we keep cents", () => {
   assert.equal(cents(1.2), 120);
@@ -18,21 +22,21 @@ test("Near Mint wins, graded and damaged copies never", () => {
 test("a card matches only on collector number, set and name; a stale or missing file shows nothing", async () => {
   const dir = mkdtempSync(path.join(tmpdir(), "fetchtcg-"));
   mkdirSync(path.join(dir, "data", "fetch-live"), { recursive: true });
-  const c = (o: object) => ({ s: "Hyperia City", no: "100/204", n: "Belle's City Guide", f: "Normal", c: "Near Mint", p: 40, u: "https://www.fetchtcg.com/cards/x?utm_source=a", ...o });
+  const c = (o: object) => ({ s: "Welcome to Night City - Beta", no: "b001", n: "Adam Smasher", f: "Normal", c: "Near Mint", p: 40, u: "https://www.fetchtcg.com/cards/x?utm_source=a", ...o });
   writeFileSync(
     path.join(dir, "data", "fetch-live", "au.json"),
-    JSON.stringify({ fetchedAt: new Date().toISOString(), cards: [c({}), c({ f: "Cold Foil", p: 400 }), c({ no: "101/204", n: "Twin" }), c({ no: "101/204", n: "Other name" })] }),
+    JSON.stringify({ fetchedAt: new Date().toISOString(), cards: [c({}), c({ f: FOIL, p: 400 }), c({ no: "b002", n: "Twin" }), c({ no: "b002", n: "Other name" })] }),
   );
   const cwd = process.cwd();
   process.chdir(dir);
   try {
     const { fetchRowsFor } = await import("../src/lib/fetchtcg");
-    const r = fetchRowsFor({ name: "Belle's City Guide", number: "100/204", setName: "Hyperia City" });
-    assert.deepEqual(r?.rows.map((x) => [x.finish, x.priceCents]), [["Normal", 40], ["Cold Foil", 400]]);
-    assert.equal(fetchRowsFor({ name: "Belle's City Guide", number: "0100/204", setName: "hyperia city" })?.rows.length, 2, "leading zeros and case do not matter");
-    assert.equal(fetchRowsFor({ name: "Belle's City Guide", number: "100/204", setName: "Azurite Sea" }), null, "another set is another card");
-    assert.equal(fetchRowsFor({ name: "Twin", number: "101/204", setName: "Hyperia City" }), null, "two names on one number is ambiguous");
-    assert.equal(fetchRowsFor({ name: "Belle's City Guide", number: null, setName: "Hyperia City" }), null);
+    const r = fetchRowsFor({ name: "Adam Smasher - Ender of Legends (Epic)", number: "B001", setName: "Welcome to Night City - Beta" });
+    assert.deepEqual(r?.rows.map((x) => [x.finish, x.priceCents]), [["Normal", 40], [FOIL, 400]]);
+    assert.equal(fetchRowsFor({ name: "Adam Smasher", number: "b001", setName: "welcome to night city - beta" })?.rows.length, 2, "case does not matter");
+    assert.equal(fetchRowsFor({ name: "Adam Smasher", number: "B001", setName: "Welcome to Night City - Retail" }), null, "Retail is not Beta");
+    assert.equal(fetchRowsFor({ name: "Twin", number: "B002", setName: "Welcome to Night City - Beta" }), null, "two names on one number is ambiguous");
+    assert.equal(fetchRowsFor({ name: "Adam Smasher", number: null, setName: "Welcome to Night City - Beta" }), null);
   } finally {
     process.chdir(cwd);
   }

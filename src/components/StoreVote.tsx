@@ -118,7 +118,7 @@ const DOWN = "M2 4h3v10H2zM7 4h9.3a2 2 0 0 1 2 1.6l1.6 7A2 2 0 0 1 18 15h-5v4a2 
 
 function Thumb({ d, on, color }: { d: string; on: boolean; color: string }) {
   return (
-    <svg width="12" height="12" viewBox="0 0 22 24" aria-hidden="true" style={{ display: "block" }}>
+    <svg width="14" height="14" viewBox="0 0 22 24" aria-hidden="true" style={{ display: "block" }}>
       <path d={d} fill={on ? color : "none"} stroke={on ? color : "currentColor"} strokeWidth="1.8" strokeLinejoin="round" />
     </svg>
   );
@@ -128,15 +128,16 @@ const btn: CSSProperties = {
   display: "inline-flex",
   alignItems: "center",
   gap: 3,
-  padding: "2px 4px",
+  padding: "6px 8px",
   margin: 0,
   border: 0,
   borderRadius: 6,
   background: "transparent",
   color: "inherit",
   font: "inherit",
-  fontSize: 11,
+  fontSize: 12,
   lineHeight: 1,
+  minHeight: 32,
   cursor: "pointer",
 };
 

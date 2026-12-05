@@ -16,7 +16,11 @@ import { useMarket } from "@/components/ClientPrefs";
 import { goHref } from "@/lib/affiliate";
 import { ebayTilesFor, type AdPayload } from "@/lib/ad-pick";
 import { money } from "@/lib/format";
-import { POPUP_SITE, type PopupTile } from "@/lib/popup-arm";
+import { type PopupTile } from "@/lib/popup-arm";
+import { SITE } from "@/site.config";
+
+/** This site's name in the pop-up test events (SITE.popupSite; the site key when none is set). */
+const POPUP_SITE = SITE.popupSite ?? SITE.key;
 
 export { MIN_TILES, POPUP_ARM_KEY, POPUP_TEST, popupArm, popupTestOn, type PopupArm, type PopupTile } from "@/lib/popup-arm";
 

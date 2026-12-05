@@ -108,7 +108,17 @@ export const SITE: SiteConfig = {
   christmas: {
     headline: "A Christmas wish upon a star",
     blurb: "booster boxes and gift sets, cheapest store first",
+    guideHref: "/blog/lorcana-gift-guide",
+    guideMore: " · Disney Lorcana gifts at every budget, cheapest store first",
   },
+  // Cardboard Hero (GoAffPro, approved "Compare Empire" 2026-11-13) and Cardboard Hero Fredericton (2026-11-24).
+  directReferrals: [
+    { name: "Cardboard Hero", domains: ["cardboardhero.com"], param: "ref", code: "apthvqnu" },
+    // Cardboard Hero Fredericton: the same owner's second shop, separate stock (GoAffPro, approved "CompareEmpire" 2026-11-24).
+    { name: "Cardboard Hero Fredericton", domains: ["cardboardherofredericton.com"], param: "ref", code: "COMPAREEMPIRE" },
+  ],
+  fetchTcg: { gameId: "lorc", foilFinish: "Cold Foil" },
+  popupSite: "lor",
 
   stores: STORES,
   // The whole Compare Empire family, card games first (2026-10-27, DECISIONS.md

@@ -11,7 +11,6 @@ import { money } from "@/lib/format";
 import { MARKET_LABEL, type Offer } from "@/lib/site-types";
 import { useMarket } from "./ClientPrefs";
 import { sourceName } from "./PriceTable";
-import { isPaidRow } from "@/lib/best-price";
 
 export interface QuickBuyItem {
   id: number;
@@ -49,7 +48,7 @@ export function SealedQuickBuy({ items, title, from = "set_quickbuy" }: { items:
                 </p>
               </div>
               {o ? (
-                <a href={goHref(o, p.id, from)} rel="sponsored nofollow noopener" target="_blank" className={`${isPaidRow(o) ? "btn-buy" : "btn-ghost"} min-h-10 shrink-0 whitespace-nowrap`}>
+                <a href={goHref(o, p.id, from)} rel="sponsored nofollow noopener" target="_blank" className={`btn-ghost min-h-10 shrink-0 whitespace-nowrap`}>
                   Buy now <span aria-hidden="true">↗</span>
                 </a>
               ) : (

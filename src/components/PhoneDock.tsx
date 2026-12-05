@@ -92,5 +92,5 @@ function PhoneDock() {
       )),
     });
   if (sides.length === 0) return null;
-  return <AdDock label={`Sponsored: ${SITE.gameShort} on eBay and TCGplayer`} sides={sides} placement="dock" minWidth={MIN_WIDTH} />;
+  return <AdDock label={`Ad: ${SITE.gameShort} on eBay and TCGplayer`} sides={sides} placement="dock" minWidth={MIN_WIDTH} />;
 }

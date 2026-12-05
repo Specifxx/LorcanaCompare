@@ -245,7 +245,7 @@ function SaleRow({ row, basis, fmt, alertBar, siteKey, discordHref, page, email 
           </span>
         </div>
         <div className="col-span-2 flex items-center gap-3 sm:col-span-1 sm:flex-col sm:items-stretch sm:gap-1">
-          <a href={row.buyHref} rel="sponsored nofollow noopener" target="_blank" className="btn-primary min-h-11 flex-1 truncate px-3 text-center text-sm sm:flex-none" aria-label={`Buy ${row.name} at ${row.storeName}`}>
+          <a href={row.buyHref} rel="sponsored nofollow noopener" target="_blank" className={`${row.paid ? "btn-ghost" : "btn-primary"} min-h-11 flex-1 truncate px-3 text-center text-sm sm:flex-none`} aria-label={`Buy ${row.name} at ${row.storeName}`}>
             Buy at {row.storeName}
           </a>
           {row.ebayHref && (
