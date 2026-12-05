@@ -20,7 +20,6 @@ import { closeQuickViewUrl, onQuickViewHistory, openQuickViewUrl } from "@/lib/q
 
 import type { FetchRows } from "@/lib/fetchtcg";
 import type { CardAds } from "@/lib/card-ads";
-import { QuickAds } from "./QuickAds";
 interface Head {
   slug: string;
   name: string;
@@ -186,9 +185,7 @@ export function QuickView() {
             <Skeleton />
           ) : data ? (
             <>
-              {/* The eBay + TCGplayer ad pair leads the prices (2026-12-02: ads at the point of decision, above the rows, on phones
-                  and desktop alike; below the table they sat under ten rows and were never seen). Never Amazon here. */}
-              {data.ads && data.adSearch && <div className="mb-4"><QuickAds ads={data.ads} adSearch={data.adSearch} /></div>}
+              {/* No ad box above the rows (owner, 2026-12-05): eBay and TCGplayer are ordinary rows at the top of the price table. */}
               <PriceTable offers={data.offers} fx={data.fx} productId={data.id} page="quickview" maxRows={10} amazon={data.amazon} tableId={null} fetchTcg={data.fetchTcg ?? null} image={data.img} cartTitle={data.name} />
             </>
           ) : (

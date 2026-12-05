@@ -25,7 +25,7 @@ export const BANNER_TILES = 4;
 
 function Banner({ brand, headline, cta, ctaHref, note, tiles, tileHref, line }: { brand: string; headline: string; cta: string; ctaHref: string; note: string; tiles: AdTile[]; tileHref: (t: AdTile) => string; line: string }) {
   return (
-    <aside data-ad aria-label={`Sponsored: ${headline}`} className="flex flex-col overflow-hidden rounded-xl border border-ink-700/60 bg-ink-900 p-3 sm:p-4" style={{ height: BANNER_H }}>
+    <aside data-ad aria-label={`Ad: ${headline}`} className="flex flex-col overflow-hidden rounded-xl border border-ink-700/60 bg-ink-900 p-3 sm:p-4" style={{ height: BANNER_H }}>
       <div className="flex h-11 shrink-0 items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="flex items-center gap-2">
@@ -115,7 +115,7 @@ function InlineAdsOn({ page = "page" }: { page?: string }) {
             headline={`${SITE.gameShort} on eBay · live Buy It Now listings`}
             cta="Browse on eBay"
             ctaHref={goHref({ url: ebaySearchUrl(data.adSearch.ebayQuery, sm), source: "ebay", market: sm }, undefined, `${page}-banner-ebay-all`)}
-            note={`Sponsored: ${SITE.name} may earn a commission from eBay purchases, at no cost to you.${ebay!.market !== market ? " Listings from eBay US." : ""}`}
+            note={`Ad: ${SITE.name} may earn a commission from eBay purchases, at no cost to you.${ebay!.market !== market ? " Listings from eBay US." : ""}`}
             tiles={eTiles}
             tileHref={(t) => goHref({ url: t.url, source: "ebay", market: ebay!.market }, t.id, `${page}-banner-ebay`)}
             line="Buy It Now"
@@ -125,7 +125,7 @@ function InlineAdsOn({ page = "page" }: { page?: string }) {
             headline={`${SITE.gameShort} on TCGplayer · market prices`}
             cta="Browse on TCGplayer"
             ctaHref={goHref({ url: data.adSearch.tcgplayerUrl, source: "tcgplayer", market: "US" }, undefined, `${page}-banner-tcg-all`)}
-            note={`Sponsored: ${SITE.name} may earn a commission from TCGplayer purchases, at no cost to you.${market !== "US" ? " Prices in US$." : ""}`}
+            note={`Ad: ${SITE.name} may earn a commission from TCGplayer purchases, at no cost to you.${market !== "US" ? " Prices in US$." : ""}`}
             tiles={tcg}
             tileHref={(t) => goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, `${page}-banner-tcg`)}
             line="Market price"
