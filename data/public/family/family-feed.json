@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "lorcana",
- "generatedAt": "2026-12-04T15:00:29.061Z",
+ "generatedAt": "2026-12-05T15:48:38.550Z",
  "links": {
   "US": {
    "deals": "https://www.lorcanacompare.com/black-friday",
@@ -33,23 +33,9 @@
    "currency": "USD",
    "store": "Lazarus Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723343_200w.jpg",
-   "refCents": 11296,
+   "refCents": 11234,
    "refLabel": "TCGplayer market price",
-   "savingPct": 34
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Ursula's Return Illumineer's Trove",
-   "url": "https://www.lorcanacompare.com/card/disney-lorcana-ursulas-return-illumineers-trove",
-   "cents": 5000,
-   "currency": "USD",
-   "store": "Do Big Things Collectibles",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/543861_200w.jpg",
-   "refCents": 6352,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 21
+   "savingPct": 33
   },
   {
    "kind": "deal",
@@ -83,15 +69,29 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Rise of the Floodborn Booster Box",
+   "url": "https://www.lorcanacompare.com/card/disney-lorcana-rise-of-the-floodborn-booster-box",
+   "cents": 15499,
+   "currency": "USD",
+   "store": "Time Travelers Online",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/516276_200w.jpg",
+   "refCents": 17245,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 10
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Attack of the Vine! Booster Box",
    "url": "https://www.lorcanacompare.com/card/disney-lorcana-attack-of-the-vine-booster-box",
    "cents": 15999,
    "currency": "USD",
    "store": "On-Board Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/690384_200w.jpg",
-   "refCents": 17710,
+   "refCents": 17561,
    "refLabel": "TCGplayer market price",
-   "savingPct": 10
+   "savingPct": 9
   },
   {
    "kind": "preorder",
