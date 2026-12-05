@@ -1,13 +1,17 @@
-// Fetch TCG's price of a Disney Lorcana card in Australia (owner, 2026-11-11; Fetch's partner feed). Read by the card
+// Fetch TCG's price of a card in Australia (owner, 2026-11-11; Fetch's partner feed). Read by the card
 // page and drawn as a labelled marketplace row after eBay and Amazon: never a store, never the cheapest, a deal, an
 // alert, the feed, history or a basket line.
 //
 // Fetch's terms (Dhanish Semar, 2026-10-28): the feed is for showing Fetch's prices with a link back, and may not be
 // passed on. So the 95 MB feed is NEVER committed (data/ is public with the source): scripts/fetch-fetchtcg.ts runs
-// first in every build, keeps only Lorcana and writes data/fetch-live/au.json, git-ignored, which this file reads.
+// first in every build, keeps only this site's game (SITE.fetchTcg.gameId) and writes data/fetch-live/au.json, git-ignored, which this file reads.
 // Links are used exactly as Fetch sends them (they already carry our referral tag).
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { SITE } from "@/site.config";
+
+/** The name Fetch gives a card's foil finish (SITE.fetchTcg.foilFinish). */
+const FOIL = SITE.fetchTcg?.foilFinish ?? "Foil";
 
 export interface FetchLiveCard {
   /** set name as Fetch writes it */
@@ -16,7 +20,7 @@ export interface FetchLiveCard {
   no: string;
   /** card name */
   n: string;
-  /** "Normal" | "Cold Foil" */
+  /** "Normal" | the foil finish (SITE.fetchTcg.foilFinish) */
   f: string;
   /** condition the price is for (Near Mint, else the best raw condition) */
   c: string;
@@ -30,7 +34,7 @@ export interface FetchLiveFile {
   cards: FetchLiveCard[];
 }
 export interface FetchRow {
-  /** "Normal" | "Cold Foil" */
+  /** "Normal" | the foil finish (SITE.fetchTcg.foilFinish) */
   finish: string;
   condition: string;
   priceCents: number;
@@ -76,10 +80,13 @@ function load(): typeof cache {
   return cache;
 }
 
+/** Fetch names a card by its character alone ("Adam Smasher"); the catalogue adds the title and rarity ("Adam Smasher - Ender of Legends (Epic)"). */
+const characterOf = (name: string) => norm(name.split(/\s+-\s+|\s+\(/)[0]);
+
 /**
- * Fetch's listings of exactly this card: the same collector number in the same set AND the same name. One row per finish
- * (Normal, Cold Foil), each the cheapest in-stock Fetch listing; two Fetch cards on one number with different names is
- * no row: a wrong price is worse than none.
+ * Fetch's listings of exactly this card: the same collector number in the same set (Beta and Retail are different sets,
+ * numbered "B001" and "001") AND the same character name. One row per finish (Normal and the foil), the cheapest in-stock
+ * listing; two Fetch cards on one number with different names is no row: a wrong price is worse than none.
  */
 export function fetchRowsFor(card: { name: string; number: string | null; setName: string | null }): FetchRows | null {
   const l = load();
@@ -87,9 +94,10 @@ export function fetchRowsFor(card: { name: string; number: string | null; setNam
   const hits = l.index.get(numKey(card.number));
   if (!hits) return null;
   const named = hits.filter((h) => norm(h.s) === norm(card.setName!));
-  if (!named.length || named.some((h) => norm(h.n) !== norm(card.name))) return null;
+  const who = characterOf(card.name);
+  if (!named.length || named.some((h) => characterOf(h.n) !== who)) return null;
   const rows: FetchRow[] = [];
-  for (const finish of ["Normal", "Cold Foil"]) {
+  for (const finish of ["Normal", FOIL]) {
     const h = named.filter((x) => x.f === finish).sort((a, b) => a.p - b.p)[0];
     if (h && h.p > 0) rows.push({ finish, condition: h.c, priceCents: h.p, url: h.u });
   }

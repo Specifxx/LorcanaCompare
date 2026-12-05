@@ -14,7 +14,6 @@ import { useEffect, useState } from "react";
 import { ebaySearchUrl, goHref } from "@/lib/affiliate";
 import { ago, money } from "@/lib/format";
 import { priceRows, totalCents } from "@/lib/price-rows";
-import { isPaidRow } from "@/lib/best-price";
 import { MARKET_LABEL, type Offer } from "@/lib/site-types";
 import { useMarket } from "./ClientPrefs";
 import { PRICE_TABLE_ID, sourceName, StockAge } from "./PriceTable";
@@ -26,10 +25,9 @@ function postage(o: Offer) {
   return o.shippingCents === 0 ? " · free postage" : ` · + ${money(o.shippingCents, o.currency)} postage`;
 }
 
-function buyClass(o: Offer) {
-  if (o.source === "ebay") return "btn bg-[#0064d2] px-4 py-2 text-white hover:bg-[#0053ad]";
-  // A cheapest store that pays nothing gets the plain button, not the loud green (lib/best-price.ts, owner 2026-11-18).
-  return isPaidRow(o) ? "btn-buy px-4 py-2" : "btn-ghost px-4 py-2";
+function buyClass(_o: Offer) {
+  // Owner, 2026-12-05: a paid row's button is an ordinary store button (no brand colour, no loud green).
+  return "btn-ghost px-4 py-2";
 }
 
 export function CardTopBuy({ offers, productId, ebayQuery, checkedAt }: { offers: Offer[]; productId: number; ebayQuery?: string; checkedAt?: string | null }) {
@@ -43,7 +41,7 @@ export function CardTopBuy({ offers, productId, ebayQuery, checkedAt }: { offers
     <div {...{ [TOP_BUY_ATTR]: "" }} className="mt-3 rounded-lg border border-brand/30 bg-brand/[0.06] p-3 md:hidden">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">Cheapest in {MARKET_LABEL[market]}</div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-muted">Cheapest in {MARKET_LABEL[market]}</div>
           <div className="text-lg font-bold tabular-nums text-fg">{money(totalCents(best), best.currency)}</div>
           <div className="truncate text-xs text-muted">at {sourceName(best)} · {money(best.cents, best.currency)} item{postage(best)}</div>
           <StockAge at={best.checkedAt ?? checkedAt} />
@@ -60,7 +58,7 @@ export function CardTopBuy({ offers, productId, ebayQuery, checkedAt }: { offers
             href={goHref(alt.offer, productId, "card_top_alt")}
             rel="sponsored nofollow noopener"
             target="_blank"
-            className="block min-w-0 flex-1 truncate py-2 font-semibold text-brand-400 hover:underline"
+            className="block min-w-0 flex-1 truncate py-2 font-semibold text-fg hover:underline"
           >
             or <span className="tabular-nums">{money(totalCents(alt.offer), alt.offer.currency)}</span> on {alt.offer.source === "ebay" ? "eBay" : "TCGplayer"}
             {alt.pctMore > 0 ? ` (+${alt.pctMore}%)` : ""} →
@@ -70,7 +68,7 @@ export function CardTopBuy({ offers, productId, ebayQuery, checkedAt }: { offers
       )}
       {search && (
         <div className="mt-2 flex items-center gap-2 border-t border-ink-700/60 pt-1 text-xs text-muted" data-ebay-search="">
-          <a href={search} rel="sponsored nofollow noopener" target="_blank" className="block min-w-0 flex-1 truncate py-2 font-semibold text-brand-400 hover:underline">
+          <a href={search} rel="sponsored nofollow noopener" target="_blank" className="block min-w-0 flex-1 truncate py-2 font-semibold text-fg hover:underline">
             or check listings on eBay →
           </a>
           <span className="shrink-0 rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-muted">Paid link</span>

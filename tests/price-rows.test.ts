@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { priceRows } from "../src/lib/price-rows";
+import { priceRows, totalCents } from "../src/lib/price-rows";
 import type { Offer } from "../src/lib/site-types";
 
 const o = (source: string, market: Offer["market"], cents: number, inStock = true): Offer => ({ source, market, currency: market === "US" ? "USD" : "AUD", cents, inStock, url: "", title: "" });
@@ -33,7 +33,7 @@ test("paidAlternative: eBay or TCGplayer within 50% when a store is cheapest, wi
   assert.equal(priceRows([o("tcgplayer", "US", 1000), o("au1", "AU", 1000)], "AU").paidAlternative, null, "a US reference is never a local alternative");
 });
 
-test("display: cheapest first by delivered total, then the other live rows, then out of stock; pinned still holds eBay and TCGplayer (mobile fixes 2026-12-02, DexCompare BUG-02)", () => {
+test("display: eBay and TCGplayer always first, then the stores by delivered total, cheapest unchanged (owner, 2026-12-02)", () => {
   const us = priceRows([o("store1", "US", 1000), o("tcgplayer", "US", 1100), o("store2", "US", 1050), o("ebay", "US", 1300), o("store3", "US", 900, false)], "US");
   assert.deepEqual(us.display.map((x) => x.source), ["ebay", "tcgplayer", "store1", "store2", "store3"]);
   assert.deepEqual(us.pinned.map((x) => x.source), ["ebay", "tcgplayer"]);
@@ -47,9 +47,18 @@ test("display: cheapest first by delivered total, then the other live rows, then
   assert.deepEqual(none.pinned, []);
 });
 
+test("ordering and cheapest use the delivered total, not the item price (BUG-05)", () => {
+  const withShip = (source: string, cents: number, shippingCents: number | null): Offer => ({ source, market: "US", currency: "USD", cents, shippingCents, inStock: true, url: "", title: "" });
+  const r = priceRows([withShip("a", 900, 500), withShip("b", 1000, 0)], "US");
+  assert.deepEqual(r.inStock.map((x) => x.source), ["b", "a"], "the dearer item with free postage is cheaper delivered");
+  assert.equal(r.cheapest?.source, "b");
+  assert.equal(totalCents(withShip("a", 900, 500)), 1400);
+  assert.equal(totalCents(withShip("a", 900, null)), 900, "unknown postage: the item price");
+});
+
 const staleO = (source: string, market: Offer["market"], cents: number): Offer => ({ source, market, currency: market === "US" ? "USD" : "AUD", cents, inStock: false, stale: true, checkedAt: "2026-11-27T10:00:00.000Z", url: "", title: "" });
 
-test("stale marketplace rows: kept with their last price, never the best price, after the live rows (owner, 2026-12-02)", () => {
+test("stale marketplace rows: kept with their last price, never the best price, above the live stores (owner, 2026-12-02)", () => {
   const r = priceRows([o("store1", "US", 1000), staleO("ebay", "US", 500), staleO("tcgplayer", "US", 600), o("store2", "US", 900, false)], "US");
   assert.deepEqual(r.stale.map((x) => x.source), ["ebay", "tcgplayer"]);
   assert.deepEqual(r.inStock.map((x) => x.source), ["store1"]);

@@ -50,7 +50,7 @@ export function SearchBox({ big = false, placeholder }: { big?: boolean; placeho
         onBlur={() => setTimeout(() => { setOpen(false); setFocused(false); }, 150)}
         placeholder={placeholder ?? (SITE.kits ? `Search any card, sealed product or ${SITE.kits.label} kit…` : "Search any card or sealed product…")}
         aria-label="Search cards"
-        className={`w-full rounded-lg border border-ink-700 bg-ink-900 text-fg placeholder:text-muted focus:border-brand focus:outline-none ${big ? "px-5 py-4 text-lg" : "px-3 py-1.5 text-sm"}`}
+        className={`w-full rounded-lg border border-ink-700 bg-ink-900 text-fg placeholder:text-muted focus:border-brand focus:outline-none ${big ? "px-5 py-4 text-lg" : "px-3 py-1.5 text-base sm:text-sm"}`}
       />
       {open && hits.length > 0 && (
         <ul className="absolute z-50 mt-1 max-h-96 w-full overflow-auto rounded-lg border border-ink-700 bg-ink-900 shadow-xl">

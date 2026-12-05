@@ -25,7 +25,7 @@ export default function Sealed() {
       <header>
         <h1 className="page-title">{SITE.gameShort} booster box and sealed prices</h1>
         <p className="page-lede">Newest sets first within each type. Open any product to compare every store.</p>
-        <div className="mt-5">
+        <div className="mt-3">
           <SealedSearch placeholder={`Search sealed: a set, a code or “booster box”`} />
         </div>
       </header>

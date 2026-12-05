@@ -66,6 +66,14 @@ export interface GameLine {
   color: string;
 }
 
+/** One store referral programme run by the store itself (see SiteConfig.directReferrals). */
+export interface DirectReferral {
+  name: string;
+  domains: string[];
+  param: string;
+  code: string;
+}
+
 export interface SiteConfig {
   key: string;
   name: string;
@@ -218,7 +226,15 @@ export interface SiteConfig {
   };
   halloween: { headline: string; blurb: string };
   /** The Christmas line at the top of the home hero (1 November to Boxing Day): a short headline and the rest of the sentence, to /sealed. */
-  christmas: { headline: string; blurb: string };
+  /** guideHref: the ChristmasGifts guide link's path (omit for none); guideMore: the text after its name. */
+  christmas: { headline: string; blurb: string; guideHref?: string; guideMore?: string };
+  /** A store's own referral programme (GoAffPro and the like) for stores that approved us directly: lib/awin.ts. Omit for none. */
+  directReferrals?: DirectReferral[];
+  /** Fetch TCG's partner feed (lib/fetchtcg.ts): its game id in the feed, the name of the foil finish, and (optional) the set-name
+   *  pattern the ops monitor reads its probe cards from (default: the Common cards). */
+  fetchTcg?: { gameId: string; foilFinish: string; probeSet?: string };
+  /** The analytics name of this site in the pop-up advertiser test (lib/popup-arm.ts). */
+  popupSite?: string;
   stores: StoreConfig[];
   sisterSites: SisterSite[];
   /** This site in the Compare Empire network (lib/family-network.ts): which

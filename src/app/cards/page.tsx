@@ -32,7 +32,7 @@ export default function Cards() {
       <header>
         <h1 className="page-title">{SITE.gameShort} card prices</h1>
         <p className="page-lede">Search any card, or browse by set. Every card page compares all the stores we track.</p>
-        <div className="mt-5 max-w-xl"><SearchBox /></div>
+        <div className="mt-3 max-w-xl"><SearchBox /></div>
         <Suspense fallback={<SearchSlot />}><CardSearch /></Suspense>
       </header>
 

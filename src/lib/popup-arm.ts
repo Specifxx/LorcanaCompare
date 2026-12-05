@@ -1,5 +1,4 @@
 // The pop-up advertiser test's pure half (no imports, so tests can load it). See popup-ab.ts for the rules.
-export const POPUP_SITE = "lor";
 export const POPUP_ARM_KEY = "pop-arm";
 export const POPUP_TEST = { start: Date.UTC(2026, 11, 3, 3, 0), end: Date.UTC(2026, 11, 10, 3, 0) };
 export const MIN_TILES = 2;
