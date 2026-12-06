@@ -544,36 +544,33 @@ img[data-img-failed] { visibility: hidden; }
 /* The listing sort and filter bar's fields (GridControls.tsx). */
 .grid-ctl { @apply min-h-10 rounded-lg border border-ink-700 bg-ink-900 px-2 text-sm text-fg; }
 
-/* The gutter column (components/GutterAds.tsx, owner 2026-11-25): one slim labelled TCGplayer column in the empty right side of a wide
-   window. It sits absolutely inside <main> (relative), just past the page's right edge (14px clear of the content), so it starts under
-   the header, ends where the content ends and never covers the page or the footer; its card is sticky under the header. Its width is the
-   gutter right of the menu (15rem) and the 1280px page, less its margins (about 110px at 1800px, at most 180px). Mounted only from
-   1800px (GUTTER_MIN). */
+/* The side rails (components/GutterAds.tsx, owner 2026-12-06): two TCGplayer tiles either side of a wide window, blending into the page.
+   The empty space beside the page is the window less the 15rem side menu and the 1280px page (<main>), split evenly either side (--f);
+   a rail is at most 160px and keeps at least 14px clear of the page and of the menu. Absolutely placed in <main> (relative), so the page
+   column never gives up width and nothing shifts (CLS 0). Mounted from 1440px (GUTTER_MIN); hidden below 1748px, where that space is
+   under 114px a side. */
 .gutter-ads {
+  --f: max(0px, calc((100vw - var(--sidenav-w) - 1280px) / 2));
+  --gw: min(160px, calc(var(--f) - 28px));
   position: absolute;
-  top: 24px;
-  bottom: 24px;
-  left: calc(100% - 2px);
-  width: min(180px, calc((100vw - var(--sidenav-w) - 1280px) / 2 - 24px));
+  top: 96px;
+  width: var(--gw);
   z-index: 10;
 }
-.gutter-card {
-  position: sticky;
-  top: 88px;
-  display: flex;
-  flex-direction: column;
-  max-height: calc(100vh - 150px);
-  padding: 10px;
+.gutter-ads-right { left: calc(100% + (var(--f) - var(--gw)) / 2); }
+.gutter-ads-left { right: calc(100% + (var(--f) - var(--gw)) / 2); }
+@media (max-width: 1747px) { .gutter-ads { display: none; } }
+.gutter-ad-label {
+  font-size: 8px;
+  line-height: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.45;
+  margin-bottom: 4px;
 }
 .gutter-list {
   display: grid;
-  gap: 12px;
-  min-height: 0;
-  flex: 1 1 auto;
-  margin-top: 8px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
+  gap: 16px;
 }
 
 /* ── The lively look (owner, 2026-11-26: "so dull … people aren't going to be like, wow, I found this really cool site … we want
