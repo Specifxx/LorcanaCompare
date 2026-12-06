@@ -49,9 +49,9 @@ test("one block per page, in the page's content and never in the layout or the q
   assert.ok(home.indexOf("<InlineAds") < home.indexOf("Frequently asked questions"), "before the questions");
 });
 
-test("the gutter column (owner, 2026-11-25): right of the page only, wide windows only, never in the server HTML", async () => {
+test("the side rails (owner, 2026-12-06): either side of the page, wide windows only, never in the server HTML", async () => {
   const { GUTTER_MIN, pastBanner } = await import("../src/components/GutterAds");
-  assert.equal(GUTTER_MIN, 1800);
+  assert.equal(GUTTER_MIN, 1440);
   assert.deepEqual(pastBanner([1, 2, 3, 4, 5, 6, 7, 8, 9]), [5, 6, 7, 8, 9], "after the banner's four");
   assert.deepEqual(pastBanner([1, 2, 3, 4, 5]), [1, 2, 3, 4, 5]);
   const g = read("src/components/GutterAds.tsx");
@@ -60,7 +60,9 @@ test("the gutter column (owner, 2026-11-25): right of the page only, wide window
   assert.match(g, /"gutter-tcg"/);
   assert.doesNotMatch(g, /source: "(ebay|amazon)"/, "TCGplayer only");
   const css = read("src/app/globals.css");
-  assert.match(css, /\.gutter-ads \{[^}]*left: calc\(100% - 2px\)/, "just past the page's right edge, never over it");
+  assert.match(css, /\.gutter-ads-right \{ left: calc\(100% \+ /, "right of the page, past its right edge, never over it");
+  assert.match(css, /\.gutter-ads-left \{ right: calc\(100% \+ /, "left of the page, never over it");
+  assert.match(css, /--gw: min\(160px, calc\(var\(--f\) - 28px\)\)/, "never wider than the space beside the page");
   assert.match(read("src/app/layout.tsx"), /<main className="relative [^"]*">[\s\S]*<GutterAds \/>\s*<\/main>/);
 });
 
