@@ -44,7 +44,8 @@ test("the hero art is decoration: hidden from readers, no link, no photo, no scr
   // Inside the page's column, never the window's empty sides.
   assert.match(block, /\.hero-art\s*\{[^}]*width:\s*min\(100%,\s*80rem\)/);
   const page = readFileSync("src/app/page.tsx", "utf8");
-  assert.equal(page.match(/<HeroArt \/>/g)?.length, 1);
+  // Owner (2026-12-06): the home hero is plain; the hero art is no longer mounted there.
+  assert.equal(page.match(/<HeroArt \/>/g)?.length, undefined);
   assert.match(readFileSync("src/app/layout.tsx", "utf8"), /data-look=\{SITE\.look\?\.art\}/);
 });
 

@@ -42,7 +42,7 @@ test("every rail link points at a page of the site, and prices come first", () =
 
 test("the homepage order: hero, most popular, sealed, deals, reviews, guides, FAQ, and nothing else (Most popular first, 2026-11-20)", () => {
   const src = readFileSync("src/app/page.tsx", "utf8");
-  const order = ["<HeroSparks />", "<CreatorsBubble />", "title={`Most popular", "<SealedHero", "Today's top deals", "<SiteReviews />", 'title="Guides"', "Frequently asked questions"];
+  const order = ["<CreatorsBubble />", "title={`Most popular", "<SealedHero", "Today's top deals", "<SiteReviews />", 'title="Guides"', "Frequently asked questions"];
   let at = -1;
   for (const o of order) {
     const i = src.indexOf(o, at + 1);
