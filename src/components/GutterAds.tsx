@@ -20,7 +20,7 @@ import { BANNER_TILES } from "./InlineAds";
  *  114px a side (the 15rem side menu and the 1280px page), and globals.css hides the rails there. */
 export const GUTTER_MIN = 1440;
 /** Tiles per side. */
-export const PER_SIDE = 3;
+export const PER_SIDE = 5;
 
 /** The tiles after the banner's own, so a page never shows the same product twice; all of them when too few are left. Pure. */
 export function pastBanner<T>(tiles: T[]): T[] {
