@@ -6,13 +6,13 @@ import { navGroups, phoneNav } from "@/lib/nav";
 // The left rail (components/SideNav.tsx, owner 2026-11-03) and the room the
 // page keeps for it: the CSS variable and the layout's padding must agree, and
 // every link the rail shows must be a page that exists.
-test("the rail's width is one variable, read by the layout and the rail alike", () => {
+test("no left rail (owner, 2026-12-06): the layout does not mount it and the page keeps no sidenav room", () => {
   const css = readFileSync("src/app/globals.css", "utf8");
   assert.match(css, /--sidenav-w: 0px/);
-  assert.match(css, /@media \(min-width: 1024px\) \{ :root \{ --sidenav-w: 15rem; \} \}/);
-  assert.match(readFileSync("src/app/layout.tsx", "utf8"), /lg:pl-\[var\(--sidenav-w\)\]/);
-  assert.match(readFileSync("src/components/SideNav.tsx", "utf8"), /w-\[var\(--sidenav-w\)\]/);
-  assert.match(readFileSync("src/components/SideNav.tsx", "utf8"), /hidden .*lg:flex/);
+  assert.doesNotMatch(css, /--sidenav-w: 15rem/);
+  const layout = readFileSync("src/app/layout.tsx", "utf8");
+  assert.doesNotMatch(layout, /<SideNav/);
+  assert.doesNotMatch(layout, /lg:pl-\[var\(--sidenav-w\)\]/);
 });
 
 test("every rail link points at a page of the site, and prices come first", () => {
@@ -42,7 +42,7 @@ test("every rail link points at a page of the site, and prices come first", () =
 
 test("the homepage order: hero, most popular, sealed, deals, reviews, guides, FAQ, and nothing else (Most popular first, 2026-11-20)", () => {
   const src = readFileSync("src/app/page.tsx", "utf8");
-  const order = ["<HeroSparks />", "<CreatorsBubble />", "title={`Most popular", "<SealedHero", "Today's top deals", "<SiteReviews />", 'title="Guides"', "Frequently asked questions"];
+  const order = ["<CreatorsBubble />", "title={`Most popular", "<SealedHero", "Today's top deals", "<SiteReviews />", 'title="Guides"', "Frequently asked questions"];
   let at = -1;
   for (const o of order) {
     const i = src.indexOf(o, at + 1);

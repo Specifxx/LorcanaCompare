@@ -31,7 +31,6 @@ body { background: var(--page-bg); min-height: 100vh; overflow-x: clip; }
    header, main and footer keep this much room on the left. 0 below lg, where
    the header carries the navigation. tests/sidenav.test.ts pins the width. */
 :root { --sidenav-w: 0px; }
-@media (min-width: 1024px) { :root { --sidenav-w: 15rem; } }
 .sidenav-scroll { scrollbar-width: thin; scrollbar-color: rgb(var(--c-ink-700)) transparent; }
 
 .wordmark {
@@ -909,8 +908,7 @@ img[data-img-failed] { visibility: hidden; }
   :where(:root[data-look]) .lv-frame::before { animation: lv-spin 9s linear infinite; }
   :where(:root[data-look]) a.card-surface { transition: transform 0.25s ease, border-color 0.15s ease, box-shadow 0.25s ease; }
   :where(:root[data-look]) a.card-surface:hover { transform: translateY(-4px); }
-  :where(:root[data-look]) a.card-surface:hover::after,
-  :where(:root[data-look]) .lv-tiles > li > a:hover::after { transform: translateX(120%); transition: transform 0.75s ease-out; }
+  /* The hover sheen was removed (owner, 2026-12-06: "you hover over a card, it shines … I probably don't like that"). */
 }
 @keyframes lv-spin { to { transform: rotate(360deg); } }
 @keyframes lv-breathe { to { opacity: calc(var(--ha-o) * 1.35); } }

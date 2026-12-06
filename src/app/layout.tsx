@@ -18,7 +18,6 @@ import { themeCss } from "@/lib/theme-vars";
 import { DEFAULT_MODE, SEARCH_BOOT_SCRIPT, THEME_BOOT_SCRIPT } from "@/lib/theme";
 import { CHRISTMAS_FESTIVE_LAYER, SEASON_BOOT_SCRIPT } from "@/lib/season";
 import { Header } from "@/components/Header";
-import { holidayNav } from "@/lib/holiday-nav";
 import { HolidayStrip, holidayStripOn } from "@/components/HolidayStrip";
 import { ImageRescue } from "@/components/ImageRescue";
 import { Footer } from "@/components/Footer";
@@ -30,11 +29,7 @@ import { BuyClickTracker } from "@/components/BuyClickTracker";
 import { ReturnNudge } from "@/components/ReturnNudge";
 import { LeaveNudge } from "@/components/LeaveNudge";
 import { ShareArrival } from "@/components/ShareArrival";
-import { SideNav } from "@/components/SideNav";
 import { PhoneDockAds } from "@/components/PhoneDock";
-import { navGroups } from "@/lib/nav";
-import { shopNav } from "@/lib/shop-nav";
-import { historyOn } from "@/lib/data";
 import { fitDescription } from "@/lib/seo-title";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
 import { SinceLastVisit } from "@/components/SinceLastVisit";
@@ -108,9 +103,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Clicks that feel instant on the real URLs: intent prefetch, the main tabs warmed when idle, a line on tap. */}
         <NavBoost warm={["/", "/sealed", "/cards", "/sets", "/tools/deal-finder"]} />
         <PrefsProvider>
-          {/* The left rail from lg up (SideNav.tsx); everything else keeps --sidenav-w of room for it (globals.css). */}
-          <SideNav groups={navGroups({ history: historyOn(), sale: holidayNav(), shop: shopNav().groups })} />
-          <div className="lg:pl-[var(--sidenav-w)]">
+          {/* No left rail (owner, 2026-12-06): the top bar carries the navigation. */}
+          <div>
             <Header />
             {/* One promo line at most (owner, 2026-11-23 UX review, P0 6): the sale line while it runs, else the pre-order line. */}
             {holidayStripOn() ? <HolidayStrip /> : <PreorderStrip />}
