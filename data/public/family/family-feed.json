@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "lorcana",
- "generatedAt": "2026-12-05T15:48:38.550Z",
+ "generatedAt": "2026-12-06T15:48:49.287Z",
  "links": {
   "US": {
    "deals": "https://www.lorcanacompare.com/black-friday",
@@ -19,7 +19,7 @@
    "currency": "USD",
    "store": "Minted TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723336_200w.jpg",
-   "refCents": 28205,
+   "refCents": 28014,
    "refLabel": "TCGplayer market price",
    "savingPct": 49
   },
@@ -33,7 +33,7 @@
    "currency": "USD",
    "store": "Lazarus Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723343_200w.jpg",
-   "refCents": 11234,
+   "refCents": 11127,
    "refLabel": "TCGplayer market price",
    "savingPct": 33
   },
@@ -47,7 +47,7 @@
    "currency": "USD",
    "store": "Galactic Toys & Collectibles",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/482411_200w.jpg",
-   "refCents": 39395,
+   "refCents": 39356,
    "refLabel": "TCGplayer market price",
    "savingPct": 11
   },
@@ -89,7 +89,7 @@
    "currency": "USD",
    "store": "On-Board Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/690384_200w.jpg",
-   "refCents": 17561,
+   "refCents": 17501,
    "refLabel": "TCGplayer market price",
    "savingPct": 9
   },
