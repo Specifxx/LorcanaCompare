@@ -20,6 +20,10 @@ export const MARKET_LABEL: Record<Market, string> = {
   EU: "Europe",
   SG: "Singapore",
 };
+/** A market's name inside a sentence: "the US", "the UK", "Canada". */
+export function marketInSentence(m: Market): string {
+  return m === "US" || m === "UK" ? `the ${MARKET_LABEL[m]}` : MARKET_LABEL[m];
+}
 
 export interface StoreConfig {
   key: string;

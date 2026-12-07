@@ -35,7 +35,8 @@ import { cardDescriptionCandidates, cardTitleCandidates, firstThatFits, fitDescr
 import { cardAsksIndex, priceValidUntil } from "@/lib/indexing";
 import { searchFound } from "@/lib/search-demand";
 import { gtinLabel, gtinLd } from "@/lib/gtin";
-import { MARKETS, type Market } from "@/lib/site-types";
+import { MARKETS, marketInSentence, type Market, type Offer } from "@/lib/site-types";
+import { buyerRead } from "@/lib/buyer-read";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
 
@@ -97,6 +98,23 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   const related = byValue(productsInSet(p.setId).filter((x) => x.id !== p.id && x.kind === p.kind)).slice(0, 6);
   const inStock = e.offers.filter((o) => o.inStock);
   const usOffers = inStock.filter((o) => o.currency === "USD");
+  // "Is it worth it?", written from this product's own prices, stock, history and set (lib/buyer-read.ts; core update
+  // readiness, 2026-12-07): the one-sentence version was the same paragraph on every page.
+  const read = buyerRead({
+    name,
+    sealedType: p.kind === "sealed" ? p.sealedType : null,
+    refCents: ref,
+    tcgLowCents: Object.values(e.tcg).map((t) => t.low).filter((c): c is number => c != null).sort((a, b) => a - b)[0] ?? null,
+    history: series,
+    today: historyThrough(),
+    offers: e.offers,
+    storeName: (o) => sourceNameServer(o as Offer),
+    set: set ? { name: set.name, releasedOn: set.releasedOn, upcoming: set.upcoming } : null,
+    siblings: p.kind === "sealed" ? productsInSet(p.setId).filter((x) => x.id !== p.id && x.kind === "sealed").map((x) => ({ name: shortName(x.name), sealedType: x.sealedType, refCents: refCents(x.id) })) : [],
+    money,
+    marketOrder: MARKETS,
+    marketName: (mk) => marketInSentence(mk as Market),
+  });
   // Sealed only: the markets' tagged searches, upgraded to the item's own page and this build's price where the API found them.
   // Fetch TCG's own listing of this card (Australia only; Fetch lists no sealed): null without the build-time file.
   const fetchTcg = p.kind === "card" ? fetchRowsFor({ name: p.name, number: p.number, setName: set?.name ?? null }) : null;
@@ -203,10 +221,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
           </section>
           <section id="facts" className="scroll-mt-24 prose-site max-w-none text-sm">
             <h2>Is {name} worth it?</h2>
-            <p>
-              {name} {ref ? `sells for about ${money(ref)} on TCGplayer` : "has no TCGplayer market price yet"}
-              {e.change30d != null ? `, ${e.change30d >= 0 ? "up" : "down"} ${Math.abs(e.change30d)}% over 30 days` : ""}. {usOffers.length ? `The cheapest in-stock US listing we track is ${money(usOffers[0].cents, usOffers[0].currency)}.` : ""} Prices from {SITE.stores.length} stores, TCGplayer and eBay are read and published every day; the line above says when these were checked.
-            </p>
+            {read.map((t, k) => <p key={k}>{t}</p>)}
           </section>
         </div>
       </div>
