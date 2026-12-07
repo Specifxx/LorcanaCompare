@@ -31,6 +31,7 @@ export function Footer() {
           <p className="mb-2 font-semibold">{SITE.name}</p>
           <ul className="space-y-1 text-muted">
             <li><Link href="/about">Who runs this site</Link></li>
+            <li><Link href="/advertise">Advertise</Link></li>
             <li><Link href="/methodology">How prices work</Link></li>
             <li><Link href="/blog">Guides</Link></li>
             <li><Link href="/contact">Contact</Link></li>
