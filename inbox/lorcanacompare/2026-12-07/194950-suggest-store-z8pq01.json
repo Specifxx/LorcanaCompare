@@ -1,0 +1,15 @@
+{
+ "v": 1,
+ "at": "2026-12-07T19:49:50Z",
+ "site": "lorcanacompare",
+ "kind": "suggest-store",
+ "page": "/list-your-store",
+ "product": null,
+ "store": "Test Valley TCG",
+ "storeUrl": "testvalleytcg.co.uk",
+ "region": "UK",
+ "shown": null,
+ "actual": null,
+ "issue": "owner",
+ "note": "Store owner request. Platform: shopify."
+}
