@@ -3169,3 +3169,19 @@ connected with Stripe". He approved the prices the same day.
 - One advertisers' box above the footer (`SponsorAds`), drawn in the browser from that feed, nothing while there are no
   ads: Bronze on browse pages, Silver also on the home page, Gold also on product pages and first. Always labelled Ad,
   never in a price table, never a best price or a deal, never changing store order.
+
+## 2026-12-07: Ready for the December core update: "Is it worth it?" is written from each product's own data
+
+Owner, 7 Dec: "we need to be well prepared for the next core update" (Google pre-announced a December 2026 core update on 24 Nov).
+November's update erased card pages of 1,000 to 2,500 visible characters on the sister sites and kept the ones carrying their own
+data. Card pages here are the largest template in Google (2,429 of 7,000 impressions in 90 days) and measured 2,300 to 3,000
+characters, with a one-sentence "Is it worth it?" that was the same paragraph on every page.
+
+- The section is now `lib/buyer-read.ts` (`buyerRead`, a copy of YGO Compare's file of 23 Nov, pure, `tests/buyer-read.test.ts`):
+  where to buy by market (in-stock store count, cheapest and dearest, what the gap saves, the cheapest store against TCGplayer's
+  market price in US dollars only), stock depth, the tracked price range with dates, and the set's release. Nothing is asserted
+  without data on that render; no currency is converted; eBay, TCGplayer and Amazon are never counted as stores; a product with
+  little data gets one short paragraph, not padding. Server HTML under the price table and history; no URL, title or robots change.
+- An engine file: the same change is in Cyberpunk Compare. One wording fix on the way in ("2 more list it as sold out").
+- The network's daily core update watch and playbook live in `Specifxx/TCGEmpire` (`core-update-watch.yml`,
+  `docs/core-update-playbook.md`): nothing structural ships here while an update is rolling out.
