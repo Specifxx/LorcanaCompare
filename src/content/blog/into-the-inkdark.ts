@@ -21,7 +21,7 @@ export const post: Post = {
 <p>Illustrious is a new rarity found only in Collector Boosters. Each Illustrious card is <b>serialized: only 23 numbered copies exist worldwide</b>. The first one revealed was an Illustrious Evil Queen. Serialized cards have split the community — collectors love the chase, players worry about an "arms race" — but in other games that print serialized cards, such as Magic: The Gathering, they have quickly become among the most valuable cards in their sets.</p>
 
 <h2>Into the Inkdark pre-order prices</h2>
-<p>Pre-sale listings and every store taking pre-orders are on our <a href="/preorders">pre-order tracker</a>, updated daily. Pre-release prices on TCGplayer start as placeholders, so we show a TCGplayer price only once it has a real market price.</p>
+<p>Which product to pick is in <a href="/blog/into-the-inkdark-pre-order-prices">Into the Inkdark pre-order prices: booster box, Collector display or Trove?</a> Pre-sale listings and every store taking pre-orders are on our <a href="/preorders">pre-order tracker</a>, updated daily. Pre-release prices on TCGplayer start as placeholders, so we show a TCGplayer price only once it has a real market price.</p>
 {{sealed:24890}}
 
 <h2>Should you pre-order?</h2>

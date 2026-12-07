@@ -11,5 +11,7 @@ import { SET_POSTS } from "./set-chase";
 import { post as iconicEra } from "./iconic-era";
 import { post as fakeCards } from "./fake-cards";
 import { post as blackFriday } from "./black-friday";
+import { post as inkdarkPrices } from "./inkdark-preorder-prices";
+import { post as vineBox } from "./attack-of-the-vine-box-price";
 
-export const POSTS: Post[] = [blackFriday, fakeCards, iconicEra, giftGuide, franchises, hyperia, expensive, inkdark, whereToBuy, boxOrSingles, cardValue, ...SET_POSTS];
+export const POSTS: Post[] = [inkdarkPrices, vineBox, blackFriday, fakeCards, iconicEra, giftGuide, franchises, hyperia, expensive, inkdark, whereToBuy, boxOrSingles, cardValue, ...SET_POSTS];
