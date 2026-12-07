@@ -23,11 +23,11 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-ink-800/70 bg-ink-950/85 backdrop-blur">
       <div className="relative mx-auto flex max-w-7xl items-center gap-2 px-4 py-2.5 sm:gap-4">
-        <Link href="/" className="flex min-w-0 shrink items-center gap-2 overflow-x-clip whitespace-nowrap font-display text-base font-black leading-none sm:shrink-0 sm:overflow-visible sm:text-lg lg:hidden" aria-label={`${SITE.name} home`}>
+        <Link href="/" className="flex min-w-0 shrink items-center gap-2 overflow-x-clip whitespace-nowrap font-display text-base font-black leading-none sm:shrink-0 sm:overflow-visible sm:text-lg" aria-label={`${SITE.name} home`}>
           <span className="relative inline-flex shrink-0 xmas-cap">
             <img src="/icon.svg" alt={`${SITE.name} logo`} width={34} height={34} className="h-[30px] w-[30px] shrink-0 rounded-xl sm:h-[34px] sm:w-[34px]" />
           </span>
-          <span className="wordmark">{SITE.wordmark[0]}</span> <span className="text-fg">{SITE.wordmark[1]}</span>
+          <span className="wordmark">{SITE.wordmark[0]}</span> <span className="hidden text-fg min-[440px]:inline">{SITE.wordmark[1]}</span>
           <span className="season-only ml-1 inline" aria-hidden>🎃</span>
         </Link>
         <div className="hidden min-w-0 flex-1 md:block lg:max-w-xl xl:min-w-[14rem]">
@@ -35,7 +35,7 @@ export function Header() {
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-2">
           {sale && <Link href={sale.href} className="hidden rounded-full px-3 py-1.5 text-sm font-semibold text-brand-400 hover:bg-ink-800 lg:inline-block">{sale.label}</Link>}
-          {/* xl: Cards, Sets and Sealed open dropdowns (lib/shop-nav.ts); lg has the rail, so only the short row. */}
+          {/* xl: Cards, Sets and Sealed open dropdowns (lib/shop-nav.ts); lg has only the short row. The logo shows at every width: the left rail that carried it from lg is gone (2026-12-07). */}
           <HeaderMenus menus={shop.menus} />
           <Link href="/tools/deal-finder" className="hidden rounded-full px-3 py-1.5 text-sm text-fg/85 hover:bg-ink-800 2xl:inline-block">Deals</Link>
           <Link href="/sealed" className="hidden rounded-full px-3 py-1.5 text-sm text-fg/85 hover:bg-ink-800 lg:inline-block xl:hidden">Sealed</Link>

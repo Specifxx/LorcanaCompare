@@ -150,9 +150,10 @@ export default function CardPage({ params }: { params: { slug: string } }) {
         </div>
         <div className="order-1 flex min-w-0 flex-col gap-6 md:order-2">
           <header>
-            <div className="flex items-start gap-3">
+            {/* The row wraps: on a phone Share drops under the name instead of squeezing it to one word a line (2026-12-07). */}
+            <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
               {p.image && <img src={imageAt(p.image, "200w")!} alt={name} className="w-20 shrink-0 rounded-md md:hidden" width={80} height={112} />}
-              <h1 className="min-w-0 flex-1 font-display text-2xl font-black md:text-3xl">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
+              <h1 className="min-w-[11rem] flex-1 font-display text-2xl font-black md:text-3xl">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
               <ShareButton path={`/card/${p.slug}`} name={`${name}${p.number ? ` ${p.number}` : ""}`} medium={p.kind === "sealed" ? "sealed" : "card"} offers={e.offers} compact className="mt-1" />
             </div>
             <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">

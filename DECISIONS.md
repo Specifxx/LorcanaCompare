@@ -3139,3 +3139,10 @@ price rows) is removed; eBay and TCGplayer are the first rows of the price list 
 Cyberpunk's engine-only fixes are now in the shared engine, ported into the Lorcana copy first and then synced to Cyberpunk (the two engine.json
 file lists are identical). Ported from Cyberpunk: the bot-click strip of affiliate parameters (`stripAffiliateParams`), the HEAD probe on `/go`,
 the Fetch TCG match by character name, the delivered-total wording and the paid rows' store-style buttons and Ad tags, and the larger tap targets. Game text moved to `site.config.ts`: `directReferrals` (Lorcana keeps its two Cardboard Hero codes; Cyberpunk has none), `fetchTcg` (game id and foil finish, and Cyberpunk's probe set), `popupSite`, and `christmas.guideHref` / `guideMore`. Lorcana's decisions are kept: no quick view ad carousel (`QuickAds` removed), ads on every page (no `AdRouteGate`, no ad-free paths, `AdFreeSync` deleted), and the TCGplayer data notice in the footer. Cyberpunk's `AdRouteGate`, `QuickAds`, `ad-free-paths` and their tests are removed by the sync. `scripts/probe-lorcana-stores.ts` and `tests/promo-set-copy.test.ts` are Lorcana-only, listed in `engine.json` `exclude`.
+
+## 2026-12-07: The logo is back on desktop, and Share no longer squeezes a product's name on phones
+
+PR 336 (6 Dec) dropped the left rail, which was the only place the logo and home link were drawn from 1024px up: the header's own logo was
+`lg:hidden`. Desktop visitors had no logo and no home link. The header now draws the logo at every width (measured 360 to 1920px: the
+row fits). On a phone the wordmark shows its first word below 440px (it was clipped mid-word), and the product page's title row wraps so
+"Share · get a deal" drops under the name (the name was one word a line beside it). Engine files, byte-identical in the sister repo.
