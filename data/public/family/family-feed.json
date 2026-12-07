@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "lorcana",
- "generatedAt": "2026-12-06T15:48:49.287Z",
+ "generatedAt": "2026-12-07T19:43:39.246Z",
  "links": {
   "US": {
    "deals": "https://www.lorcanacompare.com/black-friday",
@@ -19,9 +19,9 @@
    "currency": "USD",
    "store": "Minted TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723336_200w.jpg",
-   "refCents": 28014,
+   "refCents": 27843,
    "refLabel": "TCGplayer market price",
-   "savingPct": 49
+   "savingPct": 48
   },
   {
    "kind": "deal",
@@ -29,13 +29,13 @@
    "region": "US",
    "title": "Into the Inkdark Illumineer's Trove",
    "url": "https://www.lorcanacompare.com/card/disney-lorcana-into-the-inkdark-illumineers-trove",
-   "cents": 7495,
+   "cents": 8999,
    "currency": "USD",
-   "store": "Lazarus Games",
+   "store": "The Castle Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723343_200w.jpg",
    "refCents": 11127,
    "refLabel": "TCGplayer market price",
-   "savingPct": 33
+   "savingPct": 19
   },
   {
    "kind": "deal",
@@ -50,20 +50,6 @@
    "refCents": 39356,
    "refLabel": "TCGplayer market price",
    "savingPct": 11
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Reign of Jafar Booster Box",
-   "url": "https://www.lorcanacompare.com/card/disney-lorcana-reign-of-jafar-booster-box",
-   "cents": 13999,
-   "currency": "USD",
-   "store": "Impact Gaming Center",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/623064_200w.jpg",
-   "refCents": 15554,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 10
   },
   {
    "kind": "deal",
@@ -89,9 +75,23 @@
    "currency": "USD",
    "store": "On-Board Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/690384_200w.jpg",
-   "refCents": 17501,
+   "refCents": 17635,
    "refLabel": "TCGplayer market price",
    "savingPct": 9
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Whispers in the Well Booster Box",
+   "url": "https://www.lorcanacompare.com/card/disney-lorcana-whispers-in-the-well-booster-box",
+   "cents": 21999,
+   "currency": "USD",
+   "store": "Wilson Trading Card Co.",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/652703_200w.jpg",
+   "refCents": 23932,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 8
   },
   {
    "kind": "preorder",
