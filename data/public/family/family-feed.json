@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "lorcana",
- "generatedAt": "2026-12-07T19:43:39.246Z",
+ "generatedAt": "2026-12-08T18:37:37.176Z",
  "links": {
   "US": {
    "deals": "https://www.lorcanacompare.com/black-friday",
@@ -19,7 +19,7 @@
    "currency": "USD",
    "store": "Minted TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723336_200w.jpg",
-   "refCents": 27843,
+   "refCents": 27690,
    "refLabel": "TCGplayer market price",
    "savingPct": 48
   },
@@ -33,9 +33,9 @@
    "currency": "USD",
    "store": "The Castle Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723343_200w.jpg",
-   "refCents": 11127,
+   "refCents": 11038,
    "refLabel": "TCGplayer market price",
-   "savingPct": 19
+   "savingPct": 18
   },
   {
    "kind": "deal",
@@ -47,23 +47,23 @@
    "currency": "USD",
    "store": "Galactic Toys & Collectibles",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/482411_200w.jpg",
-   "refCents": 39356,
+   "refCents": 39874,
    "refLabel": "TCGplayer market price",
-   "savingPct": 11
+   "savingPct": 12
   },
   {
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Rise of the Floodborn Booster Box",
-   "url": "https://www.lorcanacompare.com/card/disney-lorcana-rise-of-the-floodborn-booster-box",
-   "cents": 15499,
+   "title": "Reign of Jafar Booster Box",
+   "url": "https://www.lorcanacompare.com/card/disney-lorcana-reign-of-jafar-booster-box",
+   "cents": 13999,
    "currency": "USD",
-   "store": "Time Travelers Online",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/516276_200w.jpg",
-   "refCents": 17245,
+   "store": "Impact Gaming Center",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/623064_200w.jpg",
+   "refCents": 15694,
    "refLabel": "TCGplayer market price",
-   "savingPct": 10
+   "savingPct": 11
   },
   {
    "kind": "deal",
@@ -75,9 +75,9 @@
    "currency": "USD",
    "store": "On-Board Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/690384_200w.jpg",
-   "refCents": 17635,
+   "refCents": 17686,
    "refLabel": "TCGplayer market price",
-   "savingPct": 9
+   "savingPct": 10
   },
   {
    "kind": "deal",
@@ -89,7 +89,7 @@
    "currency": "USD",
    "store": "Wilson Trading Card Co.",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/652703_200w.jpg",
-   "refCents": 23932,
+   "refCents": 23853,
    "refLabel": "TCGplayer market price",
    "savingPct": 8
   },
