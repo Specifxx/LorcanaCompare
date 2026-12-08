@@ -50,10 +50,9 @@ test("one block per page, in the page's content and never in the layout or the q
 });
 
 test("the side rails (owner, 2026-12-06): either side of the page, wide windows only, never in the server HTML", async () => {
-  const { GUTTER_MIN, pastBanner } = await import("../src/components/GutterAds");
+  const { GUTTER_MIN, splitSides } = await import("../src/components/GutterAds");
   assert.equal(GUTTER_MIN, 1440);
-  assert.deepEqual(pastBanner([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]), [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "after the banner's four");
-  assert.deepEqual(pastBanner([1, 2, 3, 4, 5]), [1, 2, 3, 4, 5]);
+  assert.deepEqual(splitSides([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]), { left: [1, 3, 5, 7, 9], right: [2, 4, 6, 8, 10] }, "most popular at the top of both sides (owner, 2026-12-08)");
   const g = read("src/components/GutterAds.tsx");
   assert.match(g, /matchMedia\(`\(min-width: \$\{GUTTER_MIN\}px\)`\)/);
   assert.match(g, /data-ad /);
