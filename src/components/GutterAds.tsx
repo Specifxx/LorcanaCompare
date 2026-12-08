@@ -37,6 +37,17 @@ export function splitSides<T>(tiles: T[]): { left: T[]; right: T[] } {
   return { left, right };
 }
 
+// One /api/rails request a page view, shared by the rails and the phone TCGplayer strip (InlineAds.tsx).
+let railsInflight: Promise<AdPayload | null> | null = null;
+export function loadRails(): Promise<AdPayload | null> {
+  if (!railsInflight) {
+    railsInflight = fetch("/api/rails")
+      .then((r) => (r.ok ? (r.json() as Promise<AdPayload>) : null))
+      .catch(() => null);
+  }
+  return railsInflight;
+}
+
 /** ON since 2026-12-06 (owner: side rails on the empty wide-screen sides of every TCG compare site). */
 export const GUTTER_ADS_ON = true;
 
@@ -85,10 +96,7 @@ function GutterAdsOn() {
   useEffect(() => {
     if (!wide) return;
     let live = true;
-    fetch("/api/rails")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j: AdPayload | null) => live && setData(j))
-      .catch(() => undefined);
+    loadRails().then((j) => live && setData(j));
     return () => {
       live = false;
     };
