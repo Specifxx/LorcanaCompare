@@ -3212,3 +3212,10 @@ shared with the rails: `loadRails`), up to 8 tiles, a small "Ad", rel sponsored,
 reserved in the server HTML and hidden from 1440px by CSS (CLS 0); nothing is fetched on a wide window; TCGplayer only; never floats.
 `PHONE_TCG_ON` is the one switch (`tests/phone-tcg-ads.test.ts`). Read 22 Dec: `-phone-tcg` clicks per 1,000 narrow visitors against
 the 2 per 100 viewers bar of 2026-12-03; switch it off if it earns nothing.
+
+## 2026-12-09: the phone TCGplayer strip runs up to where the rails are really drawn (1748px)
+
+Review of the entry above (Fable, the owner's big-change rule). The rails are mounted from 1440px but globals.css hides them up to
+1747px (the space beside the page is too thin), and the strip hid itself from 1440px: a 1440 to 1747px window, most laptops, showed
+no TCGplayer ad block at all. The strip now shows below `GUTTER_SHOWN` (1748, GutterAds.tsx), the width the rails are actually drawn
+from; `tests/phone-tcg-ads.test.ts` pins it to the stylesheet's media query. Nothing else changes.
