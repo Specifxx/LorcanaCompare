@@ -17,7 +17,7 @@ import type { AdTile } from "@/lib/card-ads";
 import { ebayTilesFor, searchMarketOf, type AdPayload } from "@/lib/ad-pick";
 import { money } from "@/lib/format";
 import { useMarket } from "./ClientPrefs";
-import { GUTTER_MIN, loadRails } from "./GutterAds";
+import { GUTTER_SHOWN, loadRails } from "./GutterAds";
 
 /** The banner's height, reserved in the server HTML: head 44 + tiles 148 + note 14 + padding and gaps. */
 export const BANNER_H = 252;
@@ -143,14 +143,14 @@ function InlineAdsOn({ page = "page" }: { page?: string }) {
 }
 
 // The phone TCGplayer strip (owner, 2026-12-08: "TCGplayer earnings have dropped … the ads aren't showing on mobile phone"). The side
-// rails (GutterAds) need GUTTER_MIN px, so phones, tablets and small laptops saw no TCGplayer ad block at all once the banners and the
-// dock went off on 2026-12-03. Under GUTTER_MIN this renders, at the banners' own mount points (no new placement):
+// rails (GutterAds) are drawn from GUTTER_SHOWN px (mounted from 1440, hidden by globals.css up to 1747), so phones, tablets and small laptops saw no TCGplayer ad block at all once the banners and the
+// dock went off on 2026-12-03. Under GUTTER_SHOWN this renders, at the banners' own mount points (no new placement):
 //
 //   • ONE TCGplayer block: SEALED products on TCGplayer, most popular first (the rails' own picks, lib/card-ads.ts `sealedRailAds`
 //     through /api/rails, one request shared with the rails: loadRails), up to PHONE_TCG_MAX, scrolling sideways, and a "Browse" button.
 //   • Small "Ad" label; rel sponsored through /go under `<page>-phone-tcg` (and `-all`), so its clicks read on their own (read 22 Dec).
 //   • Not a pop-up, nothing floats, never over the page, no prompt. Its height is reserved in the server HTML (an empty aria-hidden box, no
-//     content, no SEO change) and hidden from GUTTER_MIN up by CSS, so nothing moves (CLS 0). Nothing is fetched on a wide window.
+//     content, no SEO change) and hidden from GUTTER_SHOWN up by CSS, so nothing moves (CLS 0). Nothing is fetched on a wide window.
 //   • TCGplayer only, and shown to every visitor alike (owner, 2026-12-02).
 export const PHONE_TCG_ON = true;
 export const PHONE_TCG_MAX = 8;
@@ -169,7 +169,7 @@ function PhoneTcgAds({ page = "page" }: { page?: string }) {
   const [data, setData] = useState<AdPayload | null | undefined>(undefined);
   useEffect(() => {
     if (document.documentElement.matches(".capacitor-native")) return setNarrow(false);
-    const mq = window.matchMedia(`(min-width: ${GUTTER_MIN}px)`);
+    const mq = window.matchMedia(`(min-width: ${GUTTER_SHOWN}px)`);
     const update = () => setNarrow(!mq.matches);
     update();
     mq.addEventListener("change", update);
@@ -185,7 +185,7 @@ function PhoneTcgAds({ page = "page" }: { page?: string }) {
   }, [narrow]);
   const tiles = data ? phoneTcgTiles(data) : [];
   if (narrow === false || data === null || (data && tiles.length === 0)) return null;
-  const box = "phone-tcg-ads min-[1440px]:hidden";
+  const box = "phone-tcg-ads min-[1748px]:hidden";
   if (!data) return <div className={box} style={{ height: PHONE_TCG_H }} aria-hidden="true" />;
   const us = market === "US";
   return (

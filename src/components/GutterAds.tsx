@@ -18,6 +18,10 @@ import { useMarket } from "./ClientPrefs";
 /** The narrowest window the rails are mounted at (owner, 2026-12-06). Below about 1748px the empty space beside the page is under
  *  114px a side (the 15rem side menu and the 1280px page), and globals.css hides the rails there. */
 export const GUTTER_MIN = 1440;
+/** The narrowest window the rails are actually DRAWN at: globals.css hides `.gutter-ads` up to GUTTER_SHOWN - 1 px (the space beside the
+ *  page is too thin). The phone TCGplayer strip (InlineAds.tsx) shows below this width, so no window is left without a TCGplayer ad:
+ *  from 1440 to 1747px neither showed (2026-12-09). tests/phone-tcg-ads.test.ts pins it to the stylesheet. */
+export const GUTTER_SHOWN = 1748;
 /** Tiles per side. */
 export const PER_SIDE = 5;
 
