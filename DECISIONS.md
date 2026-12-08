@@ -3185,3 +3185,13 @@ characters, with a one-sentence "Is it worth it?" that was the same paragraph on
 - An engine file: the same change is in Cyberpunk Compare. One wording fix on the way in ("2 more list it as sold out").
 - The network's daily core update watch and playbook live in `Specifxx/TCGEmpire` (`core-update-watch.yml`,
   `docs/core-update-playbook.md`): nothing structural ships here while an update is rolling out.
+
+## 2026-12-08: TCGplayer side rails show sealed products, most popular first
+
+Owner, 8 Dec: "for the TCGplayer banner ads can we have it all be sealed products instead of cards? And make it most popular first
+at the top for both sides." The live TCGplayer ad is the pair of side rails (`GutterAds.tsx`; the banners and the dock are off). `/api/rails`
+now answers its TCGplayer list with `sealedRailAds` (`lib/card-ads.ts`; eBay's list for the dormant block and dock is unchanged): sealed products only (no inserts) with TCGplayer's in-stock row, market
+price and a photo, ordered by `rankItems` over `productFacts` (lib/home-demand.ts: page views and buy clicks from data/demand.json
+times what a click can earn) with exploration off. The rails deal the ranked tiles alternately (`splitSides`): first top left, second
+top right, five a side; no tile is held back for the switched-off banners (`pastBanner` is gone). Links (`/go`, `gutter-tcg`), the
+tiny Ad label and the width gate are unchanged; the on-page card strips (`cardAds`) are untouched.

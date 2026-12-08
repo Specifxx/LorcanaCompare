@@ -14,7 +14,6 @@ import type { AdTile } from "@/lib/card-ads";
 import type { AdPayload } from "@/lib/ad-pick";
 import { money } from "@/lib/format";
 import { useMarket } from "./ClientPrefs";
-import { BANNER_TILES } from "./InlineAds";
 
 /** The narrowest window the rails are mounted at (owner, 2026-12-06). Below about 1748px the empty space beside the page is under
  *  114px a side (the 15rem side menu and the 1280px page), and globals.css hides the rails there. */
@@ -22,16 +21,20 @@ export const GUTTER_MIN = 1440;
 /** Tiles per side. */
 export const PER_SIDE = 5;
 
-/** The tiles after the banner's own, so a page never shows the same product twice; all of them when too few are left. Pure. */
-export function pastBanner<T>(tiles: T[]): T[] {
-  const rest = tiles.slice(BANNER_TILES);
-  return rest.length >= PER_SIDE * 2 ? rest : tiles;
-}
 
-/** Left then right, sharing the tiles evenly (the left takes the extra one) up to PER_SIDE each, so a short pool never leaves one side empty. Pure. */
+/**
+ * Most popular first at the top of BOTH rails (owner, 2026-12-08): the tiles come ranked (lib/card-ads.ts `sealedRailAds`, through
+ * /api/rails) and are dealt alternately, the best top left, the second top right, the third second left, and so on, up to PER_SIDE
+ * each. The banners are off, so no tile is held back for them. Pure, for the tests.
+ */
 export function splitSides<T>(tiles: T[]): { left: T[]; right: T[] } {
-  const left = Math.min(PER_SIDE, Math.ceil(tiles.length / 2));
-  return { left: tiles.slice(0, left), right: tiles.slice(left, left + PER_SIDE) };
+  const left: T[] = [];
+  const right: T[] = [];
+  tiles.forEach((t, i) => {
+    const side = i % 2 === 0 ? left : right;
+    if (side.length < PER_SIDE) side.push(t);
+  });
+  return { left, right };
 }
 
 /** ON since 2026-12-06 (owner: side rails on the empty wide-screen sides of every TCG compare site). */
@@ -91,7 +94,7 @@ function GutterAdsOn() {
     };
   }, [wide]);
   if (!wide || !data) return null;
-  const tiles: AdTile[] = pastBanner(data.ads.tcgplayer.filter((t) => t.image));
+  const tiles: AdTile[] = data.ads.tcgplayer.filter((t) => t.image);
   const { left, right } = splitSides(tiles);
   if (left.length < 1 || right.length < 1) return null;
   const us = market === "US";
