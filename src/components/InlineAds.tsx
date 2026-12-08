@@ -17,6 +17,7 @@ import type { AdTile } from "@/lib/card-ads";
 import { ebayTilesFor, searchMarketOf, type AdPayload } from "@/lib/ad-pick";
 import { money } from "@/lib/format";
 import { useMarket } from "./ClientPrefs";
+import { GUTTER_MIN, loadRails } from "./GutterAds";
 
 /** The banner's height, reserved in the server HTML: head 44 + tiles 148 + note 14 + padding and gaps. */
 export const BANNER_H = 252;
@@ -61,7 +62,7 @@ function Banner({ brand, headline, cta, ctaHref, note, tiles, tileHref, line }: 
 export const INLINE_ADS_ON = false;
 
 export function InlineAds(props: { page?: string }) {
-  if (!INLINE_ADS_ON) return null;
+  if (!INLINE_ADS_ON) return PHONE_TCG_ON ? <PhoneTcgAds page={props.page} /> : null;
   return <InlineAdsOn {...props} />;
 }
 
@@ -138,5 +139,86 @@ function InlineAdsOn({ page = "page" }: { page?: string }) {
         </>
       )}
     </div>
+  );
+}
+
+// The phone TCGplayer strip (owner, 2026-12-08: "TCGplayer earnings have dropped … the ads aren't showing on mobile phone"). The side
+// rails (GutterAds) need GUTTER_MIN px, so phones, tablets and small laptops saw no TCGplayer ad block at all once the banners and the
+// dock went off on 2026-12-03. Under GUTTER_MIN this renders, at the banners' own mount points (no new placement):
+//
+//   • ONE TCGplayer block: SEALED products on TCGplayer, most popular first (the rails' own picks, lib/card-ads.ts `sealedRailAds`
+//     through /api/rails, one request shared with the rails: loadRails), up to PHONE_TCG_MAX, scrolling sideways, and a "Browse" button.
+//   • Small "Ad" label; rel sponsored through /go under `<page>-phone-tcg` (and `-all`), so its clicks read on their own (read 22 Dec).
+//   • Not a pop-up, nothing floats, never over the page, no prompt. Its height is reserved in the server HTML (an empty aria-hidden box, no
+//     content, no SEO change) and hidden from GUTTER_MIN up by CSS, so nothing moves (CLS 0). Nothing is fetched on a wide window.
+//   • TCGplayer only, and shown to every visitor alike (owner, 2026-12-02).
+export const PHONE_TCG_ON = true;
+export const PHONE_TCG_MAX = 8;
+/** The block's height: padding 24 + head 40 + gap 10 + tiles 148 + gap 6 + note 14. */
+export const PHONE_TCG_H = 246;
+
+/** The strip's tiles: sealed TCGplayer picks with a photo, in the rails' order (most popular first); none when fewer than two. Pure. */
+export function phoneTcgTiles(data: AdPayload): AdTile[] {
+  const tcg = data.ads.tcgplayer.filter((t) => t.image);
+  return tcg.length >= 2 ? tcg.slice(0, PHONE_TCG_MAX) : [];
+}
+
+function PhoneTcgAds({ page = "page" }: { page?: string }) {
+  const { market } = useMarket();
+  const [narrow, setNarrow] = useState<boolean | null>(null);
+  const [data, setData] = useState<AdPayload | null | undefined>(undefined);
+  useEffect(() => {
+    if (document.documentElement.matches(".capacitor-native")) return setNarrow(false);
+    const mq = window.matchMedia(`(min-width: ${GUTTER_MIN}px)`);
+    const update = () => setNarrow(!mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  useEffect(() => {
+    if (!narrow) return;
+    let live = true;
+    loadRails().then((j) => live && setData(j));
+    return () => {
+      live = false;
+    };
+  }, [narrow]);
+  const tiles = data ? phoneTcgTiles(data) : [];
+  if (narrow === false || data === null || (data && tiles.length === 0)) return null;
+  const box = "phone-tcg-ads min-[1440px]:hidden";
+  if (!data) return <div className={box} style={{ height: PHONE_TCG_H }} aria-hidden="true" />;
+  const us = market === "US";
+  return (
+    <aside data-ad aria-label={`Ad: ${SITE.gameShort} sealed on TCGplayer`} className={`${box} flex min-w-0 flex-col overflow-hidden rounded-xl border border-ink-700/60 bg-ink-900 p-3`} style={{ height: PHONE_TCG_H }}>
+      <div className="flex h-10 shrink-0 items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="flex items-center gap-1.5">
+            <span className="text-[10px] leading-3 text-muted">Ad</span>
+            <span className="text-sm font-bold tracking-tight">Popular sealed on TCGplayer</span>
+          </p>
+          <p className="truncate text-[11px] text-muted">Most popular first · market prices{us ? "" : " in US$"}</p>
+        </div>
+        <a href={goHref({ url: data.adSearch.tcgplayerUrl, source: "tcgplayer", market: "US" }, undefined, `${page}-phone-tcg-all`)} rel="sponsored nofollow noopener" target="_blank" className="shrink-0 whitespace-nowrap rounded-full bg-fg px-3 py-1.5 text-xs font-semibold text-ink-950 hover:opacity-85">
+          Browse →
+        </a>
+      </div>
+      <ul role="list" className="ad-scroll mt-2.5 flex h-[148px] shrink-0 gap-3 overflow-x-auto overflow-y-hidden">
+        {tiles.map((t, i) => {
+          const price = us ? money(t.cents, t.currency) : `US${money(t.cents, t.currency)}`;
+          return (
+            <li key={t.id} className="w-[112px] shrink-0">
+              <a href={goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, `${page}-phone-tcg`)} rel="sponsored nofollow noopener" target="_blank" className="group flex h-full flex-col" aria-label={`${t.name}, ${price}, on TCGplayer (sponsored)`}>
+                <span className="relative block h-[96px] w-full overflow-hidden rounded-md bg-ink-850">
+                  <img src={t.image!} alt={t.name} width={112} height={96} loading={i < 3 ? "eager" : "lazy"} decoding="async" className="absolute inset-0 h-full w-full object-contain p-1" />
+                </span>
+                <span className="mt-1 line-clamp-2 block h-8 text-[11px] font-semibold leading-4 group-hover:underline">{t.name}</span>
+                <span className="block h-[18px] truncate text-sm font-bold leading-[18px] tabular-nums">{price}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-auto h-3.5 truncate text-[10px] leading-[14px] text-muted">Ad: {SITE.name} may earn a commission, at no cost to you.</p>
+    </aside>
   );
 }

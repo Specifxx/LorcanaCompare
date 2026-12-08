@@ -3201,3 +3201,14 @@ tiny Ad label and the width gate are unchanged; the on-page card strips (`cardAd
 Follow-up to the entry above (owner: "most popular first"): the rails' order is now page views + buy clicks × CLICK_WEIGHT from
 data/demand.json, highest first. The home-rank value (price, stock, newness) only breaks ties and orders products nobody has viewed
 yet, so a dear or new product no longer jumps a more viewed one.
+
+## 2026-12-08: a TCGplayer strip for phones, where the rails do not fit
+
+Owner: "TCGPlayer earnings have dropped and I think it's because the ads aren't showing on mobile phone." Since the banners and the
+dock went off (2026-12-03), the only TCGplayer ad block was the side rails (GutterAds), which need 1440px: phones, tablets and small
+laptops saw none. Now, under GUTTER_MIN and only there, InlineAds' existing mount points (no new placement, still below the page's
+content) draw ONE TCGplayer block: the rails' own sealed picks, most popular first (`sealedRailAds` through /api/rails, one request
+shared with the rails: `loadRails`), up to 8 tiles, a small "Ad", rel sponsored, tagged `<page>-phone-tcg` / `-all` on /go. Height
+reserved in the server HTML and hidden from 1440px by CSS (CLS 0); nothing is fetched on a wide window; TCGplayer only; never floats.
+`PHONE_TCG_ON` is the one switch (`tests/phone-tcg-ads.test.ts`). Read 22 Dec: `-phone-tcg` clicks per 1,000 narrow visitors against
+the 2 per 100 viewers bar of 2026-12-03; switch it off if it earns nothing.
