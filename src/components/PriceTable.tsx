@@ -143,7 +143,7 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
   const isStore = (o: Offer) => !pinned.includes(o) && !PAID.has(o.source) && !o.stale;
   const storeRows = rows.filter(isStore);
   const tools = !compact && !maxRows && folds(storeRows.length);
-  const filterable = storeRows.map((o) => ({ o, name: sourceName(o), host: hostOf(o.url), open: o.inStock, ship: o.shippingCents != null ? { max: o.shippingCents } : null }));
+  const filterable = storeRows.map((o) => ({ o, name: sourceName(o), host: hostOf(o.url), open: o.inStock, ship: o.shippingCents != null ? { max: o.shippingCents } : null, cents: o.cents }));
   const view = tools ? applyFilter(filterable, filter, expanded) : null;
   const keep = view ? new Set(view.shown.map((r) => r.o)) : null;
   const uncapped = keep ? rows.filter((o) => (isStore(o) ? keep.has(o) : live.includes(o))) : compact ? rows.slice(0, 6) : unfold ? rows : rows.filter((o) => live.includes(o));
