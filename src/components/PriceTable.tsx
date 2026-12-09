@@ -22,6 +22,8 @@ import type { FetchRows } from "@/lib/fetchtcg";
 import { useMarket } from "./ClientPrefs";
 import { ReportPrice } from "./ReportForms";
 import { TcgSaleChip } from "@/components/TcgSaleChip";
+import { applyFilter, folds, openRange } from "@/lib/row-filter";
+import { RowFold, RowTools, useAnchor, useRowFilter } from "./RowFilter";
 
 const NAMES: Record<string, string> = {
   tcgplayer: "TCGplayer",
@@ -29,6 +31,16 @@ const NAMES: Record<string, string> = {
   ...Object.fromEntries(SITE.stores.map((s) => [s.key, s.name])),
   ...Object.fromEntries((SITE.kits?.stores ?? []).map((s) => [s.key, s.name])),
 };
+
+const PAID = new Set(["ebay", "tcgplayer", "amazon"]);
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
 
 export function sourceName(o: Offer) {
   if (o.source === "ebay") return o.market === "US" ? "eBay" : `eBay ${o.market}`;
@@ -78,6 +90,8 @@ export function StockAge({ at }: { at: string | null | undefined }) {
 export function PriceTable({ offers, fx, productId, page, compact = false, maxRows, amazon = null, tableId = PRICE_TABLE_ID, product, image = null, fetchTcg = null, cartTitle, checkedAt }: { /** Fetch TCG's own price of this card (Australia only, lib/fetchtcg.ts): a marketplace row after eBay and Amazon, never ranked */ fetchTcg?: FetchRows | null } & { /** the product's picture, for the cart list (components/cart) */ image?: string | null; offers: Offer[]; fx: Record<string, number>; productId: number; page: string; compact?: boolean; /** the quick view lists at most this many rows (owner, 2026-11-17: 10 stores), pinned paid rows first, then the cheapest; the full page lists all */ maxRows?: number; amazon?: Partial<Record<Market, string | AmazonCell>> | null; /** null in the quick view: the page's own table keeps the id the buy bar watches */ tableId?: string | null; /** the product's name: shows "Report a wrong price" under the table */ product?: string; /** the cart's line title where `product` is left out (the quick view) */ cartTitle?: string; /** when the prices were last checked (Meta.updatedAt): the fallback age for rows without their own checkedAt */ checkedAt?: string | null }) {
   const { market, setMarket } = useMarket();
   const [showOut, setShowOut] = useState(false);
+  const { filter, setFilter, expanded, setExpanded } = useRowFilter();
+  const anchor = useAnchor();
   // eBay, TCGplayer and Amazon lead the one table (owner, 2026-12-02), then the stores by delivered total; the cheapest row, whichever
   // it is, wears the Best price tag. Amazon is drawn exactly like a store row, with the same button, tagged "Ad"
   // (owner, 2026-11-01), and with no Amazon price there is no row (owner, 2026-11-12); Amazon is never ranked and
@@ -123,10 +137,29 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
   // Marketplaces first (owner, 2026-12-02: "eBay and TCGplayer should behave exactly like the other store prices … except they have an
   // extra best price tag, are always shown on top, and have coloured buttons"): eBay, TCGplayer, then Amazon, then the stores, in the one
   // table (lib/price-rows.ts `display` puts the pinned rows first). "Best price" sits on the cheapest row, whichever it is.
-  const uncapped = compact ? rows.slice(0, 6) : unfold ? rows : rows.filter((o) => live.includes(o));
+  // Long price lists (owner, 2026-12-09; lib/row-filter.ts): on the full page, a table with FOLD_FROM or more store rows shows the
+  // pinned paid rows untouched, then the tools bar and the cheapest TOP_STORES stores, then "Show all N". The tools' In stock chip
+  // replaces the out-of-stock fold there. The quick view (maxRows) and the compact lists keep their own caps.
+  const isStore = (o: Offer) => !pinned.includes(o) && !PAID.has(o.source) && !o.stale;
+  const storeRows = rows.filter(isStore);
+  const tools = !compact && !maxRows && folds(storeRows.length);
+  const filterable = storeRows.map((o) => ({ o, name: sourceName(o), host: hostOf(o.url), open: o.inStock, ship: o.shippingCents != null ? { max: o.shippingCents } : null, cents: o.cents }));
+  const view = tools ? applyFilter(filterable, filter, expanded) : null;
+  const keep = view ? new Set(view.shown.map((r) => r.o)) : null;
+  const uncapped = keep ? rows.filter((o) => (isStore(o) ? keep.has(o) : live.includes(o))) : compact ? rows.slice(0, 6) : unfold ? rows : rows.filter((o) => live.includes(o));
   const shown = maxRows ? uncapped.slice(0, maxRows) : uncapped;
   const moreRows = maxRows ? uncapped.length - shown.length + (compact || unfold ? 0 : outOfStock.length) : 0;
-  const folded = compact || maxRows ? 0 : unfold ? 0 : outOfStock.length;
+  const folded = compact || maxRows || tools ? 0 : unfold ? 0 : outOfStock.length;
+  // The tools bar sits under the last pinned row (and Amazon's, which follows it).
+  const headCount = shown.reduce((n, o, i) => (i === n && !isStore(o) ? n + 1 : n), 0);
+  const range = view ? openRange(inStock.filter((o) => o.source !== "ebay" && o.source !== "amazon" && o.cents > 0).map((o) => ({ open: true, cents: o.cents, price: money(o.cents, o.currency) }))) : null;
+  const toolsRow = view ? (
+    <tr key="row-tools">
+      <td colSpan={4} className="p-0" ref={anchor}>
+        <RowTools filter={filter} setFilter={setFilter} view={view} total={storeRows.length} preorder={false} range={range} />
+      </td>
+    </tr>
+  ) : null;
   // A string is the tagged search; a cell (lib/amazon-live.ts) is the item's own page, with this build's price while under 24 hours old.
   const amazonCell = amazon?.[market];
   const amazonUrl = typeof amazonCell === "string" ? amazonCell : amazonCell?.url;
@@ -205,6 +238,7 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
             const loud = best && treatment.loud;
             return (
               <Fragment key={i}>
+                {i === headCount && toolsRow}
                 <tr className={`border-t border-ink-800 ${loud && !pinned.includes(o) ? "bg-buy/10" : ""} ${o.inStock || o.stale ? "" : "opacity-60"} ${best && inStock.length > 1 ? PIN_OUTLINE.cheapest : o.source === "ebay" && pinned.includes(o) ? PIN_OUTLINE.ebay : ""}`}>
                   <td className="px-3 py-2.5">
                     <span className="font-medium text-fg [overflow-wrap:anywhere]">{sourceName(o)}</span>
@@ -255,8 +289,10 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
               </Fragment>
             );
           })}
+          {headCount >= shown.length && toolsRow}
         </tbody>
       </table>
+      {view && <div className="border-t border-ink-800"><RowFold view={view} filter={filter} setFilter={setFilter} expanded={expanded} setExpanded={setExpanded} preorder={false} anchor={anchor} /></div>}
       {amazonLive && <p className="border-t border-ink-800 px-3 py-2 text-xs text-muted">* Amazon price: {AMAZON_PRICE_DISCLAIMER}</p>}
       {moreRows > 0 && <p className="border-t border-ink-800 px-3 py-2 text-xs text-muted">{moreRows} more listing{moreRows === 1 ? "" : "s"} on the full page</p>}
       {folded > 0 && (

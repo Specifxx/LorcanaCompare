@@ -3219,3 +3219,14 @@ Review of the entry above (Fable, the owner's big-change rule). The rails are mo
 1747px (the space beside the page is too thin), and the strip hid itself from 1440px: a 1440 to 1747px window, most laptops, showed
 no TCGplayer ad block at all. The strip now shows below `GUTTER_SHOWN` (1748, GutterAds.tsx), the width the rails are actually drawn
 from; `tests/phone-tcg-ads.test.ts` pins it to the stylesheet's media query. Nothing else changes.
+
+## 2026-12-09: Long price lists: the cheapest ten, then the tools (engine; ported from DexCompare)
+
+Owner, 9 Dec: "some items have 100+ price rows … optimise and allow users to filter whilst keeping our eBay, Amazon and TCGplayer ones
+visible". DexCompare measured it (88% of its buy clicks on products with 50+ store rows); on this engine 1,369 Lorcana and 140 Cyberpunk
+products have 13+ offers across markets (most 209). Same rules as DexCompare's entry (`lib/row-filter.ts`, `components/RowFilter.tsx`),
+drawn in `PriceTable`: on the full page only (not the quick view's cap, not compact lists), from 13 store rows the pinned eBay,
+TCGplayer and Amazon rows stay untouched, then a tools bar (Find a store, In stock on by default, Free shipping where known, and
+"N in stock · low to high"), then the cheapest ten in-stock stores and "Show all N". The In stock chip replaces the out-of-stock fold
+on those tables. Paid and stale TCGplayer rows are never filtered; order, Best price and Ad tags unchanged. One `rows_tool` event a
+visit per tool.
