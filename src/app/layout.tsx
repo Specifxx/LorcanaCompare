@@ -24,6 +24,7 @@ import { ImageRescue } from "@/components/ImageRescue";
 import { Footer } from "@/components/Footer";
 import { PreorderStrip } from "@/components/PreorderStrip";
 import { PrefsProvider } from "@/components/ClientPrefs";
+import { meta } from "@/lib/data";
 import { QuickView } from "@/components/QuickView";
 import { RateCard } from "@/components/site-reviews/RateCard";
 import { BuyClickTracker } from "@/components/BuyClickTracker";
@@ -104,7 +105,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="font-sans antialiased">
         {/* Clicks that feel instant on the real URLs: intent prefetch, the main tabs warmed when idle, a line on tap. */}
         <NavBoost warm={["/", "/sealed", "/cards", "/sets", "/tools/deal-finder"]} />
-        <PrefsProvider>
+        <PrefsProvider fx={meta()?.fx ?? {}}>
           {/* No left rail (owner, 2026-12-06): the top bar carries the navigation. */}
           <div>
             <Header />

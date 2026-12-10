@@ -13,6 +13,7 @@ import { goHref } from "@/lib/affiliate";
 import type { AdTile } from "@/lib/card-ads";
 import type { AdPayload } from "@/lib/ad-pick";
 import { money } from "@/lib/format";
+import { tcgAdPrice, TCG_FX_NOTE } from "@/lib/ad-price";
 import { useMarket } from "./ClientPrefs";
 
 /** The narrowest window the rails are mounted at (owner, 2026-12-06). Below about 1748px the empty space beside the page is under
@@ -60,22 +61,22 @@ export function GutterAds() {
   return <GutterAdsOn />;
 }
 
-function Rail({ side, tiles, us }: { side: "left" | "right"; tiles: AdTile[]; us: boolean }) {
+function Rail({ side, tiles, price, note }: { side: "left" | "right"; tiles: AdTile[]; price: (t: AdTile) => string; note?: string }) {
   return (
     <div data-ad className={`gutter-ads gutter-ads-${side}`}>
-      <p className="gutter-ad-label">Ad</p>
+      <p className="gutter-ad-label" title={note}>Ad</p>
       <ul role="list" className="gutter-list">
         {tiles.map((t) => {
-          const price = us ? money(t.cents, t.currency) : `US${money(t.cents, t.currency)}`;
+          const p = price(t);
           return (
             <li key={t.id}>
-              <a href={goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, "gutter-tcg")} rel="sponsored nofollow noopener" target="_blank" className="group block" aria-label={`${t.name}, ${price}, on TCGplayer (sponsored)`}>
+              <a href={goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, "gutter-tcg")} rel="sponsored nofollow noopener" target="_blank" className="group block" aria-label={`${t.name}, ${p}, on TCGplayer (sponsored)`}>
                 <span className="relative block aspect-[3/4] w-full overflow-hidden rounded-md">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={t.image!} alt={t.name} width={160} height={213} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain opacity-90 transition-opacity group-hover:opacity-100" />
                 </span>
                 <span className="mt-1 line-clamp-1 block text-[11px] leading-4 opacity-70">{t.name}</span>
-                <span className="block text-xs font-semibold tabular-nums opacity-80">{price}</span>
+                <span className="block text-xs font-semibold tabular-nums opacity-80">{p}</span>
               </a>
             </li>
           );
@@ -86,7 +87,7 @@ function Rail({ side, tiles, us }: { side: "left" | "right"; tiles: AdTile[]; us
 }
 
 function GutterAdsOn() {
-  const { market } = useMarket();
+  const { market, fx } = useMarket();
   const [wide, setWide] = useState(false);
   const [data, setData] = useState<AdPayload | null>(null);
   useEffect(() => {
@@ -109,11 +110,12 @@ function GutterAdsOn() {
   const tiles: AdTile[] = data.ads.tcgplayer.filter((t) => t.image);
   const { left, right } = splitSides(tiles);
   if (left.length < 1 || right.length < 1) return null;
-  const us = market === "US";
+  const price = (t: AdTile) => tcgAdPrice(t.cents, market, fx);
+  const note = market === "US" ? undefined : TCG_FX_NOTE;
   return (
     <>
-      <Rail side="left" tiles={left} us={us} />
-      <Rail side="right" tiles={right} us={us} />
+      <Rail side="left" tiles={left} price={price} note={note} />
+      <Rail side="right" tiles={right} price={price} note={note} />
     </>
   );
 }

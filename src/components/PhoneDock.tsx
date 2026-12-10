@@ -7,6 +7,7 @@ import { SITE } from "@/site.config";
 import { goHref } from "@/lib/affiliate";
 import { money } from "@/lib/format";
 import { ebayTilesFor, MAX_TILES, type AdPayload } from "@/lib/ad-pick";
+import { tcgAdPrice, TCG_FX_NOTE } from "@/lib/ad-price";
 import { useMarket } from "./ClientPrefs";
 import { EbayWord } from "./EbayCallout";
 import { AdDock, DockGate, DockTile, DOCK_LINK, type DockSide } from "./AdDock";
@@ -48,7 +49,7 @@ function PhoneDockAdsOn() {
  */
 function PhoneDock() {
   const [data, setData] = useState<Payload | null>(null);
-  const { market } = useMarket();
+  const { market, fx } = useMarket();
   useEffect(() => {
     let live = true;
     fetch("/api/rails")
@@ -86,7 +87,7 @@ function PhoneDock() {
       key: "tcgplayer",
       items: tcg.map((t) => (
         <a key={t.id} href={goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, "dock-tcg")} rel="sponsored nofollow noopener" target="_blank" className={DOCK_LINK} title={`${t.name} · ${money(t.cents, t.currency)}`}>
-          <DockTile img={t.image!} alt={t.name} brand={tcgBrand} title={t.name} price={us ? money(t.cents, t.currency) : `US${money(t.cents, t.currency)}`} cta="View" />
+          <DockTile img={t.image!} alt={t.name} brand={tcgBrand} title={t.name} price={tcgAdPrice(t.cents, market, fx)} cta="View" />
           <span className="sr-only">, TCGplayer market</span>
         </a>
       )),
