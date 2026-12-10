@@ -37,3 +37,23 @@ test("it shows only where the rails do not, is TCGplayer only, labelled, sponsor
   assert.match(s, /if \(!INLINE_ADS_ON\) return PHONE_TCG_ON \? <PhoneTcgAds/);
   assert.match(code("src/components/GutterAds.tsx"), /loadRails\(\)\.then/, "the rails read the same shared request");
 });
+
+test("phones see the strip at the top, in the first screen, not below the content (owner, 2026-12-10)", async () => {
+  const { PHONE_TOP_ON, PHONE_TOP_H, topPage } = await import("../src/components/PhoneTopAd");
+  assert.equal(PHONE_TOP_ON, true);
+  assert.equal(PHONE_TOP_H, 116);
+  assert.equal(topPage("/"), "home");
+  assert.equal(topPage("/card/some-box"), "card");
+  const { readFileSync } = await import("node:fs");
+  const s = readFileSync("src/components/PhoneTopAd.tsx", "utf8");
+  const top = s.slice(s.indexOf("export function PhoneTopAd"));
+  assert.match(top, /md:hidden/, "phones only");
+  assert.match(top, /height: PHONE_TOP_H/, "height reserved (CLS 0)");
+  assert.match(top, /loadRails\(\)/, "the rails' picks, one shared request");
+  assert.match(top, /-phone-tcg-top`/);
+  assert.match(top, />Ad</);
+  assert.doesNotMatch(top, /amazon|ebay|\bfixed\b|sticky/i);
+  assert.match(readFileSync("src/components/InlineAds.tsx", "utf8"), /max-md:hidden min-\[1748px\]:hidden/, "the lower strip starts at md");
+  const layout = readFileSync("src/app/layout.tsx", "utf8");
+  assert.ok(layout.indexOf("<PhoneTopAd />") > -1 && layout.indexOf("<PhoneTopAd />") < layout.indexOf("{children}"), "above the page");
+});
