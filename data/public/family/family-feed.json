@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "lorcana",
- "generatedAt": "2026-12-09T21:08:57.914Z",
+ "generatedAt": "2026-12-10T21:58:40.223Z",
  "links": {
   "US": {
    "deals": "https://www.lorcanacompare.com/black-friday",
@@ -19,7 +19,7 @@
    "currency": "USD",
    "store": "Minted TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723336_200w.jpg",
-   "refCents": 27551,
+   "refCents": 27690,
    "refLabel": "TCGplayer market price",
    "savingPct": 48
   },
@@ -55,15 +55,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Reign of Jafar Booster Box",
-   "url": "https://www.lorcanacompare.com/card/disney-lorcana-reign-of-jafar-booster-box",
-   "cents": 13999,
+   "title": "Rise of the Floodborn Booster Box",
+   "url": "https://www.lorcanacompare.com/card/disney-lorcana-rise-of-the-floodborn-booster-box",
+   "cents": 15499,
    "currency": "USD",
-   "store": "Impact Gaming Center",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/623064_200w.jpg",
-   "refCents": 15698,
+   "store": "Time Travelers Online",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/516276_200w.jpg",
+   "refCents": 17245,
    "refLabel": "TCGplayer market price",
-   "savingPct": 11
+   "savingPct": 10
   },
   {
    "kind": "deal",
@@ -73,7 +73,7 @@
    "url": "https://www.lorcanacompare.com/card/disney-lorcana-attack-of-the-vine-booster-box",
    "cents": 15999,
    "currency": "USD",
-   "store": "Gator's Card Den",
+   "store": "Guardian Cards & Comics",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/690384_200w.jpg",
    "refCents": 17807,
    "refLabel": "TCGplayer market price",
