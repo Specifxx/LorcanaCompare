@@ -16,6 +16,7 @@ import { goHref, ebaySearchUrl } from "@/lib/affiliate";
 import type { AdTile } from "@/lib/card-ads";
 import { ebayTilesFor, searchMarketOf, type AdPayload } from "@/lib/ad-pick";
 import { money } from "@/lib/format";
+import { tcgAdPrice, TCG_FX_NOTE } from "@/lib/ad-price";
 import { useMarket } from "./ClientPrefs";
 import { GUTTER_SHOWN, loadRails } from "./GutterAds";
 
@@ -24,7 +25,7 @@ export const BANNER_H = 252;
 /** Tiles a banner draws. */
 export const BANNER_TILES = 4;
 
-function Banner({ brand, headline, cta, ctaHref, note, tiles, tileHref, line }: { brand: string; headline: string; cta: string; ctaHref: string; note: string; tiles: AdTile[]; tileHref: (t: AdTile) => string; line: string }) {
+function Banner({ brand, headline, cta, ctaHref, note, tiles, tileHref, line, price = (t) => money(t.cents, t.currency) }: { brand: string; headline: string; cta: string; ctaHref: string; note: string; tiles: AdTile[]; tileHref: (t: AdTile) => string; line: string; /** the tile's price text (TCGplayer: the visitor's currency, lib/ad-price.ts) */ price?: (t: AdTile) => string }) {
   return (
     <aside data-ad aria-label={`Ad: ${headline}`} className="flex flex-col overflow-hidden rounded-xl border border-ink-700/60 bg-ink-900 p-3 sm:p-4" style={{ height: BANNER_H }}>
       <div className="flex h-11 shrink-0 items-center justify-between gap-3">
@@ -42,12 +43,12 @@ function Banner({ brand, headline, cta, ctaHref, note, tiles, tileHref, line }: 
       <ul role="list" className="ad-scroll mt-3 flex h-[148px] shrink-0 gap-3 overflow-x-auto overflow-y-hidden">
         {tiles.map((t) => (
           <li key={t.id} className="w-[128px] shrink-0">
-            <a href={tileHref(t)} rel="sponsored nofollow noopener" target="_blank" className="group flex h-full flex-col" title={`${t.name} · ${money(t.cents, t.currency)}`}>
+            <a href={tileHref(t)} rel="sponsored nofollow noopener" target="_blank" className="group flex h-full flex-col" title={`${t.name} · ${price(t)}`}>
               <span className="relative block h-[76px] w-full overflow-hidden rounded-md bg-ink-850">
                 {t.image && <img src={t.image} alt={t.name} width={120} height={76} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain p-1" />}
               </span>
               <span className="mt-1 line-clamp-2 block h-8 text-[11px] font-semibold leading-4 group-hover:underline">{t.name}</span>
-              <span className="block h-[18px] truncate text-sm font-bold leading-[18px] tabular-nums">{money(t.cents, t.currency)}</span>
+              <span className="block h-[18px] truncate text-sm font-bold leading-[18px] tabular-nums">{price(t)}</span>
               <span className="block h-3.5 truncate text-[10px] uppercase leading-[14px] tracking-wide text-muted">{line}</span>
             </a>
           </li>
@@ -71,7 +72,7 @@ function InlineAdsOn({ page = "page" }: { page?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<AdPayload | null>(null);
   const [gone, setGone] = useState(false);
-  const { market } = useMarket();
+  const { market, fx } = useMarket();
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -126,10 +127,11 @@ function InlineAdsOn({ page = "page" }: { page?: string }) {
             headline={`${SITE.gameShort} on TCGplayer · market prices`}
             cta="Browse on TCGplayer"
             ctaHref={goHref({ url: data.adSearch.tcgplayerUrl, source: "tcgplayer", market: "US" }, undefined, `${page}-banner-tcg-all`)}
-            note={`Ad: ${SITE.name} may earn a commission from TCGplayer purchases, at no cost to you.${market !== "US" ? " Prices in US$." : ""}`}
+            note={`Ad: ${SITE.name} may earn a commission from TCGplayer purchases, at no cost to you.${market !== "US" ? ` ${TCG_FX_NOTE}` : ""}`}
             tiles={tcg}
             tileHref={(t) => goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, `${page}-banner-tcg`)}
             line="Market price"
+            price={(t) => tcgAdPrice(t.cents, market, fx)}
           />
         </>
       ) : (
@@ -164,7 +166,7 @@ export function phoneTcgTiles(data: AdPayload): AdTile[] {
 }
 
 function PhoneTcgAds({ page = "page" }: { page?: string }) {
-  const { market } = useMarket();
+  const { market, fx } = useMarket();
   const [narrow, setNarrow] = useState<boolean | null>(null);
   const [data, setData] = useState<AdPayload | null | undefined>(undefined);
   useEffect(() => {
@@ -197,7 +199,7 @@ function PhoneTcgAds({ page = "page" }: { page?: string }) {
             <span className="text-[10px] leading-3 text-muted">Ad</span>
             <span className="text-sm font-bold tracking-tight">Popular sealed on TCGplayer</span>
           </p>
-          <p className="truncate text-[11px] text-muted">Most popular first · market prices{us ? "" : " in US$"}</p>
+          <p className="truncate text-[11px] text-muted">Most popular first · {us ? "market prices" : "prices ≈ converted from US$"}</p>
         </div>
         <a href={goHref({ url: data.adSearch.tcgplayerUrl, source: "tcgplayer", market: "US" }, undefined, `${page}-phone-tcg-all`)} rel="sponsored nofollow noopener" target="_blank" className="shrink-0 whitespace-nowrap rounded-full bg-fg px-3 py-1.5 text-xs font-semibold text-ink-950 hover:opacity-85">
           Browse →
@@ -205,7 +207,7 @@ function PhoneTcgAds({ page = "page" }: { page?: string }) {
       </div>
       <ul role="list" className="ad-scroll mt-2.5 flex h-[148px] shrink-0 gap-3 overflow-x-auto overflow-y-hidden">
         {tiles.map((t, i) => {
-          const price = us ? money(t.cents, t.currency) : `US${money(t.cents, t.currency)}`;
+          const price = tcgAdPrice(t.cents, market, fx);
           return (
             <li key={t.id} className="w-[112px] shrink-0">
               <a href={goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, `${page}-phone-tcg`)} rel="sponsored nofollow noopener" target="_blank" className="group flex h-full flex-col" aria-label={`${t.name}, ${price}, on TCGplayer (sponsored)`}>

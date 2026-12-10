@@ -15,6 +15,7 @@ import { usePathname } from "next/navigation";
 import { goHref } from "@/lib/affiliate";
 import type { AdPayload } from "@/lib/ad-pick";
 import { money } from "@/lib/format";
+import { tcgAdPrice, TCG_FX_NOTE } from "@/lib/ad-price";
 import { useMarket } from "./ClientPrefs";
 import { loadRails } from "./GutterAds";
 import { PHONE_TCG_ON, phoneTcgTiles } from "./InlineAds";
@@ -30,7 +31,7 @@ export function topPage(path: string): string {
 }
 
 export function PhoneTopAd() {
-  const { market } = useMarket();
+  const { market, fx } = useMarket();
   const path = usePathname() || "/";
   const [phone, setPhone] = useState<boolean | null>(null);
   const [data, setData] = useState<AdPayload | null | undefined>(undefined);
@@ -61,7 +62,7 @@ export function PhoneTopAd() {
       <div className="flex h-5 shrink-0 items-center gap-1.5">
         <span className="text-[10px] leading-3 text-muted">Ad</span>
         <span className="min-w-0 flex-1 truncate text-xs font-bold tracking-tight">
-          Popular sealed on TCGplayer{us ? null : <span className="font-normal text-muted"> · US$</span>}
+          Popular sealed on TCGplayer{us ? null : <span className="font-normal text-muted"> · ≈ from US$</span>}
         </span>
         <a href={goHref({ url: data.adSearch.tcgplayerUrl, source: "tcgplayer", market: "US" }, undefined, `${page}-phone-tcg-top-all`)} rel="sponsored nofollow noopener" target="_blank" className="shrink-0 whitespace-nowrap text-xs font-semibold hover:underline">
           Browse →
@@ -69,7 +70,7 @@ export function PhoneTopAd() {
       </div>
       <ul role="list" className="ad-scroll mt-1.5 flex h-[74px] shrink-0 gap-2 overflow-x-auto overflow-y-hidden">
         {tiles.map((t, i) => {
-          const price = us ? money(t.cents, t.currency) : `US${money(t.cents, t.currency)}`;
+          const price = tcgAdPrice(t.cents, market, fx);
           return (
             <li key={t.id} className="w-[188px] shrink-0">
               <a href={goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, `${page}-phone-tcg-top`)} rel="sponsored nofollow noopener" target="_blank" className="group flex h-full items-center gap-2 rounded-lg border border-ink-700/60 p-1.5" aria-label={`${t.name}, ${price}, on TCGplayer (sponsored)`}>
