@@ -68,7 +68,7 @@ export function PhoneTopAd() {
           Browse →
         </a>
       </div>
-      <ul role="list" className="ad-scroll mt-1.5 flex h-[74px] shrink-0 gap-2 overflow-x-auto overflow-y-hidden">
+      <ul role="list" className="pick-scroll mt-1.5 flex h-[74px] shrink-0 gap-2 overflow-x-auto overflow-y-hidden">
         {tiles.map((t, i) => {
           const price = tcgAdPrice(t.cents, market, fx);
           return (

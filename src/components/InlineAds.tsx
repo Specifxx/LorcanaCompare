@@ -40,7 +40,7 @@ function Banner({ brand, headline, cta, ctaHref, note, tiles, tileHref, line, pr
           {cta} →
         </a>
       </div>
-      <ul role="list" className="ad-scroll mt-3 flex h-[148px] shrink-0 gap-3 overflow-x-auto overflow-y-hidden">
+      <ul role="list" className="pick-scroll mt-3 flex h-[148px] shrink-0 gap-3 overflow-x-auto overflow-y-hidden">
         {tiles.map((t) => (
           <li key={t.id} className="w-[128px] shrink-0">
             <a href={tileHref(t)} rel="sponsored nofollow noopener" target="_blank" className="group flex h-full flex-col" title={`${t.name} · ${price(t)}`}>
@@ -205,7 +205,7 @@ function PhoneTcgAds({ page = "page" }: { page?: string }) {
           Browse →
         </a>
       </div>
-      <ul role="list" className="ad-scroll mt-2.5 flex h-[148px] shrink-0 gap-3 overflow-x-auto overflow-y-hidden">
+      <ul role="list" className="pick-scroll mt-2.5 flex h-[148px] shrink-0 gap-3 overflow-x-auto overflow-y-hidden">
         {tiles.map((t, i) => {
           const price = tcgAdPrice(t.cents, market, fx);
           return (
