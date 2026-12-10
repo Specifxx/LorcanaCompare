@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "lorcana",
- "generatedAt": "2026-12-10T21:58:40.223Z",
+ "generatedAt": "2026-12-10T22:51:52.874Z",
  "links": {
   "US": {
    "deals": "https://www.lorcanacompare.com/black-friday",
@@ -41,6 +41,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Ursula's Return Booster Box Case",
+   "url": "https://www.lorcanacompare.com/card/disney-lorcana-ursulas-return-booster-box-case",
+   "cents": 42497,
+   "currency": "USD",
+   "store": "Devastation Store",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/543885_200w.jpg",
+   "refCents": 51222,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 17
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "The First Chapter Illumineer's Trove",
    "url": "https://www.lorcanacompare.com/card/disney-lorcana-the-first-chapter-illumineers-trove",
    "cents": 34995,
@@ -50,20 +64,6 @@
    "refCents": 39874,
    "refLabel": "TCGplayer market price",
    "savingPct": 12
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Rise of the Floodborn Booster Box",
-   "url": "https://www.lorcanacompare.com/card/disney-lorcana-rise-of-the-floodborn-booster-box",
-   "cents": 15499,
-   "currency": "USD",
-   "store": "Time Travelers Online",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/516276_200w.jpg",
-   "refCents": 17245,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 10
   },
   {
    "kind": "deal",
