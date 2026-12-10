@@ -3230,3 +3230,12 @@ TCGplayer and Amazon rows stay untouched, then a tools bar (Find a store, In sto
 "N in stock · low to high"), then the cheapest ten in-stock stores and "Show all N". The In stock chip replaces the out-of-stock fold
 on those tables. Paid and stale TCGplayer rows are never filtered; order, Best price and Ad tags unchanged. One `rows_tool` event a
 visit per tool.
+
+## Phone ads at the top, in the first screen (2026-12-10)
+
+Owner: "Mobile phone ads for our websites must be near the top … not near the bottom … should appear without having to scroll."
+The phone TCGplayer strip of 2026-12-08 sat under each page's content, so phones saw it only after scrolling. Below md (768px) a
+compact 116px row now sits at the top of every page, under the header (`PhoneTopAd`): the same rails' sealed picks, most popular
+first, small Ad label, rel sponsored through /go under `<page>-phone-tcg-top`, height reserved in the server HTML (CLS 0), never
+fixed, TCGplayer only. The lower strip now starts at md, so a phone sees one TCGplayer block. Placement only, no copy or URL change
+(Google's spam update runs to about 22 Dec). Read with the 22 Dec phone read: `-phone-tcg-top` clicks per 1,000 phone visitors.

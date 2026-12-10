@@ -35,6 +35,7 @@ import { fitDescription } from "@/lib/seo-title";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
 import { SinceLastVisit } from "@/components/SinceLastVisit";
 import { GutterAds } from "@/components/GutterAds";
+import { PhoneTopAd } from "@/components/PhoneTopAd";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -110,6 +111,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {/* One promo line at most (owner, 2026-11-23 UX review, P0 6): the sale line while it runs, else the pre-order line. */}
             {holidayStripOn() ? <HolidayStrip /> : <PreorderStrip />}
             <main className="relative mx-auto max-w-7xl px-4 py-6">
+              {/* Phones: the TCGplayer strip at the top, in the first screen (owner, 2026-12-10; components/PhoneTopAd.tsx). */}
+              <PhoneTopAd />
               {SITE.priceAlerts && <SinceLastVisit />}
               {children}
               {/* The gutter column (owner, 2026-11-25): a labelled TCGplayer column in the empty right side of a wide window (1800px+). */}

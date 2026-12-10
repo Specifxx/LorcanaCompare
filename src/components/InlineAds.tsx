@@ -185,7 +185,8 @@ function PhoneTcgAds({ page = "page" }: { page?: string }) {
   }, [narrow]);
   const tiles = data ? phoneTcgTiles(data) : [];
   if (narrow === false || data === null || (data && tiles.length === 0)) return null;
-  const box = "phone-tcg-ads min-[1748px]:hidden";
+  // Phones (below md) have the top strip instead (components/PhoneTopAd.tsx, owner 2026-12-10): one TCGplayer block a page.
+  const box = "phone-tcg-ads max-md:hidden min-[1748px]:hidden";
   if (!data) return <div className={box} style={{ height: PHONE_TCG_H }} aria-hidden="true" />;
   const us = market === "US";
   return (
