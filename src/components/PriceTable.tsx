@@ -24,6 +24,7 @@ import { ReportPrice } from "./ReportForms";
 import { TcgSaleChip } from "@/components/TcgSaleChip";
 import { applyFilter, folds, openRange } from "@/lib/row-filter";
 import { RowFold, RowTools, useAnchor, useRowFilter } from "./RowFilter";
+import { StoreSpotlight } from "./advertise/StoreSpotlight";
 
 const NAMES: Record<string, string> = {
   tcgplayer: "TCGplayer",
@@ -217,7 +218,14 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
   const fetchRowsAt = (i: number) => fetchRow.filter((f) => fetchAt(f.r.priceCents) === i).map((f) => f.node);
   // Amazon is the row right under the last pinned row (eBay, then TCGplayer), first when there is none.
   const amazonAfter = shown.reduce((at, o, i) => (pinned.includes(o) ? i : at), -1);
+  // A store's paid Store spotlight (SITE.storeSpotlight): under the full page's table, never in it and never in the quick view;
+  // only for the visitor's market, where that store has this in stock. It never changes the rows' order.
+  const spotlight =
+    SITE.storeSpotlight && tableId !== null ? (
+      <StoreSpotlight site={SITE.key} market={market} rows={offers.filter((o) => o.market === market && !PAID.has(o.source) && !o.stale).map((o) => ({ url: o.url, inStock: o.inStock }))} />
+    ) : null;
   return (
+    <>
     <div id={tableId ?? undefined} className="overflow-hidden rounded-xl border border-ink-700/60">
       {picker}
       <table className="w-full text-sm">
@@ -306,6 +314,8 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
         </div>
       )}
     </div>
+    {spotlight}
+    </>
   );
 }
 
