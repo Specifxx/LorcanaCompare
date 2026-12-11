@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "lorcana",
- "generatedAt": "2026-12-10T22:51:52.874Z",
+ "generatedAt": "2026-12-11T23:42:00.809Z",
  "links": {
   "US": {
    "deals": "https://www.lorcanacompare.com/black-friday",
@@ -19,9 +19,23 @@
    "currency": "USD",
    "store": "Minted TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723336_200w.jpg",
-   "refCents": 27690,
+   "refCents": 26623,
    "refLabel": "TCGplayer market price",
-   "savingPct": 48
+   "savingPct": 46
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Rise of the Floodborn Booster Box",
+   "url": "https://www.lorcanacompare.com/card/disney-lorcana-rise-of-the-floodborn-booster-box",
+   "cents": 14000,
+   "currency": "USD",
+   "store": "Gnome Games",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/516276_200w.jpg",
+   "refCents": 17283,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 19
   },
   {
    "kind": "deal",
@@ -33,7 +47,7 @@
    "currency": "USD",
    "store": "The Castle Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723343_200w.jpg",
-   "refCents": 10997,
+   "refCents": 10955,
    "refLabel": "TCGplayer market price",
    "savingPct": 18
   },
@@ -41,15 +55,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Ursula's Return Booster Box Case",
-   "url": "https://www.lorcanacompare.com/card/disney-lorcana-ursulas-return-booster-box-case",
-   "cents": 42497,
+   "title": "Attack of the Vine! Booster Box",
+   "url": "https://www.lorcanacompare.com/card/disney-lorcana-attack-of-the-vine-booster-box",
+   "cents": 15999,
    "currency": "USD",
-   "store": "Devastation Store",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/543885_200w.jpg",
-   "refCents": 51222,
+   "store": "Guardian Cards & Comics",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/690384_200w.jpg",
+   "refCents": 18155,
    "refLabel": "TCGplayer market price",
-   "savingPct": 17
+   "savingPct": 12
   },
   {
    "kind": "deal",
@@ -69,27 +83,13 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Attack of the Vine! Booster Box",
-   "url": "https://www.lorcanacompare.com/card/disney-lorcana-attack-of-the-vine-booster-box",
-   "cents": 15999,
-   "currency": "USD",
-   "store": "Guardian Cards & Comics",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/690384_200w.jpg",
-   "refCents": 17807,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 10
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "Whispers in the Well Booster Box",
    "url": "https://www.lorcanacompare.com/card/disney-lorcana-whispers-in-the-well-booster-box",
    "cents": 21999,
    "currency": "USD",
    "store": "Wilson Trading Card Co.",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/652703_200w.jpg",
-   "refCents": 23930,
+   "refCents": 24034,
    "refLabel": "TCGplayer market price",
    "savingPct": 8
   },
