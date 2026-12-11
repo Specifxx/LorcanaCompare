@@ -218,10 +218,11 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
   const fetchRowsAt = (i: number) => fetchRow.filter((f) => fetchAt(f.r.priceCents) === i).map((f) => f.node);
   // Amazon is the row right under the last pinned row (eBay, then TCGplayer), first when there is none.
   const amazonAfter = shown.reduce((at, o, i) => (pinned.includes(o) ? i : at), -1);
-  // A store's paid Store spotlight (SITE.storeSpotlight): under the full page's table, never in it and never in the quick view;
+  // A store's paid Store spotlight (SITE.storeSpotlight): under the full product page's table, never in it, never in the quick view and
+  // never under a compact table (the pre-order list draws one per product: one box per page, one click counter);
   // only for the visitor's market, where that store has this in stock. It never changes the rows' order.
   const spotlight =
-    SITE.storeSpotlight && tableId !== null ? (
+    SITE.storeSpotlight && tableId !== null && !compact ? (
       <StoreSpotlight site={SITE.key} market={market} rows={offers.filter((o) => o.market === market && !PAID.has(o.source) && !o.stale).map((o) => ({ url: o.url, inStock: o.inStock }))} />
     ) : null;
   return (
