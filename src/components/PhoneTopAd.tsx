@@ -19,8 +19,10 @@ import { tcgAdPrice, TCG_FX_NOTE } from "@/lib/ad-price";
 import { useMarket } from "./ClientPrefs";
 import { loadRails } from "./GutterAds";
 import { PHONE_TCG_ON, phoneTcgTiles } from "./InlineAds";
+import { CORE_QUIET } from "@/lib/core-quiet";
 
-export const PHONE_TOP_ON = true;
+/** Off while the core update rolls out (lib/core-quiet.ts); phones get the below-content strip back meanwhile. */
+export const PHONE_TOP_ON = !CORE_QUIET;
 /** The strip's height: padding 16 + head 20 + gap 6 + row 74. */
 export const PHONE_TOP_H = 116;
 
