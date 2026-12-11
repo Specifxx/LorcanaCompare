@@ -19,6 +19,7 @@ import { money } from "@/lib/format";
 import { tcgAdPrice, TCG_FX_NOTE } from "@/lib/ad-price";
 import { useMarket } from "./ClientPrefs";
 import { GUTTER_SHOWN, loadRails } from "./GutterAds";
+import { CORE_QUIET } from "@/lib/core-quiet";
 
 /** The banner's height, reserved in the server HTML: head 44 + tiles 148 + note 14 + padding and gaps. */
 export const BANNER_H = 252;
@@ -188,7 +189,7 @@ function PhoneTcgAds({ page = "page" }: { page?: string }) {
   const tiles = data ? phoneTcgTiles(data) : [];
   if (narrow === false || data === null || (data && tiles.length === 0)) return null;
   // Phones (below md) have the top strip instead (components/PhoneTopAd.tsx, owner 2026-12-10): one TCGplayer block a page.
-  const box = "phone-tcg-ads max-md:hidden min-[1748px]:hidden";
+  const box = CORE_QUIET ? "phone-tcg-ads min-[1748px]:hidden" : "phone-tcg-ads max-md:hidden min-[1748px]:hidden"; // core-quiet: phones see this strip while the top strip is off
   if (!data) return <div className={box} style={{ height: PHONE_TCG_H }} aria-hidden="true" />;
   const us = market === "US";
   return (
