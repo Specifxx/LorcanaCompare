@@ -20,20 +20,23 @@ export const metadata: Metadata = {
 
 export default function PremiumPage() {
   return (
-    <div className="max-w-3xl py-6">
+    <div className="max-w-5xl py-6">
       <Breadcrumbs items={[{ name: "Premium" }]} />
-      <div className="prose-site mt-6">
-        <p className="text-xs font-bold uppercase tracking-wider text-brand-400">New</p>
-        <h1 className="font-display text-3xl font-black mt-1">
+      {/* THE PLAN IS ON THE FIRST SCREEN (owner, 2026-12-11: "the actual prices and plan and note that premium is increasing is
+          at the very top so people can see it without scrolling … it should look like how riftcompare does it"): the plan card
+          (the price-rise note, Monthly / Yearly / One-off pass, the price and the button) sits beside the title on a desktop and
+          straight under it on a phone. */}
+      <div className="mt-4 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-10">
+        <div className="prose-site lg:pt-6">
+          <p className="hidden text-xs font-bold uppercase tracking-wider text-brand-400 sm:block">Premium</p>
+          <h1 className="font-display text-3xl font-black mt-1">
           {SITE_NAME} <span className="bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text text-transparent">Premium</span>
         </h1>
-        <p className="mt-3 text-lg">
-          Comparing card and sealed prices stays free, and so do price alerts and the weekly biggest-drops email. Premium is for people who watch a lot of products and want alerts that follow them.
-        </p>
-      </div>
-      <div className="mt-6">
+          <p className="mt-3 hidden text-lg sm:block">Comparing card and sealed prices stays free, and so do price alerts and the weekly biggest-drops email. Premium is for people who watch a lot of products and want alerts that follow them.</p>
+        </div>
         <PremiumPanel />
       </div>
+      <p className="mt-6 text-base sm:hidden">Comparing card and sealed prices stays free, and so do price alerts and the weekly biggest-drops email. Premium is for people who watch a lot of products and want alerts that follow them.</p>
       <div className="prose-site mt-8">
         <h2>What you get</h2>
         <ul>
