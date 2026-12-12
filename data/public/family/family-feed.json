@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "lorcana",
- "generatedAt": "2026-12-11T23:42:00.809Z",
+ "generatedAt": "2026-12-12T22:22:30.652Z",
  "links": {
   "US": {
    "deals": "https://www.lorcanacompare.com/black-friday",
@@ -19,9 +19,9 @@
    "currency": "USD",
    "store": "Minted TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723336_200w.jpg",
-   "refCents": 26623,
+   "refCents": 25365,
    "refLabel": "TCGplayer market price",
-   "savingPct": 46
+   "savingPct": 43
   },
   {
    "kind": "deal",
@@ -47,7 +47,7 @@
    "currency": "USD",
    "store": "The Castle Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723343_200w.jpg",
-   "refCents": 10955,
+   "refCents": 10916,
    "refLabel": "TCGplayer market price",
    "savingPct": 18
   },
@@ -61,9 +61,9 @@
    "currency": "USD",
    "store": "Guardian Cards & Comics",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/690384_200w.jpg",
-   "refCents": 18155,
+   "refCents": 18475,
    "refLabel": "TCGplayer market price",
-   "savingPct": 12
+   "savingPct": 13
   },
   {
    "kind": "deal",
@@ -89,7 +89,7 @@
    "currency": "USD",
    "store": "Wilson Trading Card Co.",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/652703_200w.jpg",
-   "refCents": 24034,
+   "refCents": 24036,
    "refLabel": "TCGplayer market price",
    "savingPct": 8
   },
