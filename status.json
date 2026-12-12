@@ -1,0 +1,58 @@
+{
+ "v": 1,
+ "site": "www.lorcanacompare.com",
+ "at": "2026-12-12T06:06:40.420Z",
+ "overall": "warn",
+ "checks": [
+  {
+   "name": "Live site",
+   "status": "ok",
+   "detail": "200"
+  },
+  {
+   "name": "Live prices age",
+   "status": "ok",
+   "detail": "live prices 6h old (daily release)"
+  },
+  {
+   "name": "A card page",
+   "status": "ok",
+   "detail": "200"
+  },
+  {
+   "name": "Best Basket shipping",
+   "status": "ok",
+   "detail": "503 of 600 stores measured, 6h old"
+  },
+  {
+   "name": "Daily price import",
+   "status": "ok",
+   "detail": "6.6h old"
+  },
+  {
+   "name": "Store imports",
+   "status": "warn",
+   "detail": "cardhouse: 0 matched; frenlybricks: 0 matched; mintcollectables: 0 matched; toneaus: 0 matched; unpluggedgames: 0 matched; cards: 0 matched; envcollectible: 0 matched; baruzcard: https://baruzcard.it/collections/disney/products.json?limit=250&page=1&country=ES: HTTP 401 ; nordiclegends: 0 matched; 1uprm: https://1uprm.com/collections/lorcana-disney/products.json?limit=250&page=1&country=ES: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON; ashtcg: 0 matched; cardbinder: 0 matched; cardcollector: 0 matched; cardcorner: 0 matched; cartespokemon: 0 matched; derivegeek: 0 matched; dracaugames: 0 matched; dracaugamesx: 0 matched; exchangeplayinvest: https://exchangeplayinvest.com/collections/confezioni-speciali-locarna/products.json?limit=250&page=1&country=ES: HTTP 401 ; fantasiacards: 0 matched; gamesalley: 0 matched; gamestimespoleto: 0 matched; glitchless: 0 matched; godofcards: 0 matched; kardsgreifswald: 0 matched; lairos: 0 matched; laliane: 0 matched; lespatioportboutique: 0 matched; loufoque: 0 matched; lootboxjeux: 0 matched; lemantcg: 0 matched; mabasso: 0 matched; manamecha: 0 matched; manuelpoke3: 0 matched; mytradingcards: 0 matched; primeprotector: store charges USD, but is configured for EU (EUR) — fix its market in src/content/stores.ts; poneglyphcards: 0 matched; ronintcg: 0 matched; tcgotakuyaes: 0 matched; thehouseofgames: 0 matched; superelfcards: 0 matched; vegastore: 0 matched; tradehunter: 0 matched; vegastorex: 0 matched; tradingcardsxxx: 0 matched; zillerstore: 0 matched; bentonville: 0 matched; redraccoongames: 0 matched; thegamecornergames: 0 matched"
+  },
+  {
+   "name": "eBay budget",
+   "status": "ok",
+   "detail": "1046/1150 calls on 2026-12-11, 617 eligible"
+  },
+  {
+   "name": "Family feed",
+   "status": "ok",
+   "detail": "7 items, 6.4h old; 9 sister feeds (rift, op, dex, mtg, gundam, ygo, cyberpunk, bandai, sealed)"
+  },
+  {
+   "name": "Amazon ASIN finder",
+   "status": "ok",
+   "detail": "AU: ok, 0 ASINs, 6h ago; CA: ok, 0 ASINs, 6h ago; EU: ok, 0 ASINs, 6h ago; UK: ok, 0 ASINs, 6h ago; US: ok, 40 ASINs, 6h ago"
+  },
+  {
+   "name": "Fetch TCG row",
+   "status": "warn",
+   "detail": "none of 4 common cards shows a Fetch TCG row: FETCH_TCG_API_KEY missing in Vercel, the feed not read at the last build, or no stock at Fetch"
+  }
+ ]
+}
