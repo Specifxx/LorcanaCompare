@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "lorcana",
- "generatedAt": "2026-12-12T22:22:30.652Z",
+ "generatedAt": "2026-12-13T21:47:45.817Z",
  "links": {
   "US": {
    "deals": "https://www.lorcanacompare.com/black-friday",
@@ -33,7 +33,7 @@
    "currency": "USD",
    "store": "Gnome Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/516276_200w.jpg",
-   "refCents": 17283,
+   "refCents": 17360,
    "refLabel": "TCGplayer market price",
    "savingPct": 19
   },
@@ -61,9 +61,9 @@
    "currency": "USD",
    "store": "Guardian Cards & Comics",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/690384_200w.jpg",
-   "refCents": 18475,
+   "refCents": 18675,
    "refLabel": "TCGplayer market price",
-   "savingPct": 13
+   "savingPct": 14
   },
   {
    "kind": "deal",
@@ -83,15 +83,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Whispers in the Well Booster Box",
-   "url": "https://www.lorcanacompare.com/card/disney-lorcana-whispers-in-the-well-booster-box",
-   "cents": 21999,
+   "title": "Reign of Jafar Booster Box",
+   "url": "https://www.lorcanacompare.com/card/disney-lorcana-reign-of-jafar-booster-box",
+   "cents": 13999,
    "currency": "USD",
-   "store": "Wilson Trading Card Co.",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/652703_200w.jpg",
-   "refCents": 24036,
+   "store": "Impact Gaming Center",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/623064_200w.jpg",
+   "refCents": 15611,
    "refLabel": "TCGplayer market price",
-   "savingPct": 8
+   "savingPct": 10
   },
   {
    "kind": "preorder",
