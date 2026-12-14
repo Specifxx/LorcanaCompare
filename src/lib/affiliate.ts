@@ -28,6 +28,27 @@ export const AMAZON_TAG = SITE.amazonUsTag ?? "riftcompare-20";
 // reports split by site; compareempire-22 when unset (owner, 2026-11-03).
 export const AMAZON_AU_TAG = SITE.amazonAuTag ?? "compareempire-22";
 
+// Fetch TCG's referral programme (owner, 2026-12-14; Dhanish Semar's written terms the same day): one code for every site
+// of ours, BCOMPARE, on the end of any Fetch page (`?invitedBy=BCOMPARE`). 50% of Fetch's fees on each new customer who
+// signs up through it, for 6 months, capped at $250 a person; the portal (fetchtcg.com/affiliates/portal) counts sign-ups
+// by code only, so the site and placement ride along in utm_source / utm_campaign for Fetch's own analytics and our
+// buy_click events (source "fetchtcg") split the clicks by site.
+export const FETCH_INVITE_CODE = "BCOMPARE";
+
+/** A Fetch TCG page with our referral code and the site's own tag. */
+export function fetchAffiliateUrl(url: string, sub?: string): string {
+  try {
+    const u = new URL(url);
+    u.searchParams.set("invitedBy", FETCH_INVITE_CODE);
+    u.searchParams.set("utm_source", SITE.domain);
+    u.searchParams.set("utm_medium", "referral");
+    if (sub) u.searchParams.set("utm_campaign", sub);
+    return u.toString();
+  } catch {
+    return url;
+  }
+}
+
 const EBAY_ROTATION: Record<string, string> = {
   "ebay.com": "711-53200-19255-0",
   "ebay.co.uk": "710-53481-19255-0",
@@ -144,6 +165,7 @@ export function tagged(url: string, sub?: string, opts: { checkout?: boolean } =
   if (/(^|\.)ebay\./i.test(safeHost(url))) return ebayAffiliateUrl(url, sub);
   if (/tcgplayer\.com$/i.test(safeHost(url))) return tcgplayerAffiliateUrl(url, sub);
   if (/(^|\.)amazon\./i.test(safeHost(url))) return amazonAffiliateUrl(url, sub);
+  if (/(^|\.)fetchtcg\.com$/i.test(safeHost(url))) return fetchAffiliateUrl(url, sub);
   // A store that accepted the family on Awin (src/lib/awin.ts): the same page through its tracked deep link.
   const plain = storeReferralUrl(url);
   const awin = awinUrl(plain, clickref(SITE.key, sub));

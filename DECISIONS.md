@@ -3300,3 +3300,15 @@ granted Premium) never get a pop-up ad. `NoPopupsForPremium` wraps every pop-up 
 pop-up card, the deals pop-up, the floating phone dock) and renders it only once the browser knows the visitor is signed out or
 free. Price rows (eBay, Amazon, partners) and the in-content ad block still show to everyone: the 2026-12-02 "Premium sees all
 ads" rule now excludes pop-ups. /premium lists "No pop-up ads". Ad test reads (takeovers, pop-up arms) now exclude members.
+
+## 2026-12-14: Fetch TCG is a paid row, pinned under Amazon (owner)
+
+Owner: "Because we can now make money from fetch we should move it higher on the price rows." Fetch TCG opened its referral
+programme to us (Dhanish Semar, written terms 14 Dec): one code for all our sites, BCOMPARE, added to any Fetch page as
+`?invitedBy=BCOMPARE`; 50% of Fetch's fees on each new customer who signs up through it, for 6 months, capped at $250 a person;
+sign-ups and earnings in Fetch's affiliate portal; paid monthly by Wise on request. This reverses the 2026-11-12 "ordinary store
+row, we are not getting paid" rule. In Australia the Fetch row now sits with the paid rows, right under Amazon's (or the last pinned
+row), with the small Ad tag, outside the price order and never "Best price" (it shows "+N% vs cheapest" when it costs more, like the
+other pinned rows). Its button goes through /go (buy_click, source `fetchtcg`), which adds the code and `utm_source=<domain>`,
+`utm_campaign=<sub id>` (`fetchAffiliateUrl`, lib/affiliate.ts). Fetch counts sign-ups by code, not by site, so our buy_click events
+are the per-site split. `tests/paid-rows.test.ts`, `tests/fetchtcg.test.ts`.
