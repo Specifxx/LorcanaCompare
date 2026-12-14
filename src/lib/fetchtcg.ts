@@ -1,11 +1,11 @@
 // Fetch TCG's price of a card in Australia (owner, 2026-11-11; Fetch's partner feed). Read by the card
-// page and drawn as a labelled marketplace row after eBay and Amazon: never a store, never the cheapest, a deal, an
-// alert, the feed, history or a basket line.
+// page and drawn as a paid row (Ad tag) pinned under eBay, TCGplayer and Amazon since 2026-12-14, when Fetch's referral
+// programme started paying us: never ranked, never the cheapest, a deal, an alert, the feed, history or a basket line.
 //
 // Fetch's terms (Dhanish Semar, 2026-10-28): the feed is for showing Fetch's prices with a link back, and may not be
 // passed on. So the 95 MB feed is NEVER committed (data/ is public with the source): scripts/fetch-fetchtcg.ts runs
 // first in every build, keeps only this site's game (SITE.fetchTcg.gameId) and writes data/fetch-live/au.json, git-ignored, which this file reads.
-// Links are used exactly as Fetch sends them (they already carry our referral tag).
+// The buy button sends Fetch's own link through /go, which adds our referral code (lib/affiliate.ts fetchAffiliateUrl).
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { SITE } from "@/site.config";

@@ -88,7 +88,7 @@ export function StockAge({ at }: { at: string | null | undefined }) {
   );
 }
 
-export function PriceTable({ offers, fx, productId, page, compact = false, maxRows, amazon = null, tableId = PRICE_TABLE_ID, product, image = null, fetchTcg = null, cartTitle, checkedAt }: { /** Fetch TCG's own price of this card (Australia only, lib/fetchtcg.ts): a marketplace row after eBay and Amazon, never ranked */ fetchTcg?: FetchRows | null } & { /** the product's picture, for the cart list (components/cart) */ image?: string | null; offers: Offer[]; fx: Record<string, number>; productId: number; page: string; compact?: boolean; /** the quick view lists at most this many rows (owner, 2026-11-17: 10 stores), pinned paid rows first, then the cheapest; the full page lists all */ maxRows?: number; amazon?: Partial<Record<Market, string | AmazonCell>> | null; /** null in the quick view: the page's own table keeps the id the buy bar watches */ tableId?: string | null; /** the product's name: shows "Report a wrong price" under the table */ product?: string; /** the cart's line title where `product` is left out (the quick view) */ cartTitle?: string; /** when the prices were last checked (Meta.updatedAt): the fallback age for rows without their own checkedAt */ checkedAt?: string | null }) {
+export function PriceTable({ offers, fx, productId, page, compact = false, maxRows, amazon = null, tableId = PRICE_TABLE_ID, product, image = null, fetchTcg = null, cartTitle, checkedAt }: { /** Fetch TCG's own price of this card (Australia only, lib/fetchtcg.ts): a paid row pinned under eBay, TCGplayer and Amazon, with the Ad tag, never ranked */ fetchTcg?: FetchRows | null } & { /** the product's picture, for the cart list (components/cart) */ image?: string | null; offers: Offer[]; fx: Record<string, number>; productId: number; page: string; compact?: boolean; /** the quick view lists at most this many rows (owner, 2026-11-17: 10 stores), pinned paid rows first, then the cheapest; the full page lists all */ maxRows?: number; amazon?: Partial<Record<Market, string | AmazonCell>> | null; /** null in the quick view: the page's own table keeps the id the buy bar watches */ tableId?: string | null; /** the product's name: shows "Report a wrong price" under the table */ product?: string; /** the cart's line title where `product` is left out (the quick view) */ cartTitle?: string; /** when the prices were last checked (Meta.updatedAt): the fallback age for rows without their own checkedAt */ checkedAt?: string | null }) {
   const { market, setMarket } = useMarket();
   const [showOut, setShowOut] = useState(false);
   const { filter, setFilter, expanded, setExpanded } = useRowFilter();
@@ -186,36 +186,37 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
       </td>
     </tr>
   ) : null;
-  // Fetch TCG is an ordinary store row (owner, 2026-11-12: "we are not getting paid, it is just another usual store"):
-  // ranked among the stores by price, no pin, no Ad tag, never "Best price".
-  const fetchRow = market === "AU" && fetchTcg
-    ? fetchTcg.rows.map((r) => ({ r, node: (
+  // Fetch TCG pays us now (owner, 2026-12-14: "because we can now make money from fetch we should move it higher"): its
+  // referral programme (code BCOMPARE, 50% of Fetch's fees on each new customer for 6 months, lib/affiliate.ts
+  // fetchAffiliateUrl). So in Australia it is a paid row pinned with the others, right under Amazon's (or the last pinned
+  // row), with the small Ad tag, outside the price order, never "Best price", and the cheapest store keeps its tag.
+  // Every click goes through /go (buy_click, source "fetchtcg").
+  const fetchNodes = market === "AU" && fetchTcg
+    ? fetchTcg.rows.map((r) => (
         <tr key={`fetchtcg-${r.finish}`} data-fetch-row className="border-t border-ink-800">
           <td className="px-3 py-2.5">
             <span className="font-medium text-fg">Fetch TCG</span>
+            <span className="ml-2 rounded bg-ink-800 px-1.5 py-0.5 text-xs font-semibold text-muted">Ad</span>
           </td>
           <td className="hidden px-3 py-2.5 text-xs text-muted sm:table-cell">
             {r.finish !== "Normal" && <span className="mr-1 rounded bg-ink-800 px-1.5 py-0.5 text-[10px] font-semibold text-muted">{r.finish}</span>}
             <span className="mr-1 rounded bg-ink-800 px-1.5 py-0.5 text-[10px] font-semibold text-muted">{r.condition}</span>
             In stock · postage at checkout · price on {new Date(fetchTcg.at).toLocaleDateString("en-AU", { day: "numeric", month: "short", timeZone: "Australia/Sydney" })}
           </td>
-          <td className="px-3 py-2.5 text-right font-semibold tabular-nums">{money(r.priceCents, "AUD")}</td>
+          <td className="px-3 py-2.5 text-right font-semibold tabular-nums">
+            {money(r.priceCents, "AUD")}
+            {cheapest && cheapest.currency === "AUD" && totalCents(cheapest) > 0 && r.priceCents > totalCents(cheapest) && (
+              <span className="block text-xs font-normal text-muted">+{Math.round(((r.priceCents - totalCents(cheapest)) / totalCents(cheapest)) * 100)}% vs cheapest</span>
+            )}
+          </td>
           <td className="px-3 py-2.5 text-right">
-            <a href={r.url} rel="sponsored nofollow noopener" target="_blank" className="btn-ghost min-h-10 whitespace-nowrap px-3 py-1.5">
+            <a href={goHref({ url: r.url, source: "fetchtcg", market: "AU" }, productId, `${page}_pinned`)} rel="sponsored nofollow noopener" target="_blank" className="btn-ghost min-h-10 whitespace-nowrap px-3 py-1.5">
               View on Fetch TCG <span aria-hidden="true">↗</span>
             </a>
           </td>
         </tr>
-      ) }))
+      ))
     : [];
-  // Where a Fetch row sits: after the last open store row that costs no more, else after the pinned rows.
-  const fetchAt = (cents: number) => {
-    let at = -1;
-    shown.forEach((o, i) => { if (!pinned.includes(o) && o.inStock && o.currency === "AUD" && o.cents <= cents) at = i; });
-    if (at < 0) shown.forEach((o, i) => { if (pinned.includes(o)) at = i; });
-    return at;
-  };
-  const fetchRowsAt = (i: number) => fetchRow.filter((f) => fetchAt(f.r.priceCents) === i).map((f) => f.node);
   // Amazon is the row right under the last pinned row (eBay, then TCGplayer), first when there is none.
   const amazonAfter = shown.reduce((at, o, i) => (pinned.includes(o) ? i : at), -1);
   // A store's paid Store spotlight (SITE.storeSpotlight): under the full product page's table, never in it, never in the quick view and
@@ -240,7 +241,7 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
         </thead>
         <tbody>
           {amazonAfter < 0 && amazonRow}
-          {fetchRowsAt(-1)}
+          {amazonAfter < 0 && fetchNodes}
           {shown.map((o, i) => {
             const c = conv(o);
             const best = o === cheapest;
@@ -294,7 +295,7 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
                   </td>
                 </tr>
                 {i === amazonAfter && amazonRow}
-                {fetchRowsAt(i)}
+                {i === amazonAfter && fetchNodes}
               </Fragment>
             );
           })}

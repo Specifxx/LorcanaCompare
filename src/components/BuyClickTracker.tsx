@@ -18,6 +18,7 @@ const NAMES: Record<string, string> = {
   tcgplayer: "TCGplayer",
   ebay: "eBay",
   amazon: "Amazon",
+  fetchtcg: "Fetch TCG",
   ...Object.fromEntries(SITE.stores.map((s) => [s.key, s.name])),
 };
 
