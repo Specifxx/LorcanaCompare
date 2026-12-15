@@ -46,8 +46,8 @@ export function Header() {
           <span className="hidden sm:contents">
             <ThemeToggle />
           </span>
-          {/* Sign in and Premium (owner, 2026-11-19: "the login/signup button should be visible for all sites", "premium should also be visible"). */}
-          <PremiumHeaderLink className="hidden xl:inline-flex" />
+          {/* Sign in and Premium (owner, 2026-11-19: "the login/signup button should be visible for all sites", "premium should also be visible"; 2026-12-15: at every width, the gold star alone below md and at lg). */}
+          <PremiumHeaderLink word="hidden md:inline lg:hidden xl:inline" />
           <AccountHeaderLink />
           {/* The cart list (components/cart, owner 2026-11-06), with its count: here from md, beside the search on phones. */}
           <CartHeaderLink className="hidden text-fg/85 md:inline-flex" />
