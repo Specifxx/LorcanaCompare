@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "lorcana",
- "generatedAt": "2026-12-13T21:47:45.817Z",
+ "generatedAt": "2026-12-15T01:55:15.417Z",
  "links": {
   "US": {
    "deals": "https://www.lorcanacompare.com/black-friday",
@@ -19,9 +19,9 @@
    "currency": "USD",
    "store": "Minted TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723336_200w.jpg",
-   "refCents": 25365,
+   "refCents": 24058,
    "refLabel": "TCGplayer market price",
-   "savingPct": 43
+   "savingPct": 40
   },
   {
    "kind": "deal",
@@ -47,9 +47,9 @@
    "currency": "USD",
    "store": "The Castle Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723343_200w.jpg",
-   "refCents": 10916,
+   "refCents": 10878,
    "refLabel": "TCGplayer market price",
-   "savingPct": 18
+   "savingPct": 17
   },
   {
    "kind": "deal",
@@ -59,9 +59,9 @@
    "url": "https://www.lorcanacompare.com/card/disney-lorcana-attack-of-the-vine-booster-box",
    "cents": 15999,
    "currency": "USD",
-   "store": "Guardian Cards & Comics",
+   "store": "On-Board Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/690384_200w.jpg",
-   "refCents": 18675,
+   "refCents": 18696,
    "refLabel": "TCGplayer market price",
    "savingPct": 14
   },
@@ -69,15 +69,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "The First Chapter Illumineer's Trove",
-   "url": "https://www.lorcanacompare.com/card/disney-lorcana-the-first-chapter-illumineers-trove",
-   "cents": 34995,
+   "title": "Shimmering Skies Booster Box",
+   "url": "https://www.lorcanacompare.com/card/disney-lorcana-shimmering-skies-booster-box",
+   "cents": 13000,
    "currency": "USD",
-   "store": "Galactic Toys & Collectibles",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/482411_200w.jpg",
-   "refCents": 39874,
+   "store": "Gnome Games",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/555130_200w.jpg",
+   "refCents": 14383,
    "refLabel": "TCGplayer market price",
-   "savingPct": 12
+   "savingPct": 10
   },
   {
    "kind": "deal",
