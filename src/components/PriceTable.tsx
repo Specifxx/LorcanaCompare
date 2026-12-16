@@ -8,14 +8,14 @@
 import { StoreVote } from "./StoreVote";
 import { bestTreatment } from "@/lib/best-price";
 import { BestPriceTag } from "./BestPriceTag";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { AmazonPrice, AMAZON_PRICE_DISCLAIMER } from "./AmazonPrice";
 import type { AmazonCell } from "@/lib/amazon-live";
 import { SITE } from "@/site.config";
 import { CURRENCY, MARKETS, MARKET_LABEL, type Market, type Offer } from "@/lib/site-types";
 import { ago, money } from "@/lib/format";
 import { Flag } from "./Flag";
-import { goHref, subId, tagged } from "@/lib/affiliate";
+import { FETCH_PINNED, goHref, subId, tagged } from "@/lib/affiliate";
 import { CartAddButton } from "./cart/CartAddButton";
 import { priceRows, totalCents } from "@/lib/price-rows";
 import type { FetchRows } from "@/lib/fetchtcg";
@@ -188,11 +188,10 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
   ) : null;
   // Fetch TCG pays us now (owner, 2026-12-14: "because we can now make money from fetch we should move it higher"): its
   // referral programme (code BCOMPARE, 50% of Fetch's fees on each new customer for 6 months, lib/affiliate.ts
-  // fetchAffiliateUrl). So in Australia it is a paid row pinned with the others, right under Amazon's (or the last pinned
-  // row), with the small Ad tag, outside the price order, never "Best price", and the cheapest store keeps its tag.
+  // fetchAffiliateUrl). So in Australia it is a paid row, pinned (FETCH_PINNED) or, since 2026-12-16 (owner: not until it earns), sorted by price among the stores; the small Ad tag stays, never "Best price".
   // Every click goes through /go (buy_click, source "fetchtcg").
   const fetchNodes = market === "AU" && fetchTcg
-    ? fetchTcg.rows.map((r) => (
+    ? fetchTcg.rows.map((r) => ({ price: r.priceCents, node: (
         <tr key={`fetchtcg-${r.finish}`} data-fetch-row className="border-t border-ink-800">
           <td className="px-3 py-2.5">
             <span className="font-medium text-fg">Fetch TCG</span>
@@ -210,13 +209,23 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
             )}
           </td>
           <td className="px-3 py-2.5 text-right">
-            <a href={goHref({ url: r.url, source: "fetchtcg", market: "AU" }, productId, `${page}_pinned`)} rel="sponsored nofollow noopener" target="_blank" className="btn-ghost min-h-10 whitespace-nowrap px-3 py-1.5">
+            <a href={goHref({ url: r.url, source: "fetchtcg", market: "AU" }, productId, FETCH_PINNED ? `${page}_pinned` : page)} rel="sponsored nofollow noopener" target="_blank" className="btn-ghost min-h-10 whitespace-nowrap px-3 py-1.5">
               View on Fetch TCG <span aria-hidden="true">↗</span>
             </a>
           </td>
         </tr>
-      ))
+      ) }))
     : [];
+  // Unpinned (FETCH_PINNED false): each Fetch row goes before the first store row that costs more, else after the last row shown.
+  const fetchBefore = new Map<number, ReactNode[]>();
+  if (!FETCH_PINNED) {
+    for (const f of fetchNodes) {
+      let at = shown.findIndex((o) => isStore(o) && (o.currency !== "AUD" || !o.inStock || totalCents(o) > f.price));
+      if (at < 0) at = shown.length;
+      fetchBefore.set(at, [...(fetchBefore.get(at) ?? []), f.node]);
+    }
+  }
+  const pinnedFetch = FETCH_PINNED ? fetchNodes.map((f) => f.node) : [];
   // Amazon is the row right under the last pinned row (eBay, then TCGplayer), first when there is none.
   const amazonAfter = shown.reduce((at, o, i) => (pinned.includes(o) ? i : at), -1);
   // A store's paid Store spotlight (SITE.storeSpotlight): under the full product page's table, never in it, never in the quick view and
@@ -241,13 +250,14 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
         </thead>
         <tbody>
           {amazonAfter < 0 && amazonRow}
-          {amazonAfter < 0 && fetchNodes}
+          {amazonAfter < 0 && pinnedFetch}
           {shown.map((o, i) => {
             const c = conv(o);
             const best = o === cheapest;
             const loud = best && treatment.loud;
             return (
               <Fragment key={i}>
+                {fetchBefore.get(i)}
                 {i === headCount && toolsRow}
                 <tr className={`border-t border-ink-800 ${loud && !pinned.includes(o) ? "bg-buy/10" : ""} ${o.inStock || o.stale ? "" : "opacity-60"} ${best && inStock.length > 1 ? PIN_OUTLINE.cheapest : o.source === "ebay" && pinned.includes(o) ? PIN_OUTLINE.ebay : ""}`}>
                   <td className="px-3 py-2.5">
@@ -295,10 +305,11 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
                   </td>
                 </tr>
                 {i === amazonAfter && amazonRow}
-                {i === amazonAfter && fetchNodes}
+                {i === amazonAfter && pinnedFetch}
               </Fragment>
             );
           })}
+          {fetchBefore.get(shown.length)}
           {headCount >= shown.length && toolsRow}
         </tbody>
       </table>
