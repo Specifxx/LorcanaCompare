@@ -12,15 +12,16 @@ test("the Amazon row needs a real price: no price, no row", () => {
   assert.doesNotMatch(s, /Check Amazon|Also check on Amazon/);
 });
 
-test("Fetch TCG is a paid row now (owner, 2026-12-14): pinned under Amazon, small Ad tag, through /go, never Best price", () => {
+test("Fetch TCG is a paid row (owner, 2026-12-14), unpinned until it earns (2026-12-16, FETCH_PINNED): when pinned under Amazon, small Ad tag, through /go, never Best price", () => {
   const s = read("PriceTable.tsx");
   const m = s.match(/data-fetch-row[\s\S]{0,2500}/);
   assert.ok(m, "the Fetch row is drawn");
   assert.match(m[0], />Ad</);
-  assert.match(m[0], /goHref\(\{ url: r\.url, source: "fetchtcg", market: "AU" \}, productId, `\$\{page\}_pinned`\)/);
+  assert.match(m[0], /goHref\(\{ url: r\.url, source: "fetchtcg", market: "AU" \}, productId, FETCH_PINNED \? `\$\{page\}_pinned` : page\)/);
   assert.doesNotMatch(m[0], /BestPriceTag/);
-  assert.match(s, /\{i === amazonAfter && fetchNodes\}/);
-  assert.match(s, /\{amazonAfter < 0 && fetchNodes\}/);
+  assert.match(s, /\{i === amazonAfter && pinnedFetch\}/);
+  assert.match(s, /\{amazonAfter < 0 && pinnedFetch\}/);
+  assert.match(s, /fetchBefore\.get\(i\)/);
 });
 
 test("the in-page ad block and the phone dock carry eBay and TCGplayer only, never Amazon", () => {
