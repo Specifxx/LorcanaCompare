@@ -1,3 +1,5 @@
+import { SetOption } from "@/components/SetOption";
+import { setOptions } from "@/lib/set-option";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { Fragment } from "react";
@@ -101,6 +103,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
     p.id,
     (id) => summaryOf(id).inStockSources > 0,
   );
+  const options = setOptions(p, e.offers, related, id => summaryOf(id).best, !!set?.upcoming);
   const inStock = e.offers.filter((o) => o.inStock);
   const usOffers = inStock.filter((o) => o.currency === "USD");
   // "Is it worth it?", written from this product's own prices, stock, history and set (lib/buyer-read.ts; core update
@@ -211,6 +214,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <CheckedAgo at={m?.updatedAt} />
             </div>
 <PriceTable offers={e.offers} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} fetchTcg={fetchTcg} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checkedAt={m?.updatedAt ?? null} />
+              {options.length > 0 && <SetOption options={options} />}
             {/* Fiverr usability review, 2026-11-25: "is this looking at all the pricing, or only the sites you get a commission from?" */}
             <p className="mt-2 text-xs text-muted">
               Every store we track is listed, whether it pays us or not, cheapest first by total price including shipping. <Link className="link" href="/methodology">How we compare</Link>
