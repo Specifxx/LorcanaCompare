@@ -24,7 +24,12 @@ module.exports = {
     },
   },
   async redirects() {
-    return [{ source: "/deals", destination: "/tools/deal-finder", permanent: true }];
+    return [
+      { source: "/deals", destination: "/tools/deal-finder", permanent: true },
+      // /search is the address people and browsers guess for site search (design pass 2026-12-16: it 404ed). The query
+      // string rides the redirect to /cards, the WebSite SearchAction target.
+      { source: "/search", destination: "/cards", permanent: true },
+    ];
   },
   // The shared account and alert service, on THIS site's own address (owner, 2026-11-19: sign-in never sends a visitor to another
   // site). Vercel proxies these three paths to the service; the browser's address bar never leaves this site. Only these paths.
