@@ -3312,3 +3312,14 @@ row), with the small Ad tag, outside the price order and never "Best price" (it 
 other pinned rows). Its button goes through /go (buy_click, source `fetchtcg`), which adds the code and `utm_source=<domain>`,
 `utm_campaign=<sub id>` (`fetchAffiliateUrl`, lib/affiliate.ts). Fetch counts sign-ups by code, not by site, so our buy_click events
 are the per-site split. `tests/paid-rows.test.ts`, `tests/fetchtcg.test.ts`.
+
+## 2026-12-16: the takeover pop-up on the card engine's sites
+
+Owner, 16 Dec: "apply the optimal recommendation to all our other sites too", "deploy these urgently. All sites should have popups"
+(by the programmes each site has: TCGplayer and eBay here), "Turn them on - the core update is not important". The shared kit
+(`lib/takeover-kit.ts`, `components/TakeoverKit.tsx`, the same files on every Compare Empire site; DexCompare's 11-16 Dec "h3" rules:
+every page, 5 s close lock, once more 45 s after a close, at most 12 a visit, never while typing, never Premium, never Amazon) through
+`components/SiteTakeover.tsx` (game-agnostic, names from SITE), 16 Dec to 16 Jan 2027. Each browser gets TCGplayer (the side rails'
+sealed products, /go from=takeover-tcg) or eBay (the import's own eBay listings for the market, else a search per sealed product;
+/go from=takeover-ebay), 50/50, kept. Event `takeover` {k, v: "<arm>:<device>:k1…"}. Off: `SITE_TAKEOVER_ON = false`; CORE_QUIET also
+stops it (left off).
