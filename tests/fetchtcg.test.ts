@@ -60,9 +60,9 @@ test("/go lets a Fetch link through", () => {
   assert.match(readFileSync("src/app/go/route.ts", "utf8"), /\/\(\^\|\\\.\)fetchtcg\\\.com\$\/i/);
 });
 
-test("the Fetch row is not pinned until it earns (owner, 2026-12-16), but keeps its tag and link", async () => {
+test("the Fetch row is pinned again now that it earns (owner, 2026-12-17; unpinned 2026-12-16) and keeps its tag and link", async () => {
   const { FETCH_PINNED, tagged } = await import("../src/lib/affiliate");
-  assert.equal(FETCH_PINNED, false);
+  assert.equal(FETCH_PINNED, true);
   const u = new URL(tagged("https://www.fetchtcg.com/cards/x", "site-au-card-1"));
   assert.equal(u.searchParams.get("invitedBy"), "BCOMPARE");
 });
