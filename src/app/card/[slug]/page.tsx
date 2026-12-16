@@ -98,12 +98,13 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   const m = meta();
   const series = historyOf(p);
   const name = shortName(p.name);
+  const siblings = byValue(productsInSet(p.setId).filter((x) => x.kind === p.kind));
   const related = relatedPicks(
-    byValue(productsInSet(p.setId).filter((x) => x.kind === p.kind)),
+    siblings,
     p.id,
     (id) => summaryOf(id).inStockSources > 0,
   );
-  const options = setOptions(p, e.offers, related, id => summaryOf(id).best, !!set?.upcoming);
+  const options = setOptions(p, e.offers, siblings, id => summaryOf(id).best, !!set?.upcoming);
   const inStock = e.offers.filter((o) => o.inStock);
   const usOffers = inStock.filter((o) => o.currency === "USD");
   // "Is it worth it?", written from this product's own prices, stock, history and set (lib/buyer-read.ts; core update
