@@ -36,6 +36,7 @@ import { fitDescription } from "@/lib/seo-title";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
 import { SinceLastVisit } from "@/components/SinceLastVisit";
 import { GutterAds } from "@/components/GutterAds";
+import { SiteTakeover } from "@/components/SiteTakeover";
 import { PhoneTopAd } from "@/components/PhoneTopAd";
 
 export const metadata: Metadata = {
@@ -123,6 +124,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <SiteSponsorAds />
             <Footer />
           </div>
+          {/* The takeover pop-up (owner, 2026-12-16): browser only, never Premium (SiteTakeover.tsx, lib/takeover-kit.ts). */}
+          <SiteTakeover />
           {/* The phone dock (PhoneDock.tsx): browser-only, after a scroll, narrow screens only; wide screens get the in-page ad block. */}
           <PhoneDockAds />
           {/* The phone bottom nav (BottomNav.tsx, owner 2026-11-18): SITE.bottomNav "optin" (?bn=1 only), "on" or "off" (the rollback). */}
