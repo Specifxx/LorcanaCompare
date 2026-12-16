@@ -21,7 +21,10 @@ export function Header() {
   const opts = { history: historyOn(), sale, shop: shop.groups };
   const nav = phoneNav(opts);
   return (
-    <header className="sticky top-0 z-50 border-b border-ink-800/70 bg-ink-950/85 backdrop-blur">
+    <>
+    {/* Below lg only the bar and the phone search stay pinned; the row of sections scrolls with the page (design pass
+        2026-12-16: the pinned header was three rows, 150px+ of a phone screen; the bottom bar keeps Home, Search and Deals). */}
+    <header className="sticky top-0 z-50 border-ink-800/70 bg-ink-950/85 backdrop-blur lg:border-b">
       <div className="relative mx-auto flex max-w-7xl items-center gap-2 px-4 py-2.5 sm:gap-4">
         <Link href="/" className="flex min-w-0 shrink items-center gap-2 overflow-x-clip whitespace-nowrap font-display text-base font-black leading-none sm:shrink-0 sm:overflow-visible sm:text-lg" aria-label={`${SITE.name} home`}>
           <span className="relative inline-flex shrink-0 xmas-cap">
@@ -60,7 +63,8 @@ export function Header() {
         </div>
         <CartHeaderLink className="text-fg/85" />
       </div>
-      <nav className="flex items-center gap-1 overflow-x-auto px-4 pb-1.5 lg:hidden" aria-label="Main">
+    </header>
+      <nav className="flex items-center gap-1 overflow-x-auto border-b border-ink-800/70 bg-ink-950 px-4 pb-1.5 lg:hidden" aria-label="Main">
         <MobileMenu groups={navGroups(opts)} />
         {nav.map((n) => (
           <Link key={n.href} href={n.href} className="inline-flex min-h-10 shrink-0 items-center rounded-full px-3 text-sm text-fg/85 transition-colors hover:bg-ink-800">
@@ -68,6 +72,6 @@ export function Header() {
           </Link>
         ))}
       </nav>
-    </header>
+    </>
   );
 }
