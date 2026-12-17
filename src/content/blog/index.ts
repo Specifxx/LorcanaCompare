@@ -1,4 +1,6 @@
 import type { Post } from "./types";
+import { post as hyperiaVsVine } from "./hyperia-vs-vine-box";
+import { post as troveVsBox } from "./trove-vs-box";
 import { post as hyperia } from "./hyperia-city-prices";
 import { post as expensive } from "./most-expensive";
 import { post as inkdark } from "./into-the-inkdark";
@@ -14,4 +16,4 @@ import { post as blackFriday } from "./black-friday";
 import { post as inkdarkPrices } from "./inkdark-preorder-prices";
 import { post as vineBox } from "./attack-of-the-vine-box-price";
 
-export const POSTS: Post[] = [inkdarkPrices, vineBox, blackFriday, fakeCards, iconicEra, giftGuide, franchises, hyperia, expensive, inkdark, whereToBuy, boxOrSingles, cardValue, ...SET_POSTS];
+export const POSTS: Post[] = [hyperiaVsVine, troveVsBox, inkdarkPrices, vineBox, blackFriday, fakeCards, iconicEra, giftGuide, franchises, hyperia, expensive, inkdark, whereToBuy, boxOrSingles, cardValue, ...SET_POSTS];
