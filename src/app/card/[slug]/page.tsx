@@ -1,5 +1,6 @@
 import { SetOption } from "@/components/SetOption";
 import { setOptions } from "@/lib/set-option";
+import { caseFor } from "@/lib/case-link";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { Fragment } from "react";
@@ -105,6 +106,9 @@ export default function CardPage({ params }: { params: { slug: string } }) {
     (id) => summaryOf(id).inStockSources > 0,
   );
   const options = setOptions(p, e.offers, siblings, id => summaryOf(id).best, !!set?.upcoming);
+  // The same set's case (lib/case-link.ts, 2026-12-17): a box, trove or bundle page links its case when one is priced or in stock.
+  const sameSetCase = p.kind === "sealed" ? caseFor(p, productsInSet(p.setId), (id) => (refCents(id) ?? 0) > 0 || summaryOf(id).inStockSources > 0) : null;
+  const caseCents = sameSetCase ? refCents(sameSetCase.id) : null;
   const inStock = e.offers.filter((o) => o.inStock);
   const usOffers = inStock.filter((o) => o.currency === "USD");
   // "Is it worth it?", written from this product's own prices, stock, history and set (lib/buyer-read.ts; core update
@@ -216,6 +220,16 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             </div>
 <PriceTable offers={e.offers} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} fetchTcg={fetchTcg} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checkedAt={m?.updatedAt ?? null} />
               {options.length > 0 && <SetOption options={options} />}
+              {sameSetCase && (
+                <Link href={`/card/${sameSetCase.slug}`} prefetch={false} data-case-link=""
+                  className="mt-3 flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-xl border border-line px-4 py-3 text-sm hover:border-brand">
+                  <span className="min-w-0 flex-1 basis-48">
+                    <span className="block text-xs text-muted">Buying several? Compare the sealed case</span>
+                    <span className="font-semibold underline underline-offset-2">{shortName(sameSetCase.name)}</span>
+                  </span>
+                  <span className="tabular-nums">{caseCents ? <>{money(caseCents)} <span className="text-xs text-muted">TCGplayer market</span></> : "Compare prices"} →</span>
+                </Link>
+              )}
             {/* Fiverr usability review, 2026-11-25: "is this looking at all the pricing, or only the sites you get a commission from?" */}
             <p className="mt-2 text-xs text-muted">
               Every store we track is listed, whether it pays us or not, cheapest first by total price including shipping. <Link className="link" href="/methodology">How we compare</Link>
