@@ -9,6 +9,7 @@
 import { useMarket } from "./ClientPrefs";
 import { NoPopupsForPremium } from "./premium/NoPopupsForPremium";
 import { TakeoverKit, type KitConfig, type KitTile } from "./TakeoverKit";
+import { trackPremium } from "@/lib/premium-member";
 import { loadRails } from "./GutterAds";
 import { CORE_QUIET } from "@/lib/core-quiet";
 import { ebaySearchUrl, goHref } from "@/lib/affiliate";
@@ -53,6 +54,8 @@ function EngineTakeover() {
       s === "ebay"
         ? goHref({ url: ebaySearchUrl(`${SITE.game} booster box`, em), source: "ebay", market: em }, undefined, "takeover-ebay")
         : goHref({ url: `${(loadedSearch ?? "https://www.tcgplayer.com/search/all/product?view=grid")}`, source: "tcgplayer", market: "US" }, undefined, "takeover-tcg"),
+    // One RiftCompare Premium covers every site of the network (owner, 2026-12-17; lib/popup-upsell.ts).
+    premium: { href: "/premium", onClick: () => trackPremium("premium_cta", { surface: "popup-upsell" }) },
   };
   return (
     <TakeoverKit
