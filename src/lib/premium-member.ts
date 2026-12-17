@@ -4,6 +4,7 @@
 // to ask what it is worth. RiftCompare re-reads the account on every call, so a lapsed membership stops working at the next check and
 // nothing about it is copied here. The visitor signs in and pays from this site (Google or Discord through RiftCompare's sign-in, or an
 // emailed link to /account/verify#c=…); Stripe opens straight from here. Browser-only: no page reads a cookie, header or the session.
+import { popupUpsellFunnel } from "./popup-upsell";
 import { SITE } from "@/site.config";
 
 export const PREMIUM_SERVICE = "https://riftcompare.com";
@@ -233,6 +234,8 @@ export function trackPremium(event: string, params: Record<string, unknown> = {}
   } catch {
     /* analytics is best-effort */
   }
+  // A checkout the pop-up's Premium line started also reads in the pop-up's own funnel (lib/popup-upsell.ts).
+  popupUpsellFunnel(event, params);
 }
 
 /** Longest history a member's collection keeps, in days; everyone else keeps 60 (lib/vault.ts). */
