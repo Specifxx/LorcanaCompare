@@ -3323,3 +3323,15 @@ every page, 5 s close lock, once more 45 s after a close, at most 12 a visit, ne
 sealed products, /go from=takeover-tcg) or eBay (the import's own eBay listings for the market, else a search per sealed product;
 /go from=takeover-ebay), 50/50, kept. Event `takeover` {k, v: "<arm>:<device>:k1…"}. Off: `SITE_TAKEOVER_ON = false`; CORE_QUIET also
 stops it (left off).
+
+## 2026-12-17: boxes first, on the home page and on every card page
+
+Owner, 17 Dec: "Let's use the sealed lever please. Put a lot of focus on boxes and cases and try to make people click those buy
+links." ~91% of TCGplayer commission across the sites came from sealed pages; a box order earns several times a single.
+- Home: the sealed shelf (booster boxes newest first, then each set on pre-order) now sits straight under the hero, ahead of the most
+  popular cards (`tests/sidenav.test.ts`). Reverses the order of 2026-11-20 for this one section.
+- Card pages: under the price comparison, "Chasing this card? Open <set>": the set's booster box and case (`lib/open-set.ts`, never a
+  single pack, only products someone sells), each with a buy button. `SealedQuickBuy` `paidFirst` makes that button TCGplayer's when
+  it stocks the product and names a cheaper local store beside it; set pages keep the cheapest local store first. Click source
+  `card_set_sealed`.
+No A/B test: the site's traffic would not read one inside a month. Read `card_set_sealed` clicks and TCGplayer orders on 7 Jan 2027.

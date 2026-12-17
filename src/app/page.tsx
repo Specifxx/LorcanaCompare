@@ -138,6 +138,15 @@ export default function Home() {
       {/* Multi-game sites (SITE.lines): one tile per game, straight under the hero. */}
       <GameTiles />
 
+      {/* BOXES FIRST (owner, 2026-12-17: "put a lot of focus on boxes and cases and try to make people click those buy links"): the
+          sealed shelf (booster boxes newest first, then each set on pre-order) now leads, straight under the hero, ahead of the most
+          popular cards. ~91% of TCGplayer commission came from sealed pages. */}
+      {hero.featured.length + hero.preorders.length > 0 && (
+        <div className="sd">
+          <SealedHero data={hero} game={SITE.gameShort} sealedHref={sealedLinks.some((h) => h.slug === "booster-box") ? "/sealed/booster-box" : "/sealed"} />
+        </div>
+      )}
+
       {/* Most popular first, straight under the hero and the game tiles (owner, 2026-11-20). One sideways row on a phone. */}
       {popularItems.length > 0 && (
         <section className="sd shelf-phone">
@@ -145,13 +154,6 @@ export default function Home() {
           <Header title={`Most popular ${SITE.gameShort} prices`} href="/cards" sub={<><span className="home-more">What shoppers open and buy most right now, each with every store&apos;s price. </span><Link href="/hot-100" className="link font-semibold">This week&apos;s Hot 100 →</Link></>} all="All cards" />
           <TileGrid items={popularItems} />
         </section>
-      )}
-
-      {/* Sealed is as big a market as singles: one section the size of the chase-cards one, tabs for the boxes and each pre-order. */}
-      {hero.featured.length + hero.preorders.length > 0 && (
-        <div className="sd">
-          <SealedHero data={hero} game={SITE.gameShort} sealedHref={sealedLinks.some((h) => h.slug === "booster-box") ? "/sealed/booster-box" : "/sealed"} />
-        </div>
       )}
 
       {/* Model kits (SITE.kits): the kits most shops have in stock. */}

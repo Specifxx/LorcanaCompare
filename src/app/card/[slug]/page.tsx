@@ -33,7 +33,9 @@ import { fetchRowsFor } from "@/lib/fetchtcg";
 import { abs } from "@/lib/site";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ShareButton } from "@/components/ShareButton";
-import { attrHref, rarityHref, sealedHref } from "@/lib/hubs";
+import { attrHref, rarityHref, sealedHref, sealedInSet } from "@/lib/hubs";
+import { SealedQuickBuy } from "@/components/SealedQuickBuy";
+import { openSetPicks } from "@/lib/open-set";
 
 import { cardDescriptionCandidates, cardTitleCandidates, firstThatFits, fitDescription, fitTitle } from "@/lib/seo-title";
 import { cardAsksIndex, priceValidUntil } from "@/lib/indexing";
@@ -131,6 +133,8 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   // Sealed only: the markets' tagged searches, upgraded to the item's own page and this build's price where the API found them.
   // Fetch TCG's own listing of this card (Australia only; Fetch lists no sealed): null without the build-time file.
   const fetchTcg = p.kind === "card" ? fetchRowsFor({ name: p.name, number: p.number, setName: set?.name ?? null }) : null;
+  // A card page offers its set's booster box and case (lib/open-set.ts; owner 2026-12-17: "put a lot of focus on boxes and cases").
+  const openSet = p.kind === "card" ? openSetPicks(sealedInSet(p.setId), (id) => summaryOf(id)) : [];
   const amazon = p.kind === "sealed" && amazonCarries(p) ? amazonCells(p.id, amazonSearchUrls(`${SITE.game} ${name}`)) : null;
   return (
     <article className="flex flex-col gap-8">
@@ -238,6 +242,16 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             <div className="mt-3"><EbayCallout offers={e.offers} productId={p.id} query={`${SITE.ebay.query} ${name} ${p.number ?? ""}`.trim()} /></div>
             {SITE.priceAlerts && <PriceAlert site={SITE.key} productId={p.id} prices={lowestByMarket(e.offers)} />}
           </section>
+          {openSet.length > 0 && (
+            <div data-open-set="">
+              <SealedQuickBuy
+                title={`Chasing this card? Open ${set?.name ?? "the set"}`}
+                from="card_set_sealed"
+                paidFirst
+                items={openSet.map((x) => ({ id: x.id, slug: x.slug, name: shortName(x.name), image: imageAt(x.image, "200w"), best: summaryOf(x.id).best, stores: summaryOf(x.id).listedSources }))}
+              />
+            </div>
+          )}
           <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_CARD} />
           <section id="history" className="scroll-mt-24 card-surface p-4">
             <h2 className="mb-2 text-lg font-bold">Price history</h2>
