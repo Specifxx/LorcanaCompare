@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "lorcana",
- "generatedAt": "2026-12-16T17:23:02.063Z",
+ "generatedAt": "2026-12-17T13:16:18.297Z",
  "links": {
   "US": {
    "deals": "https://www.lorcanacompare.com/black-friday",
@@ -19,23 +19,23 @@
    "currency": "USD",
    "store": "Minted TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723336_200w.jpg",
-   "refCents": 22774,
+   "refCents": 21988,
    "refLabel": "TCGplayer market price",
-   "savingPct": 37
+   "savingPct": 35
   },
   {
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Azurite Sea Illumineer's Trove",
-   "url": "https://www.lorcanacompare.com/card/disney-lorcana-azurite-sea-illumineers-trove",
-   "cents": 4499,
+   "title": "Ursula's Return Illumineer's Trove",
+   "url": "https://www.lorcanacompare.com/card/disney-lorcana-ursulas-return-illumineers-trove",
+   "cents": 5000,
    "currency": "USD",
-   "store": "AllPokeTCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/578121_200w.jpg",
-   "refCents": 5906,
+   "store": "Do Big Things Collectibles",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/543861_200w.jpg",
+   "refCents": 6431,
    "refLabel": "TCGplayer market price",
-   "savingPct": 24
+   "savingPct": 22
   },
   {
    "kind": "deal",
@@ -61,7 +61,7 @@
    "currency": "USD",
    "store": "The Castle Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723343_200w.jpg",
-   "refCents": 10859,
+   "refCents": 10821,
    "refLabel": "TCGplayer market price",
    "savingPct": 17
   },
@@ -75,7 +75,7 @@
    "currency": "USD",
    "store": "On-Board Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/690384_200w.jpg",
-   "refCents": 18704,
+   "refCents": 18612,
    "refLabel": "TCGplayer market price",
    "savingPct": 14
   },
