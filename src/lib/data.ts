@@ -12,18 +12,18 @@ import { referenceCents } from "./import/tcgcsv";
 import type { Series } from "./series";
 import type { HotInput } from "./hot100";
 import { SITE } from "@/site.config";
-
-const DIR = path.join(process.cwd(), "data");
+import { dataRoot } from "./live-data";
 
 function read<T>(rel: string, fallback: T): T {
   try {
-    return JSON.parse(fs.readFileSync(path.join(DIR, rel), "utf8")) as T;
+    return JSON.parse(fs.readFileSync(path.join(dataRoot(), rel), "utf8")) as T;
   } catch {
     return fallback;
   }
 }
 
 let cache: {
+  root: string;
   catalog: Catalog;
   summary: Record<string, SummaryEntry>;
   meta: Meta | null;
@@ -35,9 +35,10 @@ let cache: {
 } | null = null;
 
 function load() {
-  if (cache) return cache;
+  if (cache && cache.root === dataRoot()) return cache;
   const catalog = read<Catalog>("public/catalog.json", { generatedAt: "", sets: [], products: [] });
   cache = {
+    root: dataRoot(),
     catalog,
     summary: readSummary(),
     meta: read<Meta | null>("public/meta.json", null),
@@ -62,9 +63,14 @@ export const setById = (id: number) => load().setById.get(id) ?? null;
 const EMPTY: PriceEntry = { tcg: {}, offers: [], change7d: null, change30d: null };
 // Full offers live in one file per set, loaded only by pages that show them.
 const shards = new Map<number, Record<string, PriceEntry>>();
+let shardsRoot = "";
 export function priceOf(id: number): PriceEntry {
   const p = productById(id);
   if (!p) return EMPTY;
+  if (shardsRoot !== dataRoot()) {
+    shards.clear();
+    shardsRoot = dataRoot();
+  }
   if (!shards.has(p.setId)) shards.set(p.setId, readSetPrices(p.setId));
   return shards.get(p.setId)![id] ?? EMPTY;
 }

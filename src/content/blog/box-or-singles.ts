@@ -18,7 +18,7 @@ export const post: Post = {
 
 <h2>Step 3: compare like for like</h2>
 <ul>
-<li><b>Buying for a deck:</b> add up the singles you need on the card pages (or paste the list into the <a href="/tools/best-basket">best basket</a> tool). That total is what the deck really costs.</li>
+<li><b>Buying for a deck:</b> add up the TCGplayer prices of the singles you need. That total is what the deck really costs.</li>
 <li><b>Opening for value:</b> a box is only "worth it" if the cards you would realistically sell cover the price after fees. Our <a href="/tools/selling-fees">selling fee calculator</a> shows what you keep from a TCGplayer or eBay sale.</li>
 </ul>
 

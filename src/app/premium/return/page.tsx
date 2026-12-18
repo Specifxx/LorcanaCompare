@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Signing you in", robots: { index: fa
 
 export default function PremiumReturnPage() {
   return (
-    <div className="max-w-2xl py-10">
+    <div className="page max-w-2xl py-16">
       <PremiumReturn />
     </div>
   );

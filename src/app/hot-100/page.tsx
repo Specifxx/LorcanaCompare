@@ -1,3 +1,4 @@
+import { fitDescription } from "@/lib/seo-title";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
@@ -11,7 +12,6 @@ import { SealedQuickBuy } from "@/components/SealedQuickBuy";
 import { HotBuy } from "@/components/HotBuy";
 import { KeepUpStrip } from "@/components/KeepUpStrip";
 import type { Product } from "@/lib/site-types";
-import { fitDescription } from "@/lib/seo-title";
 
 // The weekly Hot 100 (owner, 2026-11-18): RiftCompare's chart idea for this site, one stable URL that is
 // posted to Reddit once a week as a plain link and title. Every number comes from the committed daily price

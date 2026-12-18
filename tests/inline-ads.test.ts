@@ -62,7 +62,7 @@ test("the side rails (owner, 2026-12-06): either side of the page, wide windows 
   assert.match(css, /\.gutter-ads-right \{ left: calc\(100% \+ /, "right of the page, past its right edge, never over it");
   assert.match(css, /\.gutter-ads-left \{ right: calc\(100% \+ /, "left of the page, never over it");
   assert.match(css, /--gw: min\(160px, calc\(var\(--f\) - 28px\)\)/, "never wider than the space beside the page");
-  assert.match(read("src/app/layout.tsx"), /<main className="relative [^"]*">[\s\S]*<GutterAds \/>\s*<\/main>/);
+  assert.match(read("src/app/layout.tsx"), /<main [^>]*className="relative [^"]*">[\s\S]*<GutterAds \/>\s*<\/main>/);
 });
 
 test("no old rail is left: no fixed column, no CSS for one, the dock stays", () => {

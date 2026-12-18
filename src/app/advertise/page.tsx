@@ -1,3 +1,4 @@
+import { fitDescription } from "@/lib/seo-title";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SITE } from "@/site.config";
@@ -5,7 +6,6 @@ import { canon, SITE_URL } from "@/lib/site";
 import { AdvertiseKit } from "@/components/advertise/AdvertiseKit";
 import { SpotlightSignup } from "@/components/advertise/SpotlightSignup";
 import { adSiteForOrigin } from "@/lib/advertise/packages";
-import { fitDescription } from "@/lib/seo-title";
 
 // ADVERTISE WITH US (owner, 2026-12-07): the companies' page. Static copy and numbers; the forms talk to
 // RiftCompare's shared service, which holds the orders and the Stripe checkout. DECISIONS.md, "Advertise with us".
@@ -13,7 +13,7 @@ export const revalidate = 86400;
 
 const site = adSiteForOrigin(`https://${SITE.domain}`);
 const TITLE = `Advertise on ${SITE.name}: reach ${SITE.gameShort} buyers`;
-const DESCRIPTION = fitDescription(`Put your shop, product or event in front of people comparing ${SITE.gameShort} prices on ${SITE.name}. Bronze, Silver and Gold ad packages at fixed prices, reviewed before they run, paid by card through Stripe.`);
+const DESCRIPTION = `Put your shop, product or event in front of people comparing ${SITE.gameShort} prices on ${SITE.name}. Bronze, Silver and Gold ad packages at fixed prices, reviewed before they run, paid by card through Stripe.`;
 
 export const metadata: Metadata = {
   ...canon("/advertise"),

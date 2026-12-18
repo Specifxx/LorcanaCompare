@@ -5,14 +5,14 @@ import { readFileSync } from "node:fs";
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
-test("the Amazon row's link is a store's own button (.btn-ghost), keeping rel sponsored and its tracked link (owner, 2026-12-05)", () => {
+test("the Amazon row's link uses the same button as the other rows, keeping rel sponsored and its tracked link (BUG-02)", () => {
   const table = read("src/components/PriceTable.tsx");
   const row = table.slice(table.indexOf("data-amazon-row"));
   const link = /<a href=\{goHref\(\{ url: amazonUrl[^>]*>/.exec(row)?.[0] ?? "";
-  assert.match(link, /className="btn-ghost /);
+  assert.match(link, /className="btn-soft min-h-11 /);
   assert.match(link, /rel="sponsored nofollow noopener"/);
   assert.match(link, /_pinned/);
-  assert.doesNotMatch(link, /btn-(soft|amazon|primary|ad|tcg)/);
+  assert.doesNotMatch(link, /btn-amazon/);
 });
 
 test(".btn-amazon is amber with dark words, written without a theme variant so both themes match", () => {

@@ -27,7 +27,7 @@ export function VerifyLink() {
     });
   }, []);
   return (
-    <div className="card-surface mx-auto max-w-md p-6 text-center">
+    <div className="card mx-auto max-w-md p-6 text-center">
       <p aria-live="polite">{msg}</p>
       {msg !== "Signing you in…" && (
         <a href="/account" className="btn-primary mt-4 inline-flex">

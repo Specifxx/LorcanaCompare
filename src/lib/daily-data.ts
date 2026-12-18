@@ -1,5 +1,6 @@
 // The Price Duel's card pool (lib/daily.ts), shared by /daily and the
 // /embed/daily widget so both show the same puzzle. Committed data only.
+import { SITE } from "@/site.config";
 import { products, refCents, setById } from "./data";
 import type { DailyCard } from "./daily";
 
@@ -8,7 +9,8 @@ export function dailyCards(): DailyCard[] {
   if (pool) return pool;
   const out: DailyCard[] = [];
   for (const p of products()) {
-    if (p.kind !== "card" || !p.image) continue;
+    // A sealed-only site (SITE.sealedOnly) duels its sealed products, never inserts.
+    if (!p.image || (SITE.sealedOnly ? p.kind !== "sealed" || p.sealedType === "Insert" : p.kind !== "card")) continue;
     const set = setById(p.setId)?.name ?? "";
     // Token sets are filler, not cards anyone collects for a price guess.
     if (/\btokens?\b/i.test(set)) continue;

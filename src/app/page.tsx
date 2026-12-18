@@ -1,5 +1,4 @@
 import Link from "@/components/Link";
-import { InlineAds } from "@/components/InlineAds";
 import { SITE } from "@/site.config";
 import { SearchBox } from "@/components/SearchBox";
 import { MarketChooser } from "@/components/ClientPrefs";
@@ -14,19 +13,21 @@ import { shortName } from "@/lib/names";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import { fitTitle, fitDescription } from "@/lib/seo-title";
 import { featuredSealed, preorderSetList, sealedHubs } from "@/lib/hubs";
 import { isPreorder, preorderPath } from "@/lib/preorders";
 import { inSeason as bfSeason } from "@/lib/black-friday";
 import { CORE_SALES, salesInSeason } from "@/lib/sale-seasons";
-import { kits, kitsOn, popular } from "@/lib/kits";
+import { featuredKits, kits, kitsOn } from "@/lib/kits";
 import { KitGrid } from "@/components/KitTile";
 import { SealedHero } from "@/components/SealedHero";
 import { SiteReviews } from "@/components/site-reviews/SiteReviews";
 import { sealedHero } from "@/lib/sealed-hero";
 import { GameTiles } from "@/components/GameTiles";
-import { rankBy, rankProducts } from "@/lib/home-demand";
+import { InlineAds } from "@/components/InlineAds";
+import { Section } from "@/components/Section";
+import { adSearch, cardAds } from "@/lib/card-ads";
+import { rankBy, rankKits, rankProducts } from "@/lib/home-demand";
 import { MascotGuide } from "@/components/MascotGuide";
 
 // The homepage leads with "<game> Card Prices" and the number of stores compared, as Rift Compare's does.
@@ -36,16 +37,31 @@ export function generateMetadata(): Metadata {
   // candidate is tried with the brand before any is tried bare.
   const g = SITE.gameShort;
   const brand = ` | ${SITE.name}`;
-  const title = fitTitle([`${g} Card Prices — Compare ${n} Stores${brand}`, `${g} Card Prices — ${n} Stores${brand}`, `${g} Card Prices${brand}`, `${g} Card Prices — Compare ${n} Stores`, `${g} Card Prices`]);
+  // Sealed only (SITE.sealedOnly, 2026-12-18): the home page leads with booster boxes, as YGO Compare's did.
+  const head = SITE.sealedOnly ? `${g} Booster Box Prices` : `${g} Card Prices`;
+  const title = fitTitle([`${head} — Compare ${n} Stores${brand}`, `${head} — ${n} Stores${brand}`, `${head}${brand}`, `${head} — Compare ${n} Stores`, head]);
   return {
     title,
-    description: fitDescription(`Compare ${SITE.game} card and booster box prices across TCGplayer, eBay and ${n} online stores. Cheapest in-stock first, in your currency, updated daily.`),
+    description: fitDescription(
+      SITE.sealedOnly
+      ? `Compare ${SITE.game} booster box, case and deck${SITE.kits ? ` and ${SITE.kits.label}` : ""} prices across TCGplayer, eBay and ${n} online stores. Cheapest in-stock first, in your currency, updated daily.`
+      : `Compare ${SITE.game} card and booster box prices across TCGplayer, eBay and ${n} online stores. Cheapest in-stock first, in your currency, updated daily.`),
     alternates: { canonical: "/", types: { "application/rss+xml": "/feed.xml" } },
     openGraph: { type: "website", siteName: SITE.name, url: "/", title: title.absolute },
   };
 }
 
 export const revalidate = 21600;
+
+// The hero's ways in: the site's main sections, as plain links (the left sidebar is gone, owner 2026-12-06).
+const WAYS = [
+  ...(SITE.sealedOnly ? [{ href: "/sealed/booster-box", label: "Booster boxes" }] : [{ href: "/cards", label: "All cards" }]),
+  { href: "/sealed", label: "Sealed" },
+  ...(SITE.kits ? [{ href: "/kits", label: "Kits" }] : []),
+  { href: "/tools/deal-finder", label: "Deals" },
+  { href: "/sets", label: "Sets" },
+  { href: "/preorders", label: "Pre-orders" },
+];
 
 // The page, in RiftCompare's order (owner, 2026-11-03: "the way they structure
 // it, today's top deals, chase cards, what people say, and then the blog
@@ -63,7 +79,7 @@ export default function Home() {
   // the first, as what shows on the homepage, and this should be across all sites"): every priced card and sealed product (no
   // inserts), ordered by what visitors opened and bought (lib/home-rank.ts, data/demand.json). It replaces the newest set's chase
   // cards, which stay on that set's page.
-  const popularItems = rankProducts(byValue(products().filter((p) => p.kind === "card" || (p.kind === "sealed" && p.sealedType !== "Insert")))).slice(0, 12);
+  const popularItems = rankProducts(byValue(products().filter((p) => (p.kind === "card" && !SITE.sealedOnly) || (p.kind === "sealed" && p.sealedType !== "Insert")))).slice(0, 12);
   // Most likely to earn first (owner, 2026-11-18; lib/home-rank.ts): demand × value over three times as many deals.
   const topDeals = rankBy(deals(18), (d) => d.p).slice(0, 6);
   const shelf = featuredSealed(6);
@@ -73,70 +89,86 @@ export default function Home() {
   const storeCount = SITE.stores.length;
   const today = (m?.updatedAt ?? new Date().toISOString()).slice(0, 10);
   const faqs = [
-    { q: `What is ${SITE.name}?`, a: `${SITE.name} is a free ${SITE.game} price comparison site. It compares prices for every ${SITE.gameShort} card and sealed product across TCGplayer, eBay and ${storeCount} online game stores in the US, UK, Canada, Australia and Europe, and updates them every day.` },
-    { q: `Where is the cheapest place to buy ${SITE.gameShort} cards?`, a: `It changes card by card. Search a card on ${SITE.name} to see every store's price for it, cheapest in-stock first, in your own currency, with a direct link to buy.` },
-    { q: `How often are ${SITE.gameShort} prices updated?`, a: `We read TCGplayer and every store each day, and the site publishes them the same day, so every price page says when its prices were checked (in amber once they are over 12 hours old). eBay listings for cards worth $${SITE.ebay.minPriceUsd} or more are re-checked every one to four days depending on value and demand.` },
+    { q: `What is ${SITE.name}?`, a: `${SITE.name} is a free ${SITE.game} price comparison site. It compares prices for every ${SITE.gameShort} ${SITE.sealedOnly ? "booster box, case and deck" : "card and sealed product"} across TCGplayer, eBay and ${storeCount} online game stores in the US, UK, Canada, Australia and Europe, and updates them every day.` },
+    SITE.sealedOnly
+      ? { q: `Where is the cheapest place to buy a ${SITE.gameShort} booster box?`, a: `It changes box by box. Search a booster box, case or deck on ${SITE.name} to see every store's price for it, cheapest in-stock first, in your own currency, with a direct link to buy.` }
+      : { q: `Where is the cheapest place to buy ${SITE.gameShort} cards?`, a: `It changes card by card. Search a card on ${SITE.name} to see every store's price for it, cheapest in-stock first, in your own currency, with a direct link to buy.` },
+    { q: `How often are ${SITE.gameShort} prices updated?`, a: `We read TCGplayer and every store each day, and the site publishes them the same day, so every price page says when its prices were checked (in amber once they are over 12 hours old). ${SITE.sealedOnly ? "eBay listings are re-checked every one to three days, the most popular products first." : `eBay listings for cards worth $${SITE.ebay.minPriceUsd} or more are re-checked every one to four days depending on value and demand.`}` },
     { q: `Is ${SITE.name} free?`, a: `Yes, completely, and you don't need an account. ${SITE.name} is paid for by affiliate commissions: when you buy through some links, the store may pay us a small fee at no cost to you.` },
   ];
   return (
-    <div className="home-tidy flex flex-col gap-12">
+    <div className="home-tidy flex flex-col gap-14">
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE.name, url: SITE_URL, logo: `${SITE_URL}/icon.svg` }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: SITE_URL, publisher: { "@id": `${SITE_URL}/#org` }, potentialAction: { "@type": "SearchAction", target: `${SITE_URL}/cards?q={q}`, "query-input": "required name=q" } }} />
       {/* The products on this page, by their own URLs: the most popular, then the sealed shelf (SEO audit, 2026-11-03; 2026-11-20). */}
       {shelf.length + popularItems.length > 0 && (
-        <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `Most popular ${SITE.gameShort} card and sealed prices`, itemListElement: [...popularItems, ...shelf.filter((x) => !popularItems.some((y) => y.id === x.id))].map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE_URL}/card/${p.slug}`, name: p.name })) }} />
+        <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `Most popular ${SITE.gameShort} ${SITE.sealedOnly ? "sealed" : "card and sealed"} prices`, itemListElement: [...popularItems, ...shelf.filter((x) => !popularItems.some((y) => y.id === x.id))].map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE_URL}/card/${p.slug}`, name: p.name })) }} />
       )}
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
 
-      {/* The hero: full-bleed across the content column and tall enough to fill
-          the first screen, like RiftCompare's (owner, 2026-11-03: "the hero can
-          fit more like riftcompare … everything should be fill"); the search as
-          its one action, the living background behind it (HeroSparks) and the
-          creators bubble in its corner. `hero-bleed` (globals.css) breaks out of
-          the page container; `hero-search` keeps the suggestions above what follows. */}
-      <section className="hero-band hero-bleed relative -mt-6 flex flex-col items-center justify-center overflow-x-clip px-4 pb-6 pt-6 text-center sm:px-8 sm:pb-14 sm:pt-12">
+      {/* The hero: the engine's band (a surface with a hairline under it, full width of the column), the search as its one
+          action, the living background behind it (HeroSparks) and the creators bubble in its corner. The words, the h1 and the
+          links are the ones the old hero carried. */}
+      <section className="hero-band relative -mx-4 -mt-6 overflow-x-clip border-b border-line px-4 pb-10 pt-8 sm:-mx-6 sm:px-8 sm:pb-14 sm:pt-12">
         {/* Phone hero, 2026-11-19 (owner: "way too much going on in the mobile version of the home page"): the headline, the
             words and the link to every card. The header already has the search and the market, so the creators bubble, the
-            market row, trending chips and counts show from sm up; the sealed shelf follows straight after. Same HTML at
-            every width. */}
+            market row, the ways in and the counts show from sm up; the sealed shelf follows straight
+            after. Same HTML at every width. */}
         <div className="hidden sm:contents"><CreatorsBubble /></div>
-        <ChristmasGifts />
-        <p className="mx-auto hidden items-center justify-center gap-2 font-display text-base font-black sm:flex">
-          <img src="/icon.svg" alt={`${SITE.name} logo`} width={28} height={28} className="h-7 w-7 rounded-lg" />
-          <span className="wordmark">{SITE.wordmark[0]}</span>
-          <span className="text-fg">{SITE.wordmark[1]}</span>
-        </p>
-        <h1 className="hero-glow mx-auto mt-3 max-w-4xl font-display text-3xl font-black leading-[1.1] sm:text-5xl lg:text-6xl">
-          <span className="wordmark" data-text={SITE.gameShort}>{SITE.gameShort}</span> Card Prices
-        </h1>
-        <p className="mx-auto mt-4 max-w-3xl text-base text-muted sm:text-lg">
-          <strong className="block text-fg">Buy {SITE.gameShort} cards at the best price</strong>
-          {/* The phone keeps the bold line; the sentence shows from sm up (home-tidy, globals.css; 2026-11-26). */}
-          <span className="home-more">Price check any card or sealed product and find the cheapest place to buy: live prices from TCGplayer, eBay and {storeCount} stores in the US, UK, Canada, Australia and Europe, in your own currency, updated daily.</span>
-        </p>
-        <div className="hero-search relative z-30 mx-auto mt-6 hidden w-full max-w-3xl sm:block"><SearchBox big /></div>
-        {/* Penny suggests a first search (owner, 2026-11-27: "a little mascot saying, hey, search this term here"). */}
-        {SITE.guideExamples && <MascotGuide examples={SITE.guideExamples} center fallbackHref="/cards?q=" />}
-        <div className="hidden sm:block">
-          <p className="mt-6 text-[11px] font-bold uppercase tracking-widest text-muted">Shopping from</p>
-          <MarketChooser className="mt-2 justify-center" bare />
+        {/* One plain column (owner, 2026-12-06: "very simple, one big hero"): the words, the search, the region row and the ways in.
+            No hero art, sparks, trending chips or featured boxes; the products start straight under it. */}
+        <div className="mx-auto w-full max-w-[1440px]">
+          <div className="min-w-0">
+            <ChristmasGifts />
+            <p className="home-more eyebrow">{SITE.gameShort} price comparison</p>
+            <h1 className="hero-glow mt-3 max-w-4xl font-display text-3xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+              <span className="text-brand">{SITE.gameShort}</span> {SITE.sealedOnly ? "Booster Box Prices" : "Card Prices"}
+            </h1>
+            <p className="mt-4 max-w-3xl text-base leading-7 text-muted sm:text-lg">
+              <strong className="block text-ink">Buy {SITE.gameShort} {SITE.sealedOnly ? `booster boxes, decks${SITE.kits ? ` and ${SITE.kits.label}` : ""}` : "cards"} at the best price</strong>
+              {/* The phone keeps the bold line; the sentence shows from sm up (home-tidy, globals.css; 2026-11-26). */}
+              <span className="home-more">Price check any {SITE.sealedOnly ? "booster box, case or deck" : "card or sealed product"} and find the cheapest place to buy: live prices from TCGplayer, eBay and {storeCount} stores in the US, UK, Canada, Australia and Europe, in your own currency, updated daily.</span>
+            </p>
+            <div className="hero-search relative z-30 mt-6 hidden w-full max-w-2xl sm:block"><SearchBox big /></div>
+            {/* Penny suggests a first search (owner, 2026-11-27: "a little mascot saying, hey, search this term here"). */}
+            {SITE.guideExamples && <MascotGuide examples={SITE.guideExamples} fallbackHref="/cards?q=" />}
+            <div className="hidden sm:block">
+            <p className="eyebrow mt-6">Shopping from</p>
+            <MarketChooser className="mt-2" bare />
+            </div>
+            {/* The ways in (owner, 2026-12-06: the home as simple as RiftCompare's): the sections the left sidebar used to carry. */}
+            <ul className="mt-6 hidden w-full max-w-3xl grid-cols-3 gap-2 sm:grid lg:grid-cols-6">
+              {WAYS.filter((w) => w.href !== "/kits" || (SITE.kits && kitsOn())).map((w) => (
+                <li key={w.href}><Link href={w.href} className="way chip w-full justify-center">{w.label}</Link></li>
+              ))}
+            </ul>
+            <p className="mt-5 hidden flex-wrap items-center gap-2 text-sm sm:flex">
+              {m ? (
+                <>
+                  {!SITE.sealedOnly && <span className="hero-stat"><b className="tabular">{m.counts.cards.toLocaleString()}</b> cards</span>}
+                  <span className="hero-stat"><b className="tabular">{m.counts.sealed}</b> sealed products</span>
+                  <span className="hero-stat"><b className="tabular">{storeCount}</b> stores</span>
+                  <span className="hero-stat">prices updated <LiveAgo iso={m.updatedAt} initial={ago(m.updatedAt)} /></span>
+                </>
+              ) : (
+                <span className="hero-stat">Prices update daily</span>
+              )}
+              {upcoming && <Link className="hero-stat hover:border-ink/40" href={preorderPath(upcoming)}>{upcoming.name} pre-orders →</Link>}
+            </p>
+            {/* The newest released set, as words, at every width (merch, 2026-11-22: /sets/stardust-trails took 147 of 205 views
+                in 7 days, more than the home page's 77, and the home named no set). A way in, never a product. */}
+            <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm sm:mt-3">
+              {latest && <Link href={`/sets/${latest.slug}`} className="link font-semibold">{latest.name} prices →</Link>}
+              {SITE.sealedOnly ? <Link href="/sealed" className="link font-semibold">All {m?.counts.sealed ?? ""} sealed products →</Link> : <Link href="/cards" className="link font-semibold">All {m?.counts.cards.toLocaleString() ?? ""} cards in the database →</Link>}
+            </p>
+          </div>
         </div>
-        <p className="mt-5 hidden text-xs text-muted sm:block">
-          {m ? (
-            <>
-              {`${m.counts.cards.toLocaleString()} cards · ${m.counts.sealed} sealed products · ${storeCount} stores · prices updated `}
-              <LiveAgo iso={m.updatedAt} initial={ago(m.updatedAt)} />
-            </>
-          ) : (
-            "Prices update daily"
-          )}
-          {upcoming && <> · <Link className="link" href={preorderPath(upcoming)}>{upcoming.name} pre-orders →</Link></>}
-        </p>
-        <p className="mt-4 text-sm sm:mt-3"><Link href="/cards" className="link font-semibold">All {m?.counts.cards.toLocaleString() ?? ""} cards in the database →</Link></p>
       </section>
+
 
       {/* Multi-game sites (SITE.lines): one tile per game, straight under the hero. */}
       <GameTiles />
+
 
       {/* BOXES FIRST (owner, 2026-12-17: "put a lot of focus on boxes and cases and try to make people click those buy links"): the
           sealed shelf (booster boxes newest first, then each set on pre-order) now leads, straight under the hero, ahead of the most
@@ -147,49 +179,44 @@ export default function Home() {
         </div>
       )}
 
-      {/* Most popular first, straight under the hero and the game tiles (owner, 2026-11-20). One sideways row on a phone. */}
+      {/* Most popular first, straight under the hero and the game tiles (owner, 2026-11-20). */}
       {popularItems.length > 0 && (
-        <section className="sd shelf-phone">
-          {/* The weekly Hot 100 as words in the header (merch M21, 2026-11-25: /hot-100 was the site's most viewed page in the last 7 days and the home did not link it). */}
-          <Header title={`Most popular ${SITE.gameShort} prices`} href="/cards" sub={<><span className="home-more">What shoppers open and buy most right now, each with every store&apos;s price. </span><Link href="/hot-100" className="link font-semibold">This week&apos;s Hot 100 →</Link></>} all="All cards" />
-          <TileGrid items={popularItems} />
-        </section>
+        <Section className="sd" title={`Most popular ${SITE.gameShort} prices`} href={SITE.sealedOnly ? "/sealed" : "/cards"} sub="What shoppers open and buy most right now, each with every store's price." linkLabel={SITE.sealedOnly ? "All sealed" : "All cards"}>
+          <TileGrid items={popularItems} rail />
+        </Section>
       )}
 
       {/* Model kits (SITE.kits): the kits most shops have in stock. */}
       {SITE.kits && kitsOn() && (
-        <section className="sd shelf-phone">
-          <Header title={`${SITE.kits.label} prices`} href="/kits" sub={`${kits().length.toLocaleString()} ${SITE.kits.noun} across ${SITE.kits.stores.length} hobby shops, matched by barcode.`} />
-          <KitGrid items={popular(kits()).slice(0, 6)} />
-        </section>
+        <Section className="sd" title={`${SITE.kits.label} prices`} href="/kits" sub={`${kits().length.toLocaleString()} ${SITE.kits.noun} across ${SITE.kits.stores.length} hobby shops, matched by barcode.`}>
+          <KitGrid items={rankKits(featuredKits()).slice(0, 6)} rail />
+        </Section>
       )}
 
       {/* Today's top deals sit below the products (owner, 2026-11-16; Most popular replaced the chase cards 2026-11-20). */}
       {topDeals.length > 0 && (
-        <section className="sd">
-          <Header title="Today's top deals" href="/tools/deal-finder" sub="In-stock listings below TCGplayer market, refreshed daily." all="Browse all deals" />
+        <Section className="sd" title="Today's top deals" href="/tools/deal-finder" sub="In-stock listings below TCGplayer market, refreshed daily." linkLabel="Browse all deals">
           {bfSeason(today) && <p className="home-more mb-3 text-sm"><Link className="link" href="/black-friday">Black Friday deals</Link> · <Link className="link" href="/cyber-monday">Cyber Monday deals</Link>, updated daily →</p>}
           {salesInSeason(CORE_SALES, today).map((s) => (
             <p key={s.slug} className="mb-3 text-sm"><Link className="link" href={`/${s.slug}`}>{s.linkLabel}, updated daily →</Link></p>
           ))}
           <div className="home-deals sd-stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {topDeals.map((d) => (
-              <Link key={`${d.p.id}${d.offer.source}`} href={`/card/${d.p.slug}`} className="card-surface flex min-w-0 items-center gap-3 p-3 transition hover:border-brand/60">
-                {d.p.image && <img src={d.p.image} alt={d.p.name} className="h-20 w-14 object-contain" loading="lazy" />}
+              <Link key={`${d.p.id}${d.offer.source}`} href={`/card/${d.p.slug}`} className="card group flex min-w-0 items-center gap-3 p-3 transition-colors hover:border-ink/40">
+                <span className="plate h-20 w-14 shrink-0">{d.p.image && <img src={d.p.image} alt={d.p.name} className="h-full w-full object-contain p-0.5" loading="lazy" />}</span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{shortName(d.p.name)}</p>
+                  <p className="truncate text-sm font-semibold group-hover:text-brand">{shortName(d.p.name)}</p>
                   <p className="text-xs text-muted">Market {money(d.market)}</p>
-                  <p className="text-sm"><b className="text-buy-400">{money(d.offer.cents, d.offer.currency)}</b> <span className="text-xs text-muted" title="How far under TCGplayer's market price (recent US sales) this store price is">({d.saving}% under TCGplayer)</span></p>
+                  <p className="tabular text-sm"><b className="text-open">{money(d.offer.cents, d.offer.currency)}</b> <span className="text-xs text-muted" title="How far under TCGplayer's market price (recent US sales) this store price is">({d.saving}% under TCGplayer)</span></p>
                 </div>
               </Link>
             ))}
           </div>
-        </section>
+        </Section>
       )}
 
-
-      {/* The ad banners mid-page (owner, 2026-11-25: they sat at the very foot of the page): after the products and deals the visitor came
-          for, before the reviews, guides and questions; never under the hero (2026-11-19 quality pass). */}
+      {/* The one ad block, mid-page (owner, 2026-11-25: "Why are the display ads at the very bottom of the site?"): after the
+          prices, kits and deals, before the reviews, guides and questions; never under the hero or above a price. */}
       <InlineAds page="home" />
 
       {/* The site's own star score and approved reviews (owner, 2026-11-03), loaded in the browser; nothing until there is a rating. */}
@@ -197,42 +224,28 @@ export default function Home() {
 
       {/* The guide cards from sm up (2026-11-19): on a phone the menu and footer reach the blog. */}
       {posts().length > 0 && (
-        <section className="sd hidden sm:block">
-          <Header title="Guides" href="/blog" sub={`Buying guides and price explainers for ${SITE.gameShort}.`} />
+        <Section className="sd hidden sm:block" title="Guides" href="/blog" sub={`Buying guides and price explainers for ${SITE.gameShort}.`}>
           <div className="sd-stagger grid gap-3 md:grid-cols-3">
             {posts().slice(0, 3).map((p) => (
-              <Link key={p.slug} href={`/blog/${p.slug}`} className="card-surface p-5 transition hover:border-brand/60">
-                <p className="font-semibold">{p.title}</p>
+              <Link key={p.slug} href={`/blog/${p.slug}`} className="card group p-5 transition-colors hover:border-ink/40">
+                <p className="font-semibold group-hover:text-brand">{p.title}</p>
                 <p className="mt-1 line-clamp-3 text-sm text-muted">{p.description}</p>
               </Link>
             ))}
           </div>
-        </section>
+        </Section>
       )}
 
       <section className="sd max-w-3xl">
-        <h2 className="mb-3 sec-title">Frequently asked questions</h2>
+        <h2 className="sec-h mb-3 font-display text-2xl font-bold tracking-tight">Frequently asked questions</h2>
         {faqs.map((f) => (
-          <details key={f.q} className="border-b border-ink-800 py-3">
+          <details key={f.q} className="border-b border-line py-3">
             <summary className="cursor-pointer font-medium">{f.q}</summary>
-            <p className="mt-2 text-sm text-muted">{f.a}</p>
+            <p className="mt-2 text-sm leading-6 text-muted">{f.a}</p>
           </details>
         ))}
       </section>
       <p className="sr-only">{products().length} products tracked</p>
-    </div>
-  );
-}
-
-function Header({ title, href, sub, all = "See all" }: { title: string; href?: string; sub?: ReactNode; all?: string }) {
-  return (
-    <div className="home-head mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
-      <div className="min-w-0 flex-1 basis-64">
-        <h2 className="sec-title">{title}</h2>
-        {/* A plain note is hidden on a phone (home-tidy); a note that carries a link keeps the link. */}
-        {sub && <p className={`${typeof sub === "string" ? "home-more " : ""}mt-0.5 text-sm text-muted`}>{sub}</p>}
-      </div>
-      {href && <Link href={href} className="btn-ghost shrink-0 px-3.5 py-1.5 text-xs sm:text-sm">{all} →</Link>}
     </div>
   );
 }

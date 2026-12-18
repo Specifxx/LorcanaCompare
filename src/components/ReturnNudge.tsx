@@ -92,12 +92,12 @@ export function ReturnNudge() {
   return (
     <div role="status" data-dock-yield data-return-nudge className="fixed bottom-20 left-1/2 z-50 w-[min(92vw,26rem)] -translate-x-1/2 rounded-xl border border-line bg-surface p-3 text-sm text-ink shadow-lg md:bottom-6">
       <div className="flex items-start justify-between gap-3">
-        <p className="font-medium">Back from {view.store}? <span className="ml-1 rounded border border-line px-1 text-[10px] font-semibold uppercase text-muted">Ad</span></p>
+        <p className="font-medium">Back from {view.store}? <span className="ad-pill ml-1">Ad</span></p>
         <button type="button" aria-label="Close" onClick={() => setView(null)} className="-mr-1 -mt-1 inline-flex min-h-8 min-w-8 items-center justify-center text-muted hover:text-ink">✕</button>
       </div>
       <p className="mt-0.5 text-xs text-muted">Check the same product here too.</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        {view.e && <a href={view.e} target="_blank" rel="sponsored nofollow noopener" onClick={() => open("ebay")} className="btn-ghost min-h-10 px-3 py-1.5">eBay <span aria-hidden="true">↗</span></a>}
+        {view.e && <a href={view.e} target="_blank" rel="sponsored nofollow noopener" onClick={() => open("ebay")} className="btn-soft min-h-10 px-3 py-1.5">eBay <span aria-hidden="true">↗</span></a>}
         {view.g && <a href={view.g} target="_blank" rel="sponsored nofollow noopener" onClick={() => open("tcgplayer")} className="btn-ghost min-h-10 px-3 py-1.5">TCGplayer <span aria-hidden="true">↗</span></a>}
       </div>
     </div>

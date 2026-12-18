@@ -54,7 +54,7 @@ export function RowTools({ filter, setFilter, view, total, preorder, range }: { 
     rowsTool("ceiling");
   }
   const chip = (on: boolean, label: string, onClick: () => void, disabled = false) => (
-    <button type="button" aria-pressed={on} disabled={disabled} onClick={onClick} className={`inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-full border px-3 text-xs font-semibold disabled:opacity-50 ${on ? "border-brand bg-brand/15 text-fg" : "border-ink-700 text-muted hover:border-brand/60 hover:text-fg"}`}>
+    <button type="button" aria-pressed={on} disabled={disabled} onClick={onClick} className={`chip min-h-9 whitespace-nowrap px-3 py-1 text-xs font-semibold disabled:opacity-50 ${on ? "chip-on" : ""}`}>
       {on && (
         <svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="m4.5 10.5 3.5 3.5 7.5-8" />
@@ -64,7 +64,7 @@ export function RowTools({ filter, setFilter, view, total, preorder, range }: { 
     </button>
   );
   return (
-    <div data-row-tools="" className="flex flex-wrap items-center gap-2 border-b border-ink-800 bg-ink-850/60 px-3 py-2.5" role="group" aria-label="Filter the stores">
+    <div data-row-tools="" className="flex flex-wrap items-center gap-2 border-b border-line bg-raised/60 px-4 py-2.5 sm:px-5" role="group" aria-label="Filter the stores">
       <label htmlFor={id} className="sr-only">
         Find a store
       </label>
@@ -85,7 +85,7 @@ export function RowTools({ filter, setFilter, view, total, preorder, range }: { 
             setFilter({ ...filter, q: e.target.value });
             rowsTool("find");
           }}
-          className="h-9 w-full rounded-full border border-ink-700 bg-ink-900 pl-9 pr-3 text-base text-fg placeholder:text-muted focus:border-brand focus:outline-none sm:text-sm"
+          className="h-9 w-full rounded-full border border-line bg-surface pl-9 pr-3 text-base text-ink placeholder:text-muted focus:border-ink focus:outline-none sm:text-sm"
         />
       </div>
       <div className="flex items-center gap-1.5">
@@ -149,7 +149,7 @@ export function RowFold({
     lines.push(
       <p key="none" className="text-sm text-muted">
         No store matches{filter.q.trim() ? <> &ldquo;{filter.q.trim()}&rdquo;</> : null}.{" "}
-        <button type="button" className="font-semibold text-fg underline underline-offset-2" onClick={() => setFilter({ ...filter, q: "", free: false, maxCents: undefined })}>
+        <button type="button" className="font-semibold text-ink underline underline-offset-2" onClick={() => setFilter({ ...filter, q: "", free: false, maxCents: undefined })}>
           Clear
         </button>
       </p>,
@@ -161,7 +161,7 @@ export function RowFold({
         key="all"
         type="button"
         aria-expanded={false}
-        className="btn-ghost min-h-11 w-full justify-center gap-1"
+        className="btn-ghost min-h-11 w-full justify-center"
         onClick={() => {
           setExpanded(true);
           rowsTool("all");
@@ -177,7 +177,7 @@ export function RowFold({
         key="fewer"
         type="button"
         aria-expanded={true}
-        className="btn-ghost min-h-11 w-full justify-center gap-1"
+        className="btn-ghost min-h-11 w-full justify-center"
         onClick={() => {
           setExpanded(false);
           anchor.current?.scrollIntoView({ block: "nearest" });
@@ -193,7 +193,7 @@ export function RowFold({
       <button
         key="closed"
         type="button"
-        className="min-h-11 w-full text-center text-xs font-semibold text-muted underline-offset-2 hover:text-fg hover:underline"
+        className="min-h-11 w-full text-center text-xs font-semibold text-muted underline-offset-2 hover:text-ink hover:underline"
         onClick={() => {
           setFilter({ ...filter, stock: false });
           setExpanded(true);
@@ -205,7 +205,7 @@ export function RowFold({
     );
   }
   if (!lines.length) return null;
-  return <div className="space-y-1 px-3 py-1.5">{lines}</div>;
+  return <div className="space-y-1 px-4 py-1.5 sm:px-5">{lines}</div>;
 }
 
 function Chev({ up = false }: { up?: boolean }) {

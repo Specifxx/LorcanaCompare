@@ -1,3 +1,4 @@
+import { fitDescription } from "@/lib/seo-title";
 // One forum thread (docs/forum.md). A thread with no replies is noindex. A
 // thread newer than the page's cached copy is drawn by the browser (noindex).
 import type { Metadata } from "next";
@@ -10,7 +11,6 @@ import { FORUM_SITE } from "@/lib/forum/site";
 import { readForum } from "@/lib/forum/store";
 import { canon, SITE_URL } from "@/lib/site";
 import { SITE } from "@/site.config";
-import { fitDescription } from "@/lib/seo-title";
 
 export const revalidate = 21600;
 // Drawn on first visit, never at build.

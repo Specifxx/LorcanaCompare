@@ -8,7 +8,7 @@ export function MenuAccount({ onNavigate }: { onNavigate: () => void }) {
   const v = usePremium();
   const signedIn = v.status === "member" || v.status === "free";
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-ink-700 py-3">
+    <div className="flex flex-wrap items-center gap-2 border-b border-line py-3">
       <a href="/account" onClick={onNavigate} className="btn-ghost min-h-11">
         {signedIn ? "My account" : "Sign in / Sign up"}
       </a>

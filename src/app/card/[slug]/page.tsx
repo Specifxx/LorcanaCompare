@@ -1,6 +1,5 @@
 import { SetOption } from "@/components/SetOption";
 import { setOptions } from "@/lib/set-option";
-import { caseFor } from "@/lib/case-link";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { Fragment } from "react";
@@ -8,11 +7,14 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { culledSetSlug } from "@/lib/culled";
 import { SITE } from "@/site.config";
 import { relatedPicks } from "@/lib/related-picks";
-import { byValue, summaryOf, historyOf, meta, priceOf, productBySlug, productsInSet, refCents, setById, storeCountOf, storeLowsOf, historyThrough } from "@/lib/data";
+import { byValue, summaryOf, products, historyOf, meta, priceOf, productBySlug, productsInSet, refCents, setById, storeCountOf, storeLowsOf, historyThrough } from "@/lib/data";
 import { imageAt } from "@/lib/image";
 import { money, pct } from "@/lib/format";
-import { shortName } from "@/lib/names";
+import { buyerRead } from "@/lib/buyer-read";
 import { sourceNameServer } from "@/lib/sources";
+import { MARKETS, MARKET_LABEL, type Market, type Offer } from "@/lib/site-types";
+import { shortName } from "@/lib/names";
+import { caseFor } from "@/lib/case-link";
 import { PriceTable } from "@/components/PriceTable";
 import { VaultOwn } from "@/components/vault/VaultOwn";
 import { PriceAlert } from "@/components/PriceAlert";
@@ -27,6 +29,7 @@ import { TileGrid } from "@/components/ProductTile";
 import { JsonLd } from "@/components/JsonLd";
 import { AdSlot } from "@/components/AdSlot";
 import { InlineAds } from "@/components/InlineAds";
+import { adSearch, cardAds } from "@/lib/card-ads";
 import { amazonSearchUrls } from "@/lib/affiliate";
 import { amazonCarries, amazonCells } from "@/lib/amazon-live";
 import { fetchRowsFor } from "@/lib/fetchtcg";
@@ -37,12 +40,11 @@ import { attrHref, rarityHref, sealedHref, sealedInSet } from "@/lib/hubs";
 import { SealedQuickBuy } from "@/components/SealedQuickBuy";
 import { openSetPicks } from "@/lib/open-set";
 
-import { cardDescriptionCandidates, cardTitleCandidates, firstThatFits, fitDescription, fitTitle } from "@/lib/seo-title";
+import { cardDescriptionCandidates, cardTitleCandidates, fitDescription, fitTitle } from "@/lib/seo-title";
+import { otherPrintings } from "@/lib/printings";
 import { cardAsksIndex, priceValidUntil } from "@/lib/indexing";
 import { searchFound } from "@/lib/search-demand";
 import { gtinLabel, gtinLd } from "@/lib/gtin";
-import { MARKETS, marketInSentence, type Market, type Offer } from "@/lib/site-types";
-import { buyerRead } from "@/lib/buyer-read";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
 
@@ -52,14 +54,14 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   const set = setById(p.setId);
   const ref = refCents(p.id);
   const name = shortName(p.name);
-  // "<card> <number> Price: $X — <set>" (TCGplayer's market), stepped down to fit 60 characters (lib/seo-title.ts).
+  // "<card> <number> Price: $X — <set>" (today’s TCGplayer market), stepped down to fit 60 characters (lib/seo-title.ts).
   const title = fitTitle(cardTitleCandidates(name, p.number, set?.name ?? null, p.kind === "sealed", ref ? money(ref) : null)).absolute;
   // The description leads with the cheapest in-stock store price, US first, then TCGplayer's market (2026-11-24, page
-  // scorecard Job D; lib/seo-title.ts cardDescriptionCandidates). Stores only in the lead, never eBay, TCGplayer or Amazon.
+  // scorecard Job D; lib/seo-title.ts cardDescriptionCandidates). Stores only in the lead, never eBay or TCGplayer.
   const storeOffers = priceOf(p.id).offers.filter((o) => o.inStock && !o.preorder && o.cents > 0 && !["ebay", "tcgplayer", "amazon"].includes(o.source));
   const cheapestIn = (mk: Market) => storeOffers.filter((o) => o.market === mk).sort((a, b) => a.cents - b.cents)[0];
   const leadOffer = MARKETS.map(cheapestIn).find(Boolean) ?? null;
-  const description = fitDescription(firstThatFits(
+  const description = fitDescription(
     cardDescriptionCandidates({
       name,
       number: p.number,
@@ -72,7 +74,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
         : null,
       stores: storeCountOf(p.id),
     }),
-  ));
+  );
   return {
     title: { absolute: title },
     description,
@@ -91,7 +93,8 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   if (!p) {
     // A card the catalogue floor culled: its set lists what is left (lib/culled.ts).
     const set = culledSetSlug(params.slug);
-    if (set) permanentRedirect(`/sets/${set}`);
+    // "" is a card of a set with no sealed page (SITE.sealedOnly): the sealed hub.
+    if (set !== null) permanentRedirect(set ? `/sets/${set}` : "/sealed");
     notFound();
   }
   const set = setById(p.setId);
@@ -113,13 +116,11 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   const caseCents = sameSetCase ? refCents(sameSetCase.id) : null;
   const inStock = e.offers.filter((o) => o.inStock);
   const usOffers = inStock.filter((o) => o.currency === "USD");
-  // "Is it worth it?", written from this product's own prices, stock, history and set (lib/buyer-read.ts; core update
-  // readiness, 2026-12-07): the one-sentence version was the same paragraph on every page.
   const read = buyerRead({
     name,
     sealedType: p.kind === "sealed" ? p.sealedType : null,
     refCents: ref,
-    tcgLowCents: Object.values(e.tcg).map((t) => t.low).filter((c): c is number => c != null).sort((a, b) => a - b)[0] ?? null,
+    tcgLowCents: Object.values(e.tcg).map((t) => t.low).filter((c): c is number => c != null).sort((x, y) => x - y)[0] ?? null,
     history: series,
     today: historyThrough(),
     offers: e.offers,
@@ -128,8 +129,9 @@ export default function CardPage({ params }: { params: { slug: string } }) {
     siblings: p.kind === "sealed" ? productsInSet(p.setId).filter((x) => x.id !== p.id && x.kind === "sealed").map((x) => ({ name: shortName(x.name), sealedType: x.sealedType, refCents: refCents(x.id) })) : [],
     money,
     marketOrder: MARKETS,
-    marketName: (mk) => marketInSentence(mk as Market),
+    marketName: (mk) => (mk === "US" || mk === "UK" ? `the ${MARKET_LABEL[mk as Market]}` : MARKET_LABEL[mk as Market] ?? String(mk)),
   });
+  const printings = otherPrintings(p, products(), (slug) => { const x = productBySlug(slug); return x ? refCents(x.id) : null; });
   // Sealed only: the markets' tagged searches, upgraded to the item's own page and this build's price where the API found them.
   // Fetch TCG's own listing of this card (Australia only; Fetch lists no sealed): null without the build-time file.
   const fetchTcg = p.kind === "card" ? fetchRowsFor({ name: p.name, number: p.number, setName: set?.name ?? null }) : null;
@@ -172,7 +174,13 @@ export default function CardPage({ params }: { params: { slug: string } }) {
         {/* Phones: the name, price and Buy come first; the big image and the
             details follow the prices (RiftCompare's card page, 2026-09-26). */}
         <div className="order-2 flex flex-col gap-4 md:order-1">
-          {p.image && <div className="lv-frame hidden md:block"><img src={imageAt(p.image, "400w")!} alt={`${name} ${SITE.gameShort} card`} className="block w-full rounded-xl" width={400} height={560} /></div>}
+          {/* The photo in the lively look's frame (2026-11-26): a lit edge and four lock-on brackets, CSS only (.pp-frame). */}
+          {p.image && (
+            <div className="pp-frame hidden md:block">
+              <span className="pp-edge" aria-hidden="true" />
+              <img src={imageAt(p.image, "400w")!} alt={`${name} ${SITE.gameShort} card`} className="block w-full" width={400} height={560} />
+            </div>
+          )}
           <dl className="card-surface grid grid-cols-2 gap-x-3 gap-y-1.5 p-4 text-sm">
             {set && (<><dt className="text-muted">Set</dt><dd><Link className="link" href={`/sets/${set.slug}`}>{set.name}</Link></dd></>)}
             {p.number && (<><dt className="text-muted">Number</dt><dd>{p.number}</dd></>)}
@@ -185,17 +193,16 @@ export default function CardPage({ params }: { params: { slug: string } }) {
         </div>
         <div className="order-1 flex min-w-0 flex-col gap-6 md:order-2">
           <header>
-            {/* The row wraps: on a phone Share drops under the name instead of squeezing it to one word a line (2026-12-07). */}
-            <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+            <div className="flex items-start gap-3">
               {p.image && <img src={imageAt(p.image, "200w")!} alt={name} className="w-20 shrink-0 rounded-md md:hidden" width={80} height={112} />}
-              <h1 className="min-w-[11rem] flex-1 font-display text-2xl font-black md:text-3xl">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
+              <h1 className="min-w-0 flex-1 font-display text-2xl font-bold tracking-tight md:text-3xl">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
               <ShareButton path={`/card/${p.slug}`} name={`${name}${p.number ? ` ${p.number}` : ""}`} medium={p.kind === "sealed" ? "sealed" : "card"} offers={e.offers} compact className="mt-1" />
             </div>
             <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
               {best ? (
-                <p><span className="lv-price text-3xl font-black text-brand-400">{money(totalCents(best))}</span> <span className="text-sm text-muted">cheapest at {sourceNameServer(best)}</span>{ref ? <span className="ml-2 text-sm text-muted">· TCGplayer market {money(ref)}</span> : null}</p>
+                <p><span className="pp-price tabular font-display text-3xl font-bold text-ink">{money(totalCents(best))}</span> <span className="text-sm text-muted">cheapest at {sourceNameServer(best)}</span>{ref ? <span className="ml-2 text-sm text-muted">· TCGplayer market {money(ref)}</span> : null}</p>
               ) : (
-                <p><span className="lv-price text-3xl font-black text-brand-400">{money(ref)}</span> <span className="text-sm text-muted">TCGplayer market</span></p>
+                <p><span className="pp-price tabular font-display text-3xl font-bold text-ink">{money(ref)}</span> <span className="text-sm text-muted">TCGplayer market</span></p>
               )}
               <p className="text-sm">7d <span className={(e.change7d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={(e.change30d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></p>
               <p className="text-sm text-muted">{inStock.length} in-stock listing{inStock.length === 1 ? "" : "s"} worldwide</p>
@@ -208,7 +215,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             {Object.keys(e.tcg).length > 1 && (
               <p className="mt-2 flex flex-wrap gap-2 text-xs">
                 {Object.entries(e.tcg).map(([k, v]) => (
-                  <span key={k} className="chip">{k}: {money(v.market ?? v.mid ?? v.low)}</span>
+                  <span key={k} className="tag">{k}: {money(v.market ?? v.mid ?? v.low)}</span>
                 ))}
               </p>
             )}
@@ -219,7 +226,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
           <nav aria-label="On this page" className="no-scrollbar -mt-2 flex gap-2 overflow-x-auto text-xs"><a href="#prices" className="chip">Prices</a><a href="#history" className="chip">History</a><a href="#facts" className="chip">Facts</a></nav>
           <section id="prices" className="scroll-mt-24">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
-              <h2 className="sec-title">Compare prices</h2>
+              <h2 className="font-display text-xl font-bold">Compare prices</h2>
               <CheckedAgo at={m?.updatedAt} />
             </div>
 <PriceTable offers={e.offers} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} fetchTcg={fetchTcg} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checkedAt={m?.updatedAt ?? null} />
@@ -254,18 +261,34 @@ export default function CardPage({ params }: { params: { slug: string } }) {
           )}
           <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_CARD} />
           <section id="history" className="scroll-mt-24 card-surface p-4">
-            <h2 className="mb-2 text-lg font-bold">Price history</h2>
+            <h2 className="mb-2 font-display text-xl font-bold">Price history</h2>
             <PriceHistory tcg={series} lows={storeLowsOf(p)} fx={m?.fx} through={historyThrough()} days={365} />
           </section>
           <section id="facts" className="scroll-mt-24 prose-site max-w-none text-sm">
             <h2>Is {name} worth it?</h2>
+            {/* Written from this product's own prices, stock and history (lib/buyer-read.ts, 2026-11-23 SEO quality pass). */}
             {read.map((t, k) => <p key={k}>{t}</p>)}
+            {printings.length > 0 && (
+              <>
+                <h3>Other printings of {name}</h3>
+                <ul>
+                  {printings.map((r) => (
+                    <li key={r.slug}>
+                      <Link className="link" href={`/card/${r.slug}`}>{shortName(r.label)}{r.number ? ` ${r.number}` : ""}</Link>
+                      {setById(r.setId) ? <> from {setById(r.setId)!.name}</> : null}
+                      {r.cents != null && r.cents < 99900 ? <>, TCGplayer market {money(r.cents)}</> : null}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <p className="text-muted">Prices from {SITE.stores.length} stores, TCGplayer and eBay are read and published every day; the price table says when these were checked.</p>
           </section>
         </div>
       </div>
       {related.length > 0 && (
         <section>
-          <h2 className="mb-3 sec-title">More from {set?.name}</h2>
+          <h2 className="mb-4 font-display text-xl font-bold">More from {set?.name}</h2>
           <TileGrid items={related} />
         </section>
       )}

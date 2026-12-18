@@ -10,7 +10,7 @@ export function BestPriceTag({ treatment }: { treatment: BestTreatment }) {
   if (treatment.loud) return <span className="ml-2 inline-block whitespace-nowrap rounded-full bg-open-soft px-2.5 py-1 text-xs font-bold uppercase text-open">Best price</span>;
   return (
     <span className="ml-2 inline-flex flex-wrap items-center gap-1 align-middle" data-best-plain="">
-      <span className="whitespace-nowrap rounded border border-ink-700 px-2.5 py-1 text-xs font-semibold uppercase text-muted">Best price</span>
+      <span className="whitespace-nowrap rounded-full border border-line px-2.5 py-1 text-xs font-semibold uppercase text-muted">Best price</span>
       {treatment.hint && (
         <>
           <button
@@ -19,7 +19,7 @@ export function BestPriceTag({ treatment }: { treatment: BestTreatment }) {
             aria-label={treatment.hint}
             aria-expanded={open}
             title={treatment.hint}
-            className="inline-flex h-8 w-8 items-center justify-center rounded border border-ink-700 text-xs font-semibold italic leading-none text-muted hover:text-fg"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line text-xs font-semibold italic leading-none text-muted hover:text-ink"
           >
             i
           </button>

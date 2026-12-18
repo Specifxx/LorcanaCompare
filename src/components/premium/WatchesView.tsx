@@ -38,7 +38,7 @@ export function WatchesView() {
   return (
     <div>
       {!premium && (
-        <p className="card-surface mb-4 p-4 text-sm">
+        <p className="card mb-4 p-4 text-sm">
           Every price alert you set with this email is listed here, on any device. <Link className="underline" href="/premium">Premium</Link> raises the limit to 200 alerts.
         </p>
       )}
@@ -47,7 +47,7 @@ export function WatchesView() {
       ) : (
         <ul className="grid gap-3">
           {watches.map((w) => (
-            <li key={w.id} className="card-surface flex flex-wrap items-center justify-between gap-3 p-4">
+            <li key={w.id} className="card flex flex-wrap items-center justify-between gap-3 p-4">
               <div>
                 <p className="font-semibold">
                   {w.path ? <a className="hover:underline" href={w.path.startsWith("/") ? w.path.replace("{r}", w.region.toLowerCase()) : "#"}>{w.name || "Product"}</a> : w.name || "New watch (first check runs on the next daily update)"}

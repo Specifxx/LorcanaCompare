@@ -8,7 +8,8 @@ export const DEFAULT_MODE: "light" | "dark" = SITE.theme.defaultMode === "light"
 const OTHER = DEFAULT_MODE === "light" ? "dark" : "light";
 export const THEME_BOOT_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_KEY}");document.documentElement.setAttribute("data-theme",t==="${OTHER}"?"${OTHER}":"${DEFAULT_MODE}")}catch(e){document.documentElement.setAttribute("data-theme","${DEFAULT_MODE}")}})();`;
 
-// /cards?q= (2026-11-14 review): the search runs in the browser, so the server cannot know there will be results. This
-// marks <html> before first paint, and globals.css then shows the server's placeholder row (app/cards/SearchSkeleton.tsx)
-// in the place the results will fill, so the page below does not jump down when they arrive. Nothing else reads it.
-export const SEARCH_BOOT_SCRIPT = `(function(){try{if(location.pathname==="/cards"&&new URLSearchParams(location.search).get("q"))document.documentElement.setAttribute("data-search","")}catch(e){}})();`;
+export type Theme = "light" | "dark";
+/** The theme an attribute value names (anything but "light" is dark, the default). */
+export function themeFrom(value: string | null | undefined): Theme {
+  return value === "light" ? "light" : "dark";
+}

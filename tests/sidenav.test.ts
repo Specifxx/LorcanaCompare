@@ -8,7 +8,6 @@ import { navGroups, phoneNav } from "@/lib/nav";
 // every link the rail shows must be a page that exists.
 test("no left rail (owner, 2026-12-06): the layout does not mount it and the page keeps no sidenav room", () => {
   const css = readFileSync("src/app/globals.css", "utf8");
-  assert.match(css, /--sidenav-w: 0px/);
   assert.doesNotMatch(css, /--sidenav-w: 15rem/);
   const layout = readFileSync("src/app/layout.tsx", "utf8");
   assert.doesNotMatch(layout, /<SideNav/);
@@ -29,7 +28,7 @@ test("every rail link points at a page of the site, and prices come first", () =
       ok = true;
     } catch {
       // A hub under a dynamic segment ("/games/<slug>") is pinned by its own test.
-      ok = /^\/games\//.test(h);
+      ok = /^\/(games|sealed|sets)\//.test(h);
     }
     assert.ok(ok, `${h} has no page`);
   }

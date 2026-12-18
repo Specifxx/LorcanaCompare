@@ -13,8 +13,9 @@
 import { useEffect, useState } from "react";
 import { ebaySearchUrl, goHref } from "@/lib/affiliate";
 import { ago, money } from "@/lib/format";
-import { priceRows, totalCents } from "@/lib/price-rows";
-import { MARKET_LABEL, type Offer } from "@/lib/site-types";
+import { PAID_ALTERNATIVE_BAND, priceRows, totalCents } from "@/lib/price-rows";
+import type { AmazonCell } from "@/lib/amazon-live";
+import { MARKET_LABEL, type Market, type Offer } from "@/lib/site-types";
 import { useMarket } from "./ClientPrefs";
 import { PRICE_TABLE_ID, sourceName, StockAge } from "./PriceTable";
 
@@ -25,23 +26,37 @@ function postage(o: Offer) {
   return o.shippingCents === 0 ? " · free postage" : ` · + ${money(o.shippingCents, o.currency)} postage`;
 }
 
-function buyClass(_o: Offer) {
-  // Owner, 2026-12-05: a paid row's button is an ordinary store button (no brand colour, no loud green).
-  return "btn-ghost px-4 py-2";
+function buyClass(o: Offer) {
+  // Paid links (eBay, TCGplayer, Amazon) wear the store rows' button, never eBay's blue or the loud green (owner, 2026-12-05).
+  if (o.source === "ebay") return "btn-ghost px-4 py-2";
+  return "btn-soft px-4 py-2";
 }
 
-export function CardTopBuy({ offers, productId, ebayQuery, checkedAt }: { offers: Offer[]; productId: number; ebayQuery?: string; checkedAt?: string | null }) {
+const AMAZON_MAX_AGE_MS = 24 * 3600_000;
+
+export function CardTopBuy({ offers, productId, ebayQuery, amazon = null, checkedAt }: { offers: Offer[]; productId: number; ebayQuery?: string; /** Kit pages: Amazon's row per market (lib/amazon-live.ts amazonCells), a candidate for the paid alternative (2026-11-10) */ amazon?: Partial<Record<Market, string | AmazonCell>> | null; checkedAt?: string | null }) {
   const { market } = useMarket();
-  const { cheapest: best, paidAlternative: alt } = priceRows(offers, market);
+  const { cheapest: best, paidAlternative: rowAlt } = priceRows(offers, market);
+  // Amazon's own listing of the kit (matched by JAN) counts as a paid alternative like eBay's, at its live price, in the same
+  // currency and band, and only while that price is under 24 hours old (its licence; checked again in the browser).
+  const cell = amazon?.[market];
+  const live = typeof cell === "object" ? cell.live : undefined;
+  const [fresh, setFresh] = useState(false);
+  useEffect(() => setFresh(!!live && Date.now() - Date.parse(live.at) < AMAZON_MAX_AGE_MS), [live]);
+  const amazonAlt =
+    best && fresh && typeof cell === "object" && live?.cents && live.currency === best.currency && best.source !== "ebay" && best.source !== "tcgplayer" && live.cents <= best.cents * PAID_ALTERNATIVE_BAND
+      ? { offer: { source: "amazon", market, currency: live.currency, cents: live.cents, inStock: true, url: cell.url, title: "" } as Offer, pctMore: Math.max(0, Math.round(((live.cents - best.cents) / best.cents) * 100)) }
+      : null;
+  const alt = amazonAlt && (!rowAlt || amazonAlt.offer.cents < rowAlt.offer.cents) ? amazonAlt : rowAlt;
   if (!best) return null;
   // No eBay or TCGplayer row close enough: a labelled eBay search instead (owner, 2026-10-28: push eBay harder). Never a price.
   const searchMarket = market === "UK" || market === "AU" || market === "CA" ? market : "US";
   const search = !alt && ebayQuery && best.source !== "ebay" && best.source !== "tcgplayer" ? goHref({ url: ebaySearchUrl(ebayQuery, searchMarket), source: "ebay", market: searchMarket }, productId, "card_top_ebay_search") : null;
   return (
-    <div {...{ [TOP_BUY_ATTR]: "" }} className="mt-3 rounded-lg border border-brand/30 bg-brand/[0.06] p-3 md:hidden">
+    <div {...{ [TOP_BUY_ATTR]: "" }} className="mt-3 card p-3 md:hidden">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-xs font-semibold uppercase tracking-wide text-muted">Cheapest in {MARKET_LABEL[market]}</div>
+          <div className="eyebrow">Cheapest in {MARKET_LABEL[market]}</div>
           <div className="text-lg font-bold tabular-nums text-fg">{money(totalCents(best), best.currency)}</div>
           <div className="truncate text-xs text-muted">at {sourceName(best)} · {money(best.cents, best.currency)} item{postage(best)}</div>
           <StockAge at={best.checkedAt ?? checkedAt} />
@@ -51,27 +66,27 @@ export function CardTopBuy({ offers, productId, ebayQuery, checkedAt }: { offers
         </a>
       </div>
       {/* A store that pays nothing is cheapest: name eBay or TCGplayer when
-          within 50% (lib/price-rows.ts paidAlternative), else an eBay search. */}
+          within 50% (lib/price-rows.ts paidAlternative), or Amazon on a kit page, else an eBay search. */}
       {alt && (
-        <div className="mt-2 flex items-center gap-2 border-t border-ink-700/60 pt-1 text-xs text-muted">
+        <div className="mt-2 flex items-center gap-2 border-t border-line pt-1 text-xs text-muted">
           <a
             href={goHref(alt.offer, productId, "card_top_alt")}
             rel="sponsored nofollow noopener"
             target="_blank"
-            className="block min-w-0 flex-1 truncate py-2 font-semibold text-fg hover:underline"
+            className="block min-w-0 flex-1 truncate py-2 font-semibold text-brand-400 hover:underline"
           >
-            or <span className="tabular-nums">{money(totalCents(alt.offer), alt.offer.currency)}</span> on {alt.offer.source === "ebay" ? "eBay" : "TCGplayer"}
+            or <span className="tabular-nums">{money(totalCents(alt.offer), alt.offer.currency)}</span> on {alt.offer.source === "ebay" ? "eBay" : alt.offer.source === "amazon" ? "Amazon" : "TCGplayer"}
             {alt.pctMore > 0 ? ` (+${alt.pctMore}%)` : ""} →
           </a>
-          <span className="shrink-0 rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-muted">Paid link</span>
+          <span className="shrink-0 ad-pill">Paid link</span>
         </div>
       )}
       {search && (
-        <div className="mt-2 flex items-center gap-2 border-t border-ink-700/60 pt-1 text-xs text-muted" data-ebay-search="">
-          <a href={search} rel="sponsored nofollow noopener" target="_blank" className="block min-w-0 flex-1 truncate py-2 font-semibold text-fg hover:underline">
+        <div className="mt-2 flex items-center gap-2 border-t border-line pt-1 text-xs text-muted" data-ebay-search="">
+          <a href={search} rel="sponsored nofollow noopener" target="_blank" className="block min-w-0 flex-1 truncate py-2 font-semibold text-brand-400 hover:underline">
             or check listings on eBay →
           </a>
-          <span className="shrink-0 rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-muted">Paid link</span>
+          <span className="shrink-0 ad-pill">Paid link</span>
         </div>
       )}
     </div>
@@ -108,7 +123,7 @@ export function CardStickyBuyBar({ offers, productId }: { offers: Offer[]; produ
     <div
       aria-hidden={!show}
       data-buybar=""
-      className={`fixed inset-x-0 bottom-0 z-40 border-t border-ink-700 bg-ink-950/95 px-4 py-2 backdrop-blur transition-transform duration-200 md:hidden ${show ? "translate-y-0" : "pointer-events-none translate-y-[120%]"}`}
+      className={`fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 px-4 py-2 backdrop-blur transition-transform duration-200 md:hidden ${show ? "translate-y-0" : "pointer-events-none translate-y-[120%]"}`}
     >
       <div className="mx-auto flex max-w-xl items-center gap-2">
         <div className="min-w-0 flex-1 truncate text-sm">

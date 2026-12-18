@@ -24,8 +24,8 @@ export function PriceRiseNote() {
   const over = usePremiumRisen();
   if (over) return null;
   return (
-    <div className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11px] leading-snug text-amber-100 [[data-theme=light]_&]:text-amber-950" data-price-rise>
-      <p className="text-sm font-bold text-amber-300 [[data-theme=light]_&]:text-amber-800">Price increasing soon — lock in US$4.99/month now</p>
+    <div className="mb-4 rounded-lg border border-stale/40 bg-stale-soft px-3 py-2 text-[11px] leading-snug text-ink" data-price-rise>
+      <p className="text-sm font-bold text-stale">Price increasing soon — lock in US$4.99/month now</p>
       <p className="mt-0.5">
         Premium&apos;s price rises on 1 January 2027, to US$5.99/month or US$49.99/year. Subscribe before then to keep US$4.99/month
         for as long as you stay subscribed. Existing subscribers are never re-priced.

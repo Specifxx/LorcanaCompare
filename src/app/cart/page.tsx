@@ -1,6 +1,6 @@
+import { fitDescription } from "@/lib/seo-title";
 import type { Metadata } from "next";
 import { CartListView } from "@/components/cart/CartListView";
-import { fitDescription } from "@/lib/seo-title";
 
 // THE CART LIST (owner, 2026-11-06; DECISIONS.md, "A cart list on every site"). The
 // list lives in the visitor's browser (src/lib/cart-list.ts), so this page is the
@@ -19,9 +19,9 @@ export const metadata: Metadata = {
 export default function CartPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:py-10">
-      <h1 className="page-title">Your shortlist</h1>
-      <p className="page-lede">
-        Add store prices from any card or product page, then buy store by store on each store&apos;s own site (we sell nothing). Your shortlist stays in this browser.
+      <h1 className="text-2xl font-bold sm:text-3xl">Your shortlist</h1>
+      <p className="mt-2 text-sm opacity-75">
+        Add store prices from any product page, then buy store by store on each store&apos;s own site (we sell nothing). Your shortlist stays in this browser.
       </p>
       <CartListView />
     </div>

@@ -5,14 +5,14 @@
 // Site"), but never Amazon's price: that stays on the card page (24-hour licence). A function response kept by Vercel's CDN for six hours,
 // like the pages (DECISIONS.md "Vercel cost"); the data only changes with a release.
 import { NextResponse } from "next/server";
-import { meta, priceOf, productBySlug, setById, storeLowsOf, historyThrough, historyOf } from "@/lib/data";
+import { historyOf, meta, priceOf, productBySlug, setById, storeLowsOf, historyThrough } from "@/lib/data";
 import { imageAt } from "@/lib/image";
 import { shortName } from "@/lib/names";
+import { adSearch, cardAds } from "@/lib/card-ads";
 import { amazonSearchUrls } from "@/lib/affiliate";
 import { amazonCarries, amazonCells } from "@/lib/amazon-live";
 import { fetchRowsFor } from "@/lib/fetchtcg";
 import { SITE } from "@/site.config";
-import { adSearch, cardAds } from "@/lib/card-ads";
 
 /** The card page's Amazon links (the item's own page where the ASIN is known, else the tagged search), without a price. */
 function amazonLinks(id: number, name: string): Record<string, string> | null {
@@ -32,20 +32,21 @@ export function GET(_req: Request, { params }: { params: { slug: string } }) {
       fx: meta()?.fx ?? { USD: 1 },
       // When the prices were last checked (Meta.updatedAt): the quick view's rows show "In stock as of …" from it (BUG-08).
       checkedAt: meta()?.updatedAt ?? null,
-      // The price history chart under the rows (2026-11-19): TCGplayer's market series, the cheapest store price per market, and the data's last day.
+      // The price history chart at the top of the panel (2026-11-17): the card page's own series.
       history: historyOf(p),
+      // The chart's local line (cheapest store price per market) and its right edge (2026-11-19).
       lows: storeLowsOf(p),
       through: historyThrough(),
       // Fetch TCG's own AU listing, the rows the card page draws (owner, 2026-11-16: the quick view must list what the page lists).
       fetchTcg: p.kind === "card" ? fetchRowsFor({ name: p.name, number: p.number, setName: setById(p.setId)?.name ?? null }) : null,
       amazon: p.kind === "sealed" && amazonCarries(p) ? amazonLinks(p.id, shortName(p.name)) : null,
-      // The quick view's ad pair (owner, 2026-11-18: "ads can show in the quick view"): this set's eBay and TCGplayer tiles.
-      ads: cardAds({ setId: p.setId, kind: p.kind, exclude: p.id, fill: true, limit: 6 }),
-      adSearch: adSearch(setById(p.setId)?.name, setById(p.setId)),
       // As the tile sends them (ProductTile.tsx), for a quick view opened from a plain link.
       name: shortName(p.name),
       sub: [setById(p.setId)?.name, p.number].filter(Boolean).join(" · "),
       img: p.image ? imageAt(p.image, "400w") : null,
+      // The same small eBay + TCGplayer pair the card page shows under its price (owner, 2026-11-03: the ads live on card pages and in the quick view, nowhere else).
+      ads: cardAds({ setId: p.setId, kind: p.kind, exclude: p.id, fill: true, limit: 6 }),
+      adSearch: adSearch(setById(p.setId)?.name, setById(p.setId)),
     },
     { headers: { "Cache-Control": "public, s-maxage=21600, stale-while-revalidate=86400" } },
   );

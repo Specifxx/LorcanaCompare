@@ -22,7 +22,7 @@ export const post: Post = {
 <li><b>The booster box ({{price:690384}})</b> is the cheapest way to open many packs. Work out its price per pack from the pack count on the store's listing and compare it with a loose pack ({{price:690386}}); the box should win clearly, or it is not a deal.</li>
 <li><b>The Illumineer's Trove ({{price:690388}})</b> is the gift box: packs plus storage. Per pack it costs more than the booster box, so buy it for the box, not for the packs.</li>
 <li><b>The Collection Starter Set, Rapunzel Edition ({{price:696136}})</b> is for someone starting a collection.</li>
-<li><b>For specific cards,</b> buy singles. The set's dearest cards are in <a href="/blog/attack-of-the-vine-most-valuable-cards">Attack of the Vine! most valuable cards</a>, and <a href="/blog/lorcana-booster-box-or-singles">booster box or singles</a> shows how to check the numbers.</li>
+<li><b>For specific cards,</b> buy singles. Every sealed product of the set is on <a href="/sets/attack-of-the-vine">the Attack of the Vine! set page</a>, and <a href="/blog/lorcana-booster-box-or-singles">booster box or singles</a> shows how to check the numbers.</li>
 </ul>
 
 <h2>Is now a good time to buy?</h2>

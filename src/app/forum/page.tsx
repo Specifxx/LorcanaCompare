@@ -1,3 +1,4 @@
+import { fitDescription } from "@/lib/seo-title";
 // The beta forum (docs/forum.md). Threads are in the HTML from the page's cached
 // copy of forum.json; the browser then fetches the newest copy from GitHub.
 import type { Metadata } from "next";
@@ -8,7 +9,6 @@ import { FORUM_SITE } from "@/lib/forum/site";
 import { readForum } from "@/lib/forum/store";
 import { canon } from "@/lib/site";
 import { SITE } from "@/site.config";
-import { fitDescription } from "@/lib/seo-title";
 
 export const revalidate = 21600;
 

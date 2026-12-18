@@ -64,7 +64,7 @@ function CollectionSignIn() {
   return (
     <div className="ce-vault-empty">
       <p>
-        <strong>Sign in to start your collection.</strong> Add every card and box you own with <em>I own this</em>, and see what it is worth
+        <strong>Sign in to start your collection.</strong> Add every box, deck and kit you own with <em>I own this</em>, and see what it is worth
         today and how much it has moved since you added it.
       </p>
       <p className="ce-vault-muted">A free account, no password: Google, Discord or an emailed link. Premium adds a year of value history and a spreadsheet export.</p>

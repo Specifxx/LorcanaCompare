@@ -371,7 +371,9 @@ async function main() {
   writeJson(path.join(PUBLIC, "catalog.json"), catalog);
   // Culled products' URLs -> their set (lib/culled.ts); a set left empty 301s on to its game.
   const setSlugById = new Map(sets.map((s) => [s.id, s.slug]));
-  writeJson(path.join(PUBLIC, "culled.json"), Object.fromEntries(culled.flatMap((c) => (setSlugById.has(c.setId) ? [[c.slug, setSlugById.get(c.setId)!] as const] : [])).sort((a, b) => a[0].localeCompare(b[0]))));
+  // Sealed only (SITE.sealedOnly): a card whose set has no sealed page still gets an entry, "" (the card page sends it to
+  // /sealed), so no card URL the site ever served 404s.
+  writeJson(path.join(PUBLIC, "culled.json"), Object.fromEntries(culled.flatMap((c) => (setSlugById.has(c.setId) ? [[c.slug, setSlugById.get(c.setId)!] as const] : SITE.sealedOnly ? [[c.slug, ""] as const] : [])).sort((a, b) => a[0].localeCompare(b[0]))));
   writePrices(prices.byId, products);
   fs.rmSync(path.join(PUBLIC, "prices.json"), { force: true });
   writeJson(path.join(PUBLIC, "meta.json"), meta);

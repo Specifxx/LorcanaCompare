@@ -1,27 +1,17 @@
 # Working in this repo
 
-Read `README.md` first. This is Lorcana Compare; Cyberpunk Compare and BandaiCompare run the same engine (Gundam Compare left it for the Dex / MTG Compare
-engine on 2026-11-04). Engine code (`src/lib`, `src/app`, `src/components`, `scripts`)
-must stay game-agnostic: anything game-specific goes in `src/site.config.ts` or
-`src/content/`. When you change the engine, make the same change in the other two repos.
+Read `README.md` first. This is Lorcana Compare (Disney Lorcana), sealed only since 2026-12-18. Engine code (`src/lib`,
+`src/app`, `src/components`, `scripts`) stays game-agnostic: anything game-specific goes in `src/site.config.ts` or `src/content/`.
 
-## One engine, three repos
+## Its own engine now (owner, 2026-12-18; DECISIONS.md)
 
-Lorcana Compare, Cyberpunk Compare and BandaiCompare run ONE
-engine (Gundam Compare ran it until 2026-11-04, when the owner moved it onto
-the Dex / MTG Compare engine, and YGO Compare until 2026-11-06, when it moved there too as a sealed-only
-site, and BandaiCompare on 2026-11-08, sealed-only too; none of `Specifxx/GundamCompare`, `Specifxx/ygocompare`
-or `Specifxx/bandaicompare` is a sister any more).
-`engine.json` lists its files (the code, tests and build config; never
-`src/site.config.ts`, `src/content/`, icons, share images, workflows or
-`data/`), and they must be byte-identical in all three repos. After an engine
-change here, copy it with `scripts/engine-sync.sh ../<sister> ../<sister>`,
-run the checks in each and open the PRs together; `npx tsx scripts/engine-drift.ts ../<sister>…`
-shows what still differs. The weekly *Engine drift* workflow fails (and
-emails the owner) if `main` differs from a sister's `main`. Anything one game
-needs is an option in `site.config.ts`, off by default.
+Lorcana Compare runs the **Dex / MTG Compare engine's look**, ported from Gundam Compare, on its own data layer. It is NO LONGER a
+sister of Cyberpunk Compare or BandaiCompare: no `engine.json`, no engine sync, no drift check. Change this repo on its own; port
+presentation changes from Gundam Compare by hand. Game facts still live in `src/site.config.ts` and `src/content/`.
 
-Game values that the engine reads live in `src/site.config.ts` as options: `directReferrals` (a store's own referral code, lib/awin.ts), `fetchTcg` (Fetch TCG's game id, foil finish and probe set), `popupSite` (the pop-up test's name) and `christmas.guideHref` / `guideMore` (the Christmas guide link). Site-only files that one game needs are listed in `exclude` in `engine.json`, so the sync never touches them.
+**Sealed only** (`SITE.sealedOnly`): no single-card pages. Every card URL 301s through `data/public/culled.json` to its set or
+`/sealed`; the card hubs, card tools and card-chase guides 301 from `next.config.js` (`RETIRED`). Never add card pages back and
+keep the redirect list small (Vercel's routes cap). `tests/sealed-only.test.ts`. Prices go live without a release (`live-data`).
 
 ## Deploys are gated — do not add `[deploy]` to commit subjects
 
