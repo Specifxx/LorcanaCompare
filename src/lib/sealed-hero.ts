@@ -13,7 +13,7 @@
 import { SITE } from "@/site.config";
 import { CURRENCY, MARKETS, type Market, type Product } from "@/lib/site-types";
 import { featureMin, priceOf, products, refCents, setById, summaryOf } from "@/lib/data";
-import { featuredSealed, preorderSetList, sealedInSet } from "@/lib/hubs";
+import { boxCaseRank, featuredSealed, preorderSetList, sealedInSet } from "@/lib/hubs";
 import { imageAt } from "@/lib/image";
 import { isPreorder, preorderPath } from "@/lib/preorders";
 import { shortName } from "@/lib/names";
@@ -118,11 +118,28 @@ export function heroItem(p: Product): HeroItem {
 
 const PREORDER_TYPES = new Set(["Booster Box", "Display", "Collection", "Special Edition", "Tin", "Box"]);
 
+/**
+ * Cases near the top (owner, 2026-12-18: "cases are important"): demand ranks cases low (fewer people open them), so the ranked
+ * shelf is laid out other, case, other, case... keeping each list's own order, until one runs out. Pure.
+ */
+export function withCases<T>(ranked: readonly T[], isCase: (x: T) => boolean): T[] {
+  const cases = ranked.filter(isCase);
+  const rest = ranked.filter((x) => !isCase(x));
+  const out: T[] = [];
+  for (let i = 0; i < Math.max(cases.length, rest.length); i++) {
+    if (i < rest.length) out.push(rest[i]);
+    if (i < cases.length) out.push(cases[i]);
+  }
+  return out;
+}
+
 /** The hero's products: the homepage shelf, then each set on pre-order with its boxes. Only products some store sells. */
-export function sealedHero(featuredCount = 7, preorderSetsMax = 2, perSet = 3): SealedHeroData {
+export function sealedHero(featuredCount = 10, preorderSetsMax = 2, perSet = 3): SealedHeroData {
   const sold = (i: HeroItem) => Object.keys(i.prices).length > 0;
+  const caseIds = new Set(products().filter((p) => boxCaseRank(p) === 0).map((p) => p.id));
   // Most likely to earn first (owner, 2026-11-18; lib/home-rank.ts): a wider pool of the newest featured products, ranked by demand × value.
-  const featured = rankProducts(featuredSealed(featuredCount * 3)).map(heroItem).filter(sold).slice(0, featuredCount);
+  const ranked = rankProducts(featuredSealed(featuredCount * 3)).map(heroItem).filter(sold);
+  const featured = withCases(ranked, (i) => caseIds.has(i.id)).slice(0, featuredCount);
   const preorders = preorderSetList()
     .filter((s) => isPreorder(s))
     .map((s) => ({

@@ -33,3 +33,9 @@ test("the home shelf leads with cases and booster boxes, a set's booster box cas
   const firstFill = shelf.findIndex((x) => !top(x));
   if (firstFill >= 0) assert.ok(shelf.slice(firstFill).every((x) => !top(x)), "booster box cases and boxes come before the fill");
 });
+
+test("the home shelf lays cases between the ranked boxes so they sit near the top (owner, 2026-12-18)", async () => {
+  const { withCases } = await import("../src/lib/sealed-hero");
+  assert.deepEqual(withCases(["b1", "c1", "b2", "b3", "c2"], (x) => x.startsWith("c")), ["b1", "c1", "b2", "c2", "b3"]);
+  assert.deepEqual(withCases(["b1", "b2"], (x) => x.startsWith("c")), ["b1", "b2"]);
+});
