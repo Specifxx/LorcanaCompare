@@ -4,8 +4,9 @@
 // sites. Each browser gets TCGplayer or eBay, 50/50, kept. Game-agnostic: names come from SITE.
 //   • TCGplayer arm: the side rails' sealed products (/api/rails, most popular first), US$ shown ≈ in the visitor's currency; through
 //     /go (from=takeover-tcg).
-//   • eBay arm: the import's own eBay listings for the visitor's market (the same /api/rails answer, no new eBay call), else a
-//     tagged eBay search for each sealed product; through /go (from=takeover-ebay).
+//   • eBay arm: the same sealed products (owner, 2026-12-18: boxes and cases, never cards), each with the import's own eBay listing
+//     for the visitor's market where it has one (the same /api/rails answer, no new eBay call), else a tagged eBay search for it;
+//     through /go (from=takeover-ebay). Cases first, then boxes, then collections (lib/sealed-tier.ts).
 import { useMarket } from "./ClientPrefs";
 import { NoPopupsForPremium } from "./premium/NoPopupsForPremium";
 import { TakeoverKit, type KitConfig, type KitTile } from "./TakeoverKit";
@@ -18,6 +19,7 @@ import { money } from "@/lib/format";
 import type { AdPayload } from "@/lib/ad-pick";
 import type { Market } from "@/lib/site-types";
 import type { KitStore } from "@/lib/takeover-kit";
+import { casesFirst } from "@/lib/sealed-tier";
 import { SITE } from "@/site.config";
 
 export const SITE_TAKEOVER_ON = true;
@@ -25,18 +27,22 @@ export const SITE_TAKEOVER_ON = true;
 type EbayMarket = "US" | "UK" | "AU" | "CA";
 const ebayMarketOf = (m: Market): EbayMarket => (m === "UK" || m === "AU" || m === "CA" ? m : "US");
 
+/** Boxes, cases and collections only, cases first: never a single card (owner, 2026-12-18; lib/sealed-tier.ts). */
 export function engineTakeoverTiles(d: AdPayload | null, store: KitStore, market: Market, fx: Record<string, number> | undefined): KitTile[] {
   if (!d) return [];
-  const sealed = d.ads.tcgplayer.filter((t) => t.image && t.url);
+  const sealed = casesFirst(d.ads.tcgplayer.filter((t) => t.image && t.url));
   if (store === "tcgplayer") {
     return sealed.map((t) => ({ key: String(t.id), href: goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, "takeover-tcg"), image: t.image, name: t.name, price: tcgAdPrice(t.cents, market, fx) }));
   }
+  // eBay: the import's own live listing of that sealed product where it has one, else a tagged search for it.
   const em = ebayMarketOf(market);
-  const live = em === market ? (d.ads.ebay[em] ?? []).filter((t) => t.image && t.url) : [];
-  if (live.length >= 4) {
-    return live.map((t) => ({ key: String(t.id), href: goHref({ url: t.url, source: "ebay", market: em }, t.id, "takeover-ebay"), image: t.image, name: t.name, price: money(t.cents, t.currency) }));
-  }
-  return sealed.map((t) => ({ key: String(t.id), href: goHref({ url: ebaySearchUrl(t.name, em), source: "ebay", market: em }, t.id, "takeover-ebay"), image: t.image, name: t.name, price: null }));
+  const live = new Map((em === market ? d.ads.ebay[em] ?? [] : []).filter((t) => t.url).map((t) => [t.id, t]));
+  return sealed.map((t) => {
+    const l = live.get(t.id);
+    return l
+      ? { key: String(t.id), href: goHref({ url: l.url, source: "ebay", market: em }, t.id, "takeover-ebay"), image: t.image, name: t.name, price: money(l.cents, l.currency) }
+      : { key: String(t.id), href: goHref({ url: ebaySearchUrl(t.name, em), source: "ebay", market: em }, t.id, "takeover-ebay"), image: t.image, name: t.name, price: null };
+  });
 }
 
 function EngineTakeover() {
