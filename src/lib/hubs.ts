@@ -36,17 +36,24 @@ export function sealedHubs(): Hub[] {
 export const rarityHref = (r: string | null) => (r ? `/cards/rarity/${raritySlug(r)}` : null);
 export const sealedHref = (t: string | null) => (t && t !== "Other" && t !== "Insert" ? `/sealed/${slugify(t)}` : null);
 
-// The homepage's sealed shelf: booster boxes from the newest released sets
-// first, then other headline sealed (troves, tins, collections, decks) to fill
-// the row. Priced products at or above SITE.featureMinCents only; never cases, loose packs, inserts or pre-orders
-// (the pre-order banner has those).
+// The homepage's sealed shelf: cases and booster boxes from the newest released sets first (inside a set the booster box case,
+// then the box), then other headline sealed (troves, tins, collections, decks, the set's other cases) to fill the row.
+// Cases joined on 2026-12-18 (owner: "Lets just change it to boxes ... and cases - cases are important"); a "Case" must be named
+// one ("... Case"), so mistyped products such as "Case File Cards" stay out. Priced products at or above SITE.featureMinCents
+// only; never loose inserts or pre-orders (the pre-order banner has those).
 const SHELF_FILL = ["Illumineer's Trove", "Special Edition", "Tin", "Collection", "Structure Deck", "Starter Deck Display", "Starter Deck", "Sleeved Pack", "Booster Pack"];
+const isCase = (p: Product) => p.sealedType === "Case" && /\bcase$/i.test(p.name.trim());
+/** Inside one set: the booster box case first, then the booster box, then any other case; -1 for everything else. */
+export function boxCaseRank(p: Product): number {
+  if (isCase(p)) return /booster (box |display )?case$/i.test(p.name.trim()) ? 0 : 2;
+  return p.sealedType === "Booster Box" ? 1 : -1;
+}
 export function featuredSealed(limit = 6): Product[] {
   const released = (p: Product) => { const s = setById(p.setId); return s && !s.upcoming ? s.releasedOn ?? "" : null; };
   const pool = products().filter((p) => p.kind === "sealed" && released(p) !== null && refCents(p.id) != null && worthFeaturing(p.id));
   const newest = (a: Product, b: Product) => released(b)!.localeCompare(released(a)!) || (refCents(b.id) ?? 0) - (refCents(a.id) ?? 0);
-  const boxes = pool.filter((p) => p.sealedType === "Booster Box").sort(newest);
-  const rank = (p: Product) => SHELF_FILL.indexOf(p.sealedType ?? "");
+  const boxes = pool.filter((p) => boxCaseRank(p) === 0 || boxCaseRank(p) === 1).sort((a, b) => released(b)!.localeCompare(released(a)!) || boxCaseRank(a) - boxCaseRank(b) || (refCents(b.id) ?? 0) - (refCents(a.id) ?? 0));
+  const rank = (p: Product) => (boxCaseRank(p) === 2 ? SHELF_FILL.length : SHELF_FILL.indexOf(p.sealedType ?? ""));
   const fill = pool.filter((p) => rank(p) >= 0).sort((a, b) => newest(a, b) || rank(a) - rank(b));
   return [...boxes, ...fill].slice(0, limit);
 }
