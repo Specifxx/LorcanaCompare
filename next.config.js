@@ -54,6 +54,10 @@ module.exports = {
   },
   async redirects() {
     return [
+      // The Vercel project alias lorcanacompare / lorcana-compare.vercel.app 308s to https://lorcanacompare.com (AEO audit, 2026-12-18: it served the whole
+      // site as a duplicate host). Only the project's own alias: deployment URLs keep serving, and /api/* is never redirected.
+      { source: "/", has: [{ type: "host", value: "(?:lorcanacompare|lorcana-compare)\\.vercel\\.app" }], destination: "https://lorcanacompare.com/", permanent: true },
+      { source: "/:path((?!api/).+)", has: [{ type: "host", value: "(?:lorcanacompare|lorcana-compare)\\.vercel\\.app" }], destination: "https://lorcanacompare.com/:path", permanent: true },
       { source: "/deals", destination: "/tools/deal-finder", permanent: true },
       // /search is the address people and browsers guess for site search (design pass 2026-12-16: it 404ed). The query
       // string rides the redirect to /cards, the WebSite SearchAction target.
