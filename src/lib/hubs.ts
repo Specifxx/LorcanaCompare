@@ -33,7 +33,7 @@ export function sealedHubs(): Hub[] {
     .filter((h) => h.items.length);
 }
 
-export const rarityHref = (r: string | null) => (r ? `/cards/rarity/${raritySlug(r)}` : null);
+export const rarityHref = (r: string | null) => (r && !SITE.sealedOnly ? `/cards/rarity/${raritySlug(r)}` : null);
 export const sealedHref = (t: string | null) => (t && t !== "Other" && t !== "Insert" ? `/sealed/${slugify(t)}` : null);
 
 // The homepage's sealed shelf: cases and booster boxes from the newest released sets first (inside a set the booster box case,

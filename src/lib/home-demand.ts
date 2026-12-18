@@ -3,12 +3,15 @@
 // /api/demand/<site>: product page views and buy clicks, last 28 and 7 days) and rides the daily data commit: imported, so a page
 // reads no file and no database for it.
 import raw from "../../data/demand.json";
-import type { Product } from "@/lib/site-types";
+import type { Kit, Product } from "@/lib/site-types";
+import { kitInStockStores, kitOffers } from "@/lib/kits";
 import { refCents, setById, summaryOf } from "@/lib/data";
 import { isPreorder } from "@/lib/preorders";
 import { rankItems, type DemandFile, type RankFacts } from "./home-rank";
 
-export const HOME_DEMAND = raw as unknown as DemandFile; // a JSON import widens [a, b] to number[]: read through unknown
+// Through unknown: JSON imports type each pair as number[], not [number, number], so the first non-empty file
+// fails the typecheck, and with it the next release's build (MTG and Dex, 2026-11-18).
+export const HOME_DEMAND = raw as unknown as DemandFile;
 
 const NOT_A_STORE = new Set(["ebay", "amazon", "tcgplayer"]);
 
@@ -37,3 +40,15 @@ export const rankProducts = <T extends Product>(list: readonly T[]): T[] => rank
 
 /** Anything that carries a product (a deal, a shelf row), most likely to earn first. */
 export const rankBy = <T,>(list: readonly T[], product: (t: T) => Product): T[] => rankItems(list, (t) => productFacts(product(t)), HOME_DEMAND);
+
+/** Model kits (SITE.kits), most likely to earn first: their /kit/ page's views, shops in stock, median price, how new. */
+export function rankKits(list: readonly Kit[]): Kit[] {
+  return rankItems(
+    list,
+    (k) => {
+      const open = kitOffers(k.jan).filter((o) => o.inStock).map((o) => o.cents).sort((a, b) => a - b);
+      return { paths: [`/kit/${k.slug}`], clickKey: k.slug, priceCents: open.length ? open[open.length >> 1] : null, inStock: kitInStockStores(k.jan), releaseDate: k.firstSeen };
+    },
+    HOME_DEMAND,
+  );
+}

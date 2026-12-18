@@ -1,8 +1,10 @@
+import { setCopy } from "@/content/sets";
+import type { Product } from "@/lib/site-types";
+import { setRead } from "@/lib/buyer-read";
+import { historyThrough as _ht, priceOf as _po, refCents as _rc } from "@/lib/data";
 import type { Metadata } from "next";
-import { InlineAds } from "@/components/InlineAds";
 import Link from "@/components/Link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { lineOfSet } from "@/lib/lines";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
 import { byValue, priceOf, productsInSet, refCents, setBySlug, sets, summaryOf } from "@/lib/data";
@@ -14,30 +16,60 @@ import { shortName } from "@/lib/names";
 import { TileGrid } from "@/components/ProductTile";
 import { JsonLd } from "@/components/JsonLd";
 import { abs } from "@/lib/site";
-import { fitTitle, setTitleCandidates, fitDescription, setListIsComplete } from "@/lib/seo-title";
+import { fitTitle, sealedSetTitleCandidates, setTitleCandidates, fitDescription } from "@/lib/seo-title";
 import { postsAbout } from "@/lib/posts";
 import { imageAt } from "@/lib/image";
 import { SealedQuickBuy } from "@/components/SealedQuickBuy";
+import { InlineAds } from "@/components/InlineAds";
+import { adSearch, cardAds } from "@/lib/card-ads";
 import { ShareButton } from "@/components/ShareButton";
-import { setCopy } from "@/content/sets";
 import { setReadout } from "@/lib/set-readout";
-import type { Product, QA } from "@/lib/site-types";
+
+const NOT_STORES = new Set(["ebay", "tcgplayer", "amazon"]);
+
+/** The set's cards for the read-out: TCGplayer market and whether a store (never eBay, TCGplayer or Amazon) has it. */
+function readoutOf(setName: string, cards: ReturnType<typeof productsInSet>) {
+  return setReadout(setName, cards.map((p) => ({
+    name: shortName(p.name),
+    rarity: p.rarity,
+    cents: refCents(p.id),
+    inStock: priceOf(p.id).offers.some((o) => o.inStock && !o.preorder && !NOT_STORES.has(o.source)),
+  })));
+}
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const s = setBySlug(params.slug);
   if (!s) return {};
+  // Sealed only (SITE.sealedOnly, 2026-12-18): the set's booster boxes, cases and decks at every store, as on YGO Compare.
+  if (SITE.sealedOnly) {
+    const n = sealedInSet(s.id).length;
+    if (!n) return {};
+    const t = fitTitle(sealedSetTitleCandidates(s.name));
+    return {
+      title: t,
+      description: fitDescription(`${s.name} booster box, case and sealed prices at every store we track: ${n} sealed product${n === 1 ? "" : "s"}, the cheapest in-stock price in each market, beside TCGplayer, eBay and Amazon. Updated daily.`),
+      ...canon(`/sets/${s.slug}`),
+      openGraph: { ...canon(`/sets/${s.slug}`).openGraph, title: t.absolute },
+    };
+  }
   // List intent first, prices second, as on Rift Compare's set pages ("<set> card list" is the bigger query).
   const count = productsInSet(s.id).filter((p) => p.kind === "card").length;
   const spoilers = !!s.upcoming && count > 0;
-  const complete = setListIsComplete(s);
-  const title = fitTitle(setTitleCandidates(s.name, count, spoilers, complete));
+  const title = fitTitle(setTitleCandidates(s.name, count, spoilers));
+  // Price-led snippet (2026-11-27, page scorecard of 23 Nov: /sets/eternal-nexus seen at position 15.6, 0 clicks):
+  // the set's most valuable card and the set's value, TCGplayer market only, placeholder asks skipped.
+  const r = spoilers ? null : readoutOf(s.name, productsInSet(s.id).filter((p) => p.kind === "card"));
+  const lead = r?.top ? `${r.top.label} at ${money(r.top.cents)}` : null;
   return {
     title,
-    description: fitDescription(spoilers
+    description: fitDescription(
+      spoilers
       ? `Every ${s.name} card revealed so far (${count} and counting), with pre-order prices as stores list them${s.releasedOn ? `. Releases ${s.releasedOn}` : ""}. Updated daily as new spoilers land.`
-      : `${count > 0 ? (complete ? `All ${count} ${s.name} cards` : `${count} ${s.name} cards (most under ${money(SITE.catalogMinCardCents ?? 0)} left out)`) : `The ${s.name} card list`} with prices: the most valuable cards, every card's TCGplayer market price, and the cheapest store and eBay listings. Updated daily.`),
+      : lead
+        ? `All ${count} ${s.name}${s.code ? ` (${s.code})` : ""} cards with prices. The most valuable is ${lead}; one of each comes to ${money(r!.totalCents)} at TCGplayer market. Every card's price and the cheapest store listing, updated daily.`
+        : `${count > 0 ? `All ${count} ${s.name} cards` : `The ${s.name} card list`} with prices: the most valuable cards, every card's TCGplayer market price, and the cheapest store and eBay listings. Updated daily.`),
     ...canon(`/sets/${s.slug}`),
     openGraph: { ...canon(`/sets/${s.slug}`).openGraph, title: title.absolute },
   };
@@ -46,11 +78,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 export default function SetPage({ params }: { params: { slug: string } }) {
   const s = setBySlug(params.slug);
   if (!s) notFound();
-  // A released set the catalogue cull emptied (lib/import/focus.ts) goes to its game, or the set list.
-  if (s.productCount === 0 && !s.upcoming) {
-    const line = lineOfSet(s);
-    permanentRedirect(line ? `/games/${line.slug}` : "/sets");
-  }
+  // A set with no sealed product (promo and token card groups) has no page on a sealed-only site: the sealed hub.
+  if (SITE.sealedOnly && !sealedInSet(s.id).length) permanentRedirect("/sealed");
   const all = byValue(productsInSet(s.id));
   const cards = all.filter((p) => p.kind === "card");
   const sealed = all.filter((p) => p.kind === "sealed");
@@ -63,14 +92,29 @@ export default function SetPage({ params }: { params: { slug: string } }) {
   const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : null;
   const others = listed.filter((x) => x.id !== s.id && x.productCount > 20).slice(0, 12);
   const guides = postsAbout([s.name, s.code]).slice(0, 4);
+  const readout = readoutOf(s.name, cards);
+  // The set's own dated facts and questions (src/content/sets.ts), then the booster box's, answered from today's data.
   const copy = setCopy(s);
-  const boxes = sealedInSet(s.id);
-  const readout = setReadout(s.name, cards.map((p) => ({ name: shortName(p.name), rarity: p.rarity, cents: refCents(p.id), inStock: summaryOf(p.id).inStockSources > 0 })));
-  const faq = setFaq(s.name, copy?.faq ?? [], cards, boxes.find((p) => p.sealedType === "Booster Box") ?? null);
+  const faq = setFaq(s.name, copy?.faq ?? [], sealed.find((p) => p.sealedType === "Booster Box") ?? null);
+  // "<set> prices at a glance", from the set's own products (lib/buyer-read.ts setRead, 2026-11-23 SEO quality pass):
+  // stores only (never eBay, TCGplayer or Amazon), each market's cheapest in its own currency.
+  const glance = setRead({
+    name: s.name,
+    releasedOn: s.releasedOn,
+    upcoming: s.upcoming,
+    today: _ht(),
+    money,
+    marketName: (m) => String(m),
+    products: sealed.map((p) => {
+      const e = _po(p.id);
+      const live = e.offers.filter((o) => o.inStock && !o.preorder && !["ebay", "tcgplayer", "amazon"].includes(o.source));
+      const best = new Map<string, { market: string; currency: string; cents: number }>();
+      for (const o of live) if (!best.has(o.market) || best.get(o.market)!.cents > o.cents) best.set(o.market, { market: o.market, currency: o.currency, cents: o.cents });
+      return { name: shortName(p.name), sealedType: p.sealedType, refCents: _rc(p.id), change30d: e.change30d, best: [...best.values()], inStockStores: new Set(live.map((o) => o.source)).size };
+    }),
+  });
   return (
     <div className="flex flex-col gap-8">
-      {faq.length > 0 && <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />}
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "CollectionPage", name: `${s.name} card list & prices`, url: abs(`/sets/${s.slug}`), description: `Prices for every ${s.name} card and sealed product.` }} />
       {cards.length > 0 && (
         <JsonLd
           data={{
@@ -86,16 +130,16 @@ export default function SetPage({ params }: { params: { slug: string } }) {
       <Breadcrumbs items={[{ name: "Sets", href: "/sets" }, { name: s.name }]} />
       <header>
         <p className="text-xs uppercase tracking-wide text-brand-400">{s.upcoming ? "Upcoming" : "Released"} {s.releasedOn}</p>
-        <h1 className="page-title">{s.upcoming && cards.length > 0 ? <>{s.name} spoilers: every card revealed so far</> : <>{s.name} card list &amp; prices</>}</h1>
+        <h1 className="list-h1 font-display text-3xl font-black">{s.upcoming && cards.length > 0 ? <>{s.name} spoilers: every card revealed so far</> : SITE.sealedOnly ? <>{s.name} booster box &amp; sealed prices</> : <>{s.name} card list &amp; prices</>}</h1>
         <ShareButton path={`/sets/${s.slug}`} name={`${s.name} prices`} medium="set" text={`${s.name}: every price compared on ${SITE.name}`} className="mt-3" />
-        <p className="page-lede">{cards.length} cards{setListIsComplete(s) ? "" : ` (most under ${money(SITE.catalogMinCardCents ?? 0)} left out)`} · one of each is worth {money(value)} at TCGplayer market · {sealed.length} sealed products.</p>
+        <p className="mt-2 text-muted">{SITE.sealedOnly ? `${sealed.length} sealed product${sealed.length === 1 ? "" : "s"}, the cheapest store first.` : `${cards.length} cards · one of each is worth ${money(value)} at TCGplayer market · ${sealed.length} sealed products.`}</p>
         {preorderSetList().some((x) => x.id === s.id) && (
           <p className="mt-2"><Link className="link font-semibold" href={preorderPath(s)}>{isPreorder(s) ? `${s.name} pre-order prices at every store →` : `${s.name} booster box prices at every store →`}</Link></p>
         )}
         {copy && copy.facts.length > 0 && (
           <dl className="mt-4 grid max-w-3xl grid-cols-2 gap-3 md:grid-cols-4">
             {copy.facts.map((f) => (
-              <div key={f.label} className="card-surface p-3"><dt className="text-xs text-muted">{f.label}</dt><dd className="font-semibold">{f.value}</dd></div>
+              <div key={f.label} className="card p-3"><dt className="text-xs text-muted">{f.label}</dt><dd className="font-semibold">{f.value}</dd></div>
             ))}
           </dl>
         )}
@@ -104,12 +148,13 @@ export default function SetPage({ params }: { params: { slug: string } }) {
       {/* Booster boxes first with a buy button each (components/SealedQuickBuy.tsx), before the card list. */}
       <SealedQuickBuy
         title={`Buy ${s.name} booster boxes and sealed`}
-        items={boxes.slice(0, 6).map((p) => ({ id: p.id, slug: p.slug, name: shortName(p.name), image: imageAt(p.image, "200w"), best: summaryOf(p.id).best, stores: summaryOf(p.id).listedSources }))}
+        items={sealedInSet(s.id).slice(0, 6).map((p) => ({ id: p.id, slug: p.slug, name: shortName(p.name), image: imageAt(p.image, "200w"), best: summaryOf(p.id).best, stores: summaryOf(p.id).listedSources }))}
       />
-      {cards.length > 0 && (<section><h2 className="mb-3 sec-title">Most valuable {s.name} cards</h2><TileGrid items={cards.slice(0, 18)} /></section>)}
+      {cards.length > 0 && (<section><h2 className="mb-4 font-display text-xl font-bold sm:text-2xl">Most valuable {s.name} cards</h2><TileGrid items={cards.slice(0, 18)} /></section>)}
+      {sealed.length > 0 && (<section><h2 className="mb-4 font-display text-xl font-bold sm:text-2xl">{s.name} booster boxes and sealed</h2><TileGrid items={sealed.slice(0, 12)} /></section>)}
       {cards.length > 0 && (
         <section>
-          <h2 className="mb-3 sec-title">Full {s.name} card list with prices</h2>
+          <h2 className="mb-4 font-display text-xl font-bold sm:text-2xl">Full {s.name} card list with prices</h2>
           <div className="overflow-x-auto rounded-xl border border-ink-700/60">
             <table className="w-full text-sm">
               <thead className="bg-ink-850 text-left text-xs uppercase text-muted"><tr><th className="px-3 py-2">#</th><th className="px-3 py-2">Card</th><th className="px-3 py-2">Rarity</th><th className="px-3 py-2 text-right">Market</th><th className="px-3 py-2 text-right">7d</th><th className="px-3 py-2 text-right">Stores</th></tr></thead>
@@ -132,39 +177,31 @@ export default function SetPage({ params }: { params: { slug: string } }) {
           </div>
         </section>
       )}
-      {/* Rift Compare's set template (DECISIONS.md 2026-11-24): under the list, the set's own read-out, written from its
-          rows (lib/set-readout.ts), then how to read the prices. Commercial blocks never sit above the page's own content. */}
       {readout.about.length > 0 && (
-        <section className="max-w-3xl" data-set-intro>
-          <h2 className="mb-3 sec-title">About {s.name} prices</h2>
-          <div className="space-y-2.5 text-sm leading-relaxed text-muted">{readout.about.map((t) => <p key={t}>{t}</p>)}</div>
+        <section className="prose-site max-w-none text-sm">
+          <h2>About {s.name} card prices</h2>
+          {readout.about.map((t, k) => <p key={k}>{t}</p>)}
+          {readout.facts && <p>{readout.facts}</p>}
         </section>
       )}
-      {cards.length > 0 && !s.upcoming && (
-        <section className="max-w-3xl">
-          <h2 className="mb-3 sec-title">How to read {s.name} prices</h2>
-          <div className="space-y-2.5 text-sm leading-relaxed text-muted">
-            <p>
-              The Market column is TCGplayer&apos;s market price in US dollars, from recent sales, refreshed every day; 7d is its
-              change over the last week, and Stores counts the sellers we track with the card in stock today. Open any card for
-              every store&apos;s price in your own currency, cheapest first, with eBay beside them.
-            </p>
-            {readout.facts && <p>{readout.facts} The list above runs by rarity and card number; the tiles at the top of the page are the most valuable first.</p>}
-          </div>
+      {glance.length > 0 && (
+        <section className="prose-site max-w-none text-sm">
+          <h2>{s.name} prices at a glance</h2>
+          {glance.map((t, k) => <p key={k}>{t}</p>)}
         </section>
       )}
-      {sealed.length > 0 && (<section><h2 className="mb-3 sec-title">{s.name} booster boxes and sealed</h2><TileGrid items={sealed.slice(0, 12)} /></section>)}
       {faq.length > 0 && (
         <section className="max-w-3xl">
-          <h2 className="mb-3 sec-title">{s.name} FAQ</h2>
+          <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
+          <h2 className="mb-3 font-display text-lg font-bold">{s.name} FAQ</h2>
           {faq.map((f) => (
-            <div key={f.q} className="border-b border-ink-800 py-3"><h3 className="font-medium">{f.q}</h3><p className="mt-1 text-sm text-muted">{f.a}</p></div>
+            <div key={f.q} className="border-b border-line py-3"><h3 className="font-medium">{f.q}</h3><p className="mt-1 text-sm text-muted">{f.a}</p></div>
           ))}
         </section>
       )}
       {guides.length > 0 && (
         <section>
-          <h2 className="mb-3 sec-title">{s.name} guides</h2>
+          <h2 className="mb-3 font-display text-lg font-bold">{s.name} guides</h2>
           <ul className="list-disc pl-5 text-sm">{guides.map((g) => <li key={g.slug}><Link className="link" href={`/blog/${g.slug}`}>{g.title}</Link></li>)}</ul>
         </section>
       )}
@@ -174,8 +211,8 @@ export default function SetPage({ params }: { params: { slug: string } }) {
       </nav>
       {others.length > 0 && (
         <section>
-          <h2 className="mb-3 sec-title">Other {SITE.gameShort} card lists</h2>
-          <div className="flex flex-wrap gap-2">{others.map((x) => <Link key={x.id} href={`/sets/${x.slug}`} className="chip hover:border-brand">{x.name}</Link>)}</div>
+          <h2 className="mb-3 font-display text-lg font-bold">Other {SITE.gameShort} {SITE.sealedOnly ? "sets" : "card lists"}</h2>
+          <div className="flex flex-wrap gap-2">{others.map((x) => <Link key={x.id} href={`/sets/${x.slug}`} className="chip">{x.name}</Link>)}</div>
         </section>
       )}
       {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
@@ -184,18 +221,10 @@ export default function SetPage({ params }: { params: { slug: string } }) {
   );
 }
 
-/** The set's own questions (src/content/sets.ts), then two answered from today's data: its most valuable card and its booster box. */
-function setFaq(name: string, own: QA[], cards: Product[], box: Product | null): QA[] {
+type QA = { q: string; a: string };
+/** The set's own questions (src/content/sets.ts), then its booster box's, answered from today's data. */
+function setFaq(name: string, own: QA[], box: Product | null): QA[] {
   const out = [...own];
-  const top = cards.filter((p) => refCents(p.id)).slice(0, 3);
-  if (top.length > 0) {
-    const [first, ...rest] = top;
-    const label = (p: Product) => { const n = shortName(p.name); return `${n}${p.rarity && !n.includes(`(${p.rarity})`) ? ` (${p.rarity})` : ""} at ${money(refCents(p.id))}`; };
-    out.push({
-      q: `What is the most valuable ${name} card?`,
-      a: `Today it is ${label(first)} TCGplayer market${rest.length ? `, then ${rest.map(label).join(" and ")}` : ""}. Market prices move daily; the card list above is sorted by value.`,
-    });
-  }
   const listed = box ? summaryOf(box.id).listedSources : 0;
   if (box && listed > 0) {
     out.push({

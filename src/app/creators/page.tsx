@@ -1,3 +1,4 @@
+import { fitDescription } from "@/lib/seo-title";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "@/components/Link";
@@ -8,7 +9,6 @@ import { PLATFORM_STYLE, PlatformIcon } from "@/components/creators/PlatformIcon
 import { creatorsOn, featuredCreators, type Creator } from "@/lib/creators";
 import { canon, SITE_URL } from "@/lib/site";
 import { SITE } from "@/site.config";
-import { fitDescription, fitTitle } from "@/lib/seo-title";
 
 // /creators: the creators this site features (owner, 2026-10-31), modelled on
 // MTG Compare's /creators. The list is static (src/content/creators.ts) and the
@@ -21,8 +21,7 @@ export const revalidate = 86400;
 
 const first = featuredCreators()[0];
 export const metadata: Metadata = {
-  // "<game> content creators" is the search (2026-11-26, page scorecard Job D: position 11.5, 18 impressions, no click).
-  title: fitTitle([`${SITE.gameShort} Content Creators & YouTubers We Feature`, `${SITE.gameShort} Content Creators & YouTubers`, `${SITE.gameShort} Content Creators`]),
+  title: `${SITE.gameShort} creators we feature`,
   description: fitDescription(`${SITE.game} creators we love${first ? `, starting with ${first.name}` : ""}. Follow them on Instagram and YouTube. Make ${SITE.gameShort} content? Get featured free.`),
   ...canon("/creators"),
 };
@@ -86,7 +85,7 @@ function Spotlight({ c }: { c: Creator }) {
             </dl>
           )}
           <ul role="list" className="mt-4 flex flex-wrap justify-center gap-1.5 sm:justify-start">
-            {c.tags.slice(0, 4).map((t) => <li key={t} className="chip">{t}</li>)}
+            {c.tags.slice(0, 4).map((t) => <li key={t} className="tag">{t}</li>)}
           </ul>
           <div className="mt-5 flex flex-wrap justify-center gap-2 sm:justify-start">
             {c.links.map((l) => <ExternalLink key={l.url} link={l} creator={c} big />)}
@@ -151,8 +150,8 @@ export default function CreatorsPage() {
 
       <header className="mt-4 max-w-2xl">
         <p className="text-xs font-semibold uppercase tracking-wide text-brand-400">Creators</p>
-        <h1 className="page-title mt-2 sm:text-5xl">{SITE.gameShort} creators we love</h1>
-        <p className="page-lede">
+        <h1 className="mt-2 font-display text-3xl font-black md:text-5xl">{SITE.gameShort} creators we love</h1>
+        <p className="mt-3 text-lg leading-8 text-muted">
           The players who make {SITE.game} fun to follow. Have a look at their work, follow them, and tell them {SITE.name} sent you.
         </p>
       </header>
@@ -165,7 +164,7 @@ export default function CreatorsPage() {
 
       {rest.length > 0 && (
         <section className="mt-10">
-          <h2 className="sec-title">More creators</h2>
+          <h2 className="text-2xl font-bold">More creators</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {rest.map((c) => <CreatorCard key={c.slug} c={c} />)}
           </div>
@@ -173,7 +172,7 @@ export default function CreatorsPage() {
       )}
 
       <section id="get-featured" className="card-surface mt-10 scroll-mt-24 border-dashed p-6 sm:p-8">
-        <h2 className="sec-title">Make {SITE.gameShort} content? Get featured, free</h2>
+        <h2 className="text-2xl font-bold">Make {SITE.gameShort} content? Get featured, free</h2>
         <p className="mt-2 max-w-2xl text-[15px] leading-7 text-muted">
           Deck techs, pack openings, rules explainers or game nights: if you make {SITE.game} content regularly, we&rsquo;d love to feature you here and on our homepage. Mention {SITE.name} in your content now and then, and we send {SITE.gameShort} players your way.
         </p>

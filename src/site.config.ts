@@ -12,7 +12,7 @@ export const SITE: SiteConfig = {
   wordmark: ["LORCANA", "COMPARE"],
   game: "Disney Lorcana",
   gameShort: "Lorcana",
-  guideExamples: ["Elsa", "Stitch", "Booster Box"],
+  guideExamples: ["Booster Box", "Booster Box Case", "Illumineer's Trove"],
   domain: "lorcanacompare.com",
   tagline: "Compare Disney Lorcana card prices across every store",
   description:
@@ -71,6 +71,10 @@ export const SITE: SiteConfig = {
   // The low-traction cull (owner, 2026-11-07): cards under $1 leave the catalogue (new sets and any
   // card page Search Console shows people finding stay); 2,500 of 3,600 cards, near-zero search demand.
   catalogMinCardCents: 100,
+
+  // Sealed only (owner, 2026-12-18: "switch lorcana compare ... to the dex/mtg engine"): boxes, cases, troves and decks, like
+  // DexCompare and MTG Compare. Card pages took 48 of 290 buy clicks in 28 days (2 in the last 7); their URLs 301 to the set.
+  sealedOnly: true,
 
   // Card numbers look like "207/204" (TCGplayer "Number" extended field).
   numberStyle: "fraction",

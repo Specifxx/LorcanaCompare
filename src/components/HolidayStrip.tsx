@@ -19,8 +19,8 @@ export const holidayStripOn = () => !!saleStrip((meta()?.updatedAt ?? new Date()
 export function HolidayStrip() {
   const s = saleStrip((meta()?.updatedAt ?? new Date().toISOString()).slice(0, 10));
   const strip = s ? (
-    <div className="relative border-b border-ink-700/60 bg-brand/10" data-holiday-strip={s.event}>
-      <p className="mx-auto max-w-7xl truncate px-4 py-1.5 text-center text-xs sm:text-sm pr-10">
+    <div className="relative border-b border-line bg-brand-soft" data-holiday-strip={s.event}>
+      <p className="truncate py-1.5 page pr-10 text-center text-xs sm:text-sm">
         <Link href={s.href} className="hover:text-fg">
           <b>{s.name} {SITE.gameShort} deals</b><span className="hidden sm:inline"> · today&apos;s store prices under TCGplayer, updated daily</span> · <span className="link">see the deals →</span>
         </Link>

@@ -47,7 +47,7 @@ export function SealedSearch({ placeholder }: { placeholder: string }) {
         autoComplete="off"
         aria-label="Search sealed products"
         placeholder={placeholder}
-        className="w-full rounded-lg border border-ink-700 bg-ink-900 px-3 py-2.5 text-base text-fg placeholder:text-muted focus:border-brand focus:outline-none"
+        className="w-full rounded-full border border-line bg-surface px-4 py-2.5 text-base text-ink placeholder:text-muted focus:border-brand focus:outline-none"
       />
       {hits ? (
         <div className="mt-3">

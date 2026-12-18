@@ -1,3 +1,4 @@
+import { fitDescription } from "@/lib/seo-title";
 import type { Metadata } from "next";
 import { SITE } from "@/site.config";
 import { canon, SITE_URL } from "@/lib/site";
@@ -5,7 +6,6 @@ import { MARKET_LABEL } from "@/lib/site-types";
 import { StaticPage } from "@/components/StaticPage";
 import { ListYourStore } from "@/components/ListYourStore";
 import { storeBadge } from "@/lib/embed";
-import { fitDescription } from "@/lib/seo-title";
 
 // The store-owner page every Compare Empire site shares (owner, 2026-11-04).
 export const revalidate = 86400;
@@ -29,7 +29,7 @@ export default function ListYourStorePage() {
         badge={storeBadge(SITE_URL, SITE.name, SITE.gameShort)}
         showTitle={false}
         site={SITE.name}
-        what={`${SITE.gameShort} products`}
+        what={SITE.kits ? `${SITE.gameShort} cards and ${SITE.kits.noun}` : `${SITE.gameShort} products`}
         markets={listWords(markets.map((mk) => MARKET_LABEL[mk]))}
         storeCount={storeCount}
         regions={markets.map((mk) => [mk, MARKET_LABEL[mk]])}

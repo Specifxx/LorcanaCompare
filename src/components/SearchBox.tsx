@@ -1,24 +1,33 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SITE } from "@/site.config";
+import { Icon } from "./Icon";
 
 interface Hit { slug: string; href?: string; name: string; set: string; image: string | null; price: string; kind: string }
 
-export function SearchBox({ big = false, placeholder }: { big?: boolean; placeholder?: string }) {
+/**
+ * The search box (the engine's look, from MTG Compare): one rounded field with the glass, suggestions under it from /api/search
+ * (CDN-cached per lower-cased query). `size="sm"` is the header's one-row box; `big` the hero's. The list is an ARIA listbox the
+ * arrow keys move through; Enter opens the active hit, or the search page for the typed words.
+ */
+export function SearchBox({ big = false, size, placeholder }: { big?: boolean; size?: "sm"; placeholder?: string }) {
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
   // "Showing results for …" after a typo, and "popular instead" when nothing matched (owner, 2026-11-23 UX review, P0 5).
-  const [fixed, setFixed] = useState<string | null>(null);
-  const [popular, setPopular] = useState(false);
-  const [open, setOpen] = useState(false);
   // BUG-03 (2026-12-02): the header box is ~130px wide on a phone, so typed text is cut off. While it has focus it takes
   // the full width under the header, like its suggestions panel already does, so the whole text is visible.
   const [focused, setFocused] = useState(false);
+  const [fixed, setFixed] = useState<string | null>(null);
+  const [popular, setPopular] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
   const router = useRouter();
+  const id = useId();
   const t = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => {
     clearTimeout(t.current);
+    setActive(-1);
     if (q.trim().length < 2) return setHits([]);
     t.current = setTimeout(async () => {
       try {
@@ -32,42 +41,73 @@ export function SearchBox({ big = false, placeholder }: { big?: boolean; placeho
       } catch {}
     }, 250);
   }, [q]);
+  const hrefOf = (h: Hit) => h.href ?? `/card/${h.slug}`;
+  const listed = open && hits.length > 0;
   return (
     <form
       role="search"
-      className="relative w-full"
+      className={`relative w-full ${size === "sm" && focused ? "max-sm:fixed max-sm:inset-x-3 max-sm:top-[calc(var(--hdr)+4px)] max-sm:z-50" : ""}`}
       onSubmit={(e) => {
         e.preventDefault();
-        // A pasted store link goes to the "Is this a good price?" checker (lib/link-check.ts), in the fragment: one CDN copy.
+        if (active >= 0 && hits[active]) {
+          router.push(hrefOf(hits[active]));
+        } else {
+          // A pasted store link goes to the "Is this a good price?" checker (lib/link-check.ts), in the fragment: one CDN copy.
         router.push(/^\s*(https?:\/\/|[a-z0-9-]+(\.[a-z0-9-]+)+\/)/i.test(q) ? `/tools/is-this-a-good-price#link=${encodeURIComponent(q.trim())}` : `/cards?q=${encodeURIComponent(q.trim())}`);
+        }
         setOpen(false);
       }}
     >
+      <span className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted ${big ? "left-4" : "left-3"}`}>
+        <Icon name="search" size={big ? 20 : 16} />
+      </span>
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
         onFocus={() => { setFocused(true); setOpen(true); }}
         onBlur={() => setTimeout(() => { setOpen(false); setFocused(false); }, 150)}
-        placeholder={placeholder ?? (SITE.kits ? `Search any card, sealed product or ${SITE.kits.label} kit…` : "Search any card or sealed product…")}
-        aria-label="Search cards"
-        className={`w-full rounded-lg border border-ink-700 bg-ink-900 text-fg placeholder:text-muted focus:border-brand focus:outline-none ${big ? "px-5 py-4 text-lg" : "px-3 py-1.5 text-base sm:text-sm"}`}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") { setOpen(false); setFocused(false); return; }
+          if (!listed) return;
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            setActive((a) => (a + 1) % hits.length);
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            setActive((a) => (a <= 0 ? hits.length - 1 : a - 1));
+          } else if (e.key === "Escape") {
+            setOpen(false);
+          }
+        }}
+        type="search"
+        autoComplete="off"
+        placeholder={placeholder ?? (SITE.sealedOnly
+          ? (size === "sm" ? (SITE.kits ? `Search sealed, ${SITE.kits.label}…` : "Search sealed…") : SITE.kits ? `Search any booster box, deck or ${SITE.kits.label} kit…` : "Search any booster box, case or deck…")
+          : size === "sm" ? (SITE.kits ? `Search cards, sealed, ${SITE.kits.label}…` : "Search cards…") : SITE.kits ? `Search any card, sealed product or ${SITE.kits.label} kit…` : "Search any card or sealed product…")}
+        aria-label={SITE.sealedOnly ? "Search sealed products" : "Search cards"}
+        role="combobox"
+        aria-expanded={listed}
+        aria-controls={`${id}-list`}
+        aria-autocomplete="list"
+        aria-activedescendant={active >= 0 ? `${id}-${active}` : undefined}
+        className={`w-full rounded-full border border-line bg-surface text-ink placeholder:text-ellipsis placeholder:text-muted focus:border-brand focus:outline-none ${big ? "py-4 pl-12 pr-5 text-lg shadow-lift" : size === "sm" ? "h-10 pl-9 pr-3 text-sm" : "py-2.5 pl-9 pr-3 text-sm"}`}
       />
-      {open && hits.length > 0 && (
-        <ul className="absolute z-50 mt-1 max-h-96 w-full overflow-auto rounded-lg border border-ink-700 bg-ink-900 shadow-xl">
+      {listed && (
+        <ul id={`${id}-list`} role="listbox" className="absolute left-0 right-0 z-50 mt-2 max-h-96 overflow-auto rounded-2xl border border-line bg-surface p-1 text-left shadow-lift">
           {(fixed || popular) && (
             <li role="presentation" className="px-3 pb-1 pt-2 text-xs text-muted">
-              {popular ? <>Nothing matches &ldquo;{q.trim()}&rdquo;. Popular right now:</> : <>Showing results for &ldquo;<b className="text-fg">{fixed}</b>&rdquo;</>}
+              {popular ? <>Nothing matches &ldquo;{q.trim()}&rdquo;. Popular right now:</> : <>Showing results for &ldquo;<b className="text-ink">{fixed}</b>&rdquo;</>}
             </li>
           )}
-          {hits.map((h) => (
-            <li key={h.href ?? h.slug}>
-              <a href={h.href ?? `/card/${h.slug}`} className="flex items-center gap-3 px-3 py-2 hover:bg-ink-800">
-                {h.image ? <img src={h.image} alt={h.name} width={32} height={44} className="h-11 w-8 rounded object-cover" loading="lazy" /> : <span className="h-11 w-8" />}
+          {hits.map((h, i) => (
+            <li key={h.href ?? h.slug} id={`${id}-${i}`} role="option" aria-selected={i === active}>
+              <a href={hrefOf(h)} className={`flex items-center gap-3 rounded-xl px-3 py-2 hover:bg-raised ${i === active ? "bg-raised" : ""}`} onMouseEnter={() => setActive(i)}>
+                {h.image ? <img src={h.image} alt={h.name} width={32} height={44} className="h-11 w-8 rounded object-contain" loading="lazy" /> : <span className="h-11 w-8" />}
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm text-fg">{h.name}</span>
+                  <span className="block truncate text-sm font-medium text-ink">{h.name}</span>
                   <span className="block truncate text-xs text-muted">{h.set}</span>
                 </span>
-                <span className="text-sm font-semibold text-brand-400">{h.price}</span>
+                <span className="tabular text-sm font-semibold text-brand">{h.price}</span>
               </a>
             </li>
           ))}

@@ -6,7 +6,7 @@ import { canon, abs } from "@/lib/site";
 import { byValue, meta, priceOf, productsInSet, refCents, setBySlug } from "@/lib/data";
 import { preorderSetList, sealedInSet } from "@/lib/hubs";
 import { daysUntil, isPreorder, longDate, preorderPath, preorderTitleCandidates } from "@/lib/preorders";
-import { fitTitle, fitDescription } from "@/lib/seo-title";
+import { fitTitle } from "@/lib/seo-title";
 import { postsAbout } from "@/lib/posts";
 import { PREORDER_COPY } from "@/content/preorders";
 import { PriceTable } from "@/components/PriceTable";
@@ -53,9 +53,9 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   if (!s) return {};
   const pre = isPreorder(s);
   const title = fitTitle(preorderTitleCandidates(s.name, pre));
-  const description = fitDescription(pre
+  const description = pre
     ? `${s.name} pre-order prices: booster boxes, packs and sealed from every ${SITE.gameShort} store we track, cheapest first, in your currency. Out ${longDate(s.releasedOn)}.`
-    : `${s.name} booster box and sealed prices from every ${SITE.gameShort} store we track, in-stock first, in your currency, updated daily. Released ${longDate(s.releasedOn)}.`);
+    : `${s.name} booster box and sealed prices from every ${SITE.gameShort} store we track, in-stock first, in your currency, updated daily. Released ${longDate(s.releasedOn)}.`;
   const path = preorderPath(s);
   return { title, description, ...canon(path), openGraph: { ...canon(path).openGraph, title: title.absolute, description } };
 }
@@ -94,7 +94,7 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
         <p className="text-xs uppercase tracking-wide text-brand-400">
           {pre ? `Pre-order · releases ${longDate(s.releasedOn)}${days != null ? (days === 0 ? " · out today" : ` · ${days} day${days === 1 ? "" : "s"} to go`) : ""}` : `Out now · released ${longDate(s.releasedOn)}`}
         </p>
-        <h1 className="page-title">{pre ? `${s.name} pre-order prices` : `${s.name} booster box prices`}</h1>
+        <h1 className="font-display text-3xl font-black md:text-4xl">{pre ? `${s.name} pre-order prices` : `${s.name} booster box prices`}</h1>
         {copy?.intro ? (
           <p className="mt-3 max-w-3xl text-muted" dangerouslySetInnerHTML={{ __html: copy.intro }} />
         ) : (
@@ -118,7 +118,7 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
       </header>
 
       <section className="flex flex-col gap-6">
-        <h2 className="sec-title">{pre ? `Where to pre-order ${s.name}` : `Where to buy ${s.name}`}</h2>
+        <h2 className="font-display text-2xl font-bold">{pre ? `Where to pre-order ${s.name}` : `Where to buy ${s.name}`}</h2>
         {sealed.length === 0 && (
           <div className="card-surface p-5 text-sm text-muted">
             No store we track lists {s.name} yet. Stores usually open pre-orders six to ten weeks before release; this page adds each one, and TCGplayer and eBay, as soon as its listing appears, refreshed daily. Nothing here is ever an estimate.
@@ -144,7 +144,7 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
 
       {chase.length > 0 && (
         <section>
-          <h2 className="mb-1 sec-title">{s.name} chase cards</h2>
+          <h2 className="mb-1 font-display text-2xl font-bold">{s.name} chase cards</h2>
           <p className="mb-3 text-sm text-muted">{pre ? "The most valuable cards so far, at TCGplayer market. Pre-release prices move fast." : "The most valuable cards at TCGplayer market."} <Link className="link" href={`/sets/${s.slug}`}>Full card list →</Link></p>
           <TileGrid items={chase} />
         </section>
@@ -154,13 +154,13 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
         <section className="grid gap-6 md:grid-cols-2">
           {guides.length > 0 && (
             <div>
-              <h2 className="mb-2 text-lg font-bold">{s.name} guides</h2>
+              <h2 className="mb-2 font-display text-lg font-bold">{s.name} guides</h2>
               <ul className="list-disc pl-5 text-sm">{guides.map((g) => <li key={g.slug}><Link className="link" href={`/blog/${g.slug}`}>{g.title}</Link></li>)}</ul>
             </div>
           )}
           {others.length > 0 && (
             <div>
-              <h2 className="mb-2 text-lg font-bold">Other {SITE.gameShort} releases</h2>
+              <h2 className="mb-2 font-display text-lg font-bold">Other {SITE.gameShort} releases</h2>
               <ul className="list-disc pl-5 text-sm">
                 {others.map((x) => <li key={x.id}><Link className="link" href={preorderPath(x)}>{x.name}</Link> <span className="text-muted">· {isPreorder(x) ? "out" : "released"} {longDate(x.releasedOn)}</span></li>)}
               </ul>
@@ -172,7 +172,7 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
       <FamilyCluster cluster="cards" kind="preorder" />
 
       <section className="max-w-3xl">
-        <h2 className="mb-3 sec-title">{s.name} {pre ? "pre-order" : "price"} FAQ</h2>
+        <h2 className="mb-4 font-display text-xl font-bold sm:text-2xl">{s.name} {pre ? "pre-order" : "price"} FAQ</h2>
         {faq.map((f) => (
           <div key={f.q} className="border-b border-ink-800 py-3"><h3 className="font-medium">{f.q}</h3><p className="mt-1 text-sm text-muted">{f.a}</p></div>
         ))}

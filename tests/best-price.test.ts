@@ -36,12 +36,12 @@ test("an affiliate cheapest row keeps the full highlight and no hint", () => {
 test("the price table only draws the green tint, the green chip and the filled button when the treatment is loud", () => {
   const src = readFileSync("src/components/PriceTable.tsx", "utf8");
   assert.match(src, /const loud = best && treatment\.loud/);
-  assert.match(src, /\$\{loud && !pinned\.includes\(o\) \? "bg-buy\/10" : ""\}/, "a paid row is never tinted (owner, 2026-12-05)");
-  assert.match(src, /loud \? "btn-buy" :/);
-  assert.doesNotMatch(src, /best \? "btn-buy"/);
+  assert.match(src, /\$\{loud && !pinned\.includes\(o\) \? "bg-open-soft\/40" : ""\}/, "a paid row is never tinted (owner, 2026-12-05)");
+  assert.match(src, /loud \? "btn-primary px-3 py-1\.5"/);
+  assert.doesNotMatch(src, /best \? "btn-primary/);
   const tag = readFileSync("src/components/BestPriceTag.tsx", "utf8");
   const plain = tag.slice(tag.indexOf("data-best-plain"));
-  assert.doesNotMatch(plain, /bg-buy|text-buy|border-buy/, "the plain tag has no green");
+  assert.doesNotMatch(plain, /bg-open|text-open|border-open/, "the plain tag has no green");
   assert.match(plain, /aria-label=\{treatment\.hint\}/);
   assert.match(plain, /title=\{treatment\.hint\}/);
 });

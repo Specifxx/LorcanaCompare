@@ -30,8 +30,8 @@ export const post: Post = {
 {{sealed:24666}}
 
 <h2>What is in each set</h2>
-<p><b>Hyperia City</b> brings Pixar's <i>Coco</i> into Lorcana and a new ink drops mechanic. It has 204 core cards, with 18 Enchanted, 18 Epic and 2 Iconic chase cards; the Iconics are Mickey and Cinderella. Its most valuable cards today are in <a href="/blog/hyperia-city-card-list-prices">Hyperia City card prices</a>.</p>
-<p><b>Attack of the Vine!</b> is the summer 2026 set. Its dearest cards are in <a href="/blog/attack-of-the-vine-most-valuable-cards">Attack of the Vine! most valuable cards</a>, and <a href="/blog/attack-of-the-vine-booster-box-price">where the box is cheapest</a> covers its other sealed products.</p>
+<p><b>Hyperia City</b> brings Pixar's <i>Coco</i> into Lorcana and a new ink drops mechanic. It has 204 core cards, with 18 Enchanted, 18 Epic and 2 Iconic chase cards; the Iconics are Mickey and Cinderella. Every Hyperia City box, pack and trove is on <a href="/sets/hyperia-city">the set page</a>.</p>
+<p><b>Attack of the Vine!</b> is the summer 2026 set. Its sealed products are on <a href="/sets/attack-of-the-vine">the set page</a>, and <a href="/blog/attack-of-the-vine-booster-box-price">where the box is cheapest</a> covers its other sealed products.</p>
 <p>Both boxes pack the same way: 24 packs of 12 cards, with one foil in each pack. Neither guarantees a particular chase card, and we give no odds or forecasts here.</p>
 
 <h2>Which one should you buy?</h2>

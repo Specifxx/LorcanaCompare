@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Signing you in", robots: { index: fa
 
 export default function VerifyPage() {
   return (
-    <div className="py-10">
+    <div className="page py-16">
       <VerifyLink />
     </div>
   );

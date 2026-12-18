@@ -1,34 +1,46 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import { setReadout } from "../src/lib/set-readout";
+import { isPlaceholderMarket, setReadout, type ReadoutCard } from "../src/lib/set-readout";
 
-// Rift Compare's set template (DECISIONS.md 2026-11-24): the set page's read-out is written from its own rows.
-const card = (name: string, cents: number | null, rarity: string | null = "Common", inStock = true) => ({ name, cents, rarity, inStock });
+const card = (name: string, cents: number | null, rarity: string | null = "R", inStock = false): ReadoutCard => ({ name, rarity, cents, inStock });
 
-test("setReadout: value, the top ten's share, the middle card, stock, and the facts", () => {
+test("placeholder TCGplayer asks are not prices", () => {
+  assert.equal(isPlaceholderMarket(99900), true);
+  assert.equal(isPlaceholderMarket(999900), true);
+  assert.equal(isPlaceholderMarket(9999900), true);
+  assert.equal(isPlaceholderMarket(99800), false);
+  assert.equal(isPlaceholderMarket(2684), false);
+  assert.equal(isPlaceholderMarket(null), false);
+});
+
+test("a small set: value, lead cards, stock, and the top card for the snippet", () => {
+  const r = setReadout("Eternal Nexus", [
+    card("Phoenix Gundam (EX) (LR++)", 12000, "LR++", true),
+    card("Hi-Nu Gundam (EX)", 4000, "LR+"),
+    card("Psycho Zaku (EX)", 300, "R+", true),
+    card("Wing Gundam (LR+)", 999900, "LR+"), // placeholder: unpriced
+  ]);
+  assert.match(r.about[0], /^3 of the 4 Eternal Nexus cards have a TCGplayer market price today, and one of each comes to \$163\.00\. The most valuable is Phoenix Gundam \(EX\) \(LR\+\+\) at \$120\.00, then Hi-Nu Gundam \(EX\) \(LR\+\) at \$40\.00 and Psycho Zaku/);
+  assert.match(r.about.join(" "), /2 of the 4 cards are in stock/);
+  assert.deepEqual(r.top, { label: "Phoenix Gundam (EX) (LR++)", cents: 12000 });
+  assert.equal(r.totalCents, 16300);
+  assert.match(r.facts!, /cheapest priced one is Psycho Zaku \(EX\) \(R\+\), at \$3\.00\./);
+  assert.doesNotMatch(r.about.join(" ") + r.facts, /9,999/);
+});
+
+test("a big set: the top ten's share and the rarity that fills it", () => {
   const cards = [
-    ...Array.from({ length: 6 }, (_, i) => card(`Chase ${i}`, 10000 - i * 100, "Enchanted")),
-    ...Array.from({ length: 10 }, (_, i) => card(`Common ${i}`, 20 + i)),
-    card("Unpriced", null, "Common", false),
+    ...Array.from({ length: 6 }, (_, i) => card(`Chase ${i}`, 5000 + i * 100, "LR+")),
+    ...Array.from({ length: 4 }, (_, i) => card(`Rare ${i}`, 1000 + i, "R")),
+    ...Array.from({ length: 10 }, (_, i) => card(`Common ${i}`, 25, "C", true)),
   ];
-  const r = setReadout("Test Set", cards);
-  assert.match(r.about[0], /^16 of Test Set's 17 cards have a TCGplayer market price today, and one of each comes to \$/);
-  assert.match(r.about[0], /The ten most valuable make up 99% of that, led by Chase 0 \(Enchanted\) at \$100\.00, then Chase 1 \(Enchanted\) at \$99\.00 and Chase 2/);
+  const r = setReadout("Stardust Trails", cards);
+  assert.match(r.about[0], /^All 20 Stardust Trails cards .* The ten most valuable make up \d+% of that, led by Chase 5 \(LR\+\)/);
   assert.match(r.about[1], /10 of the priced cards are \$1\.00 or less/);
-  assert.equal(r.about[2], "16 of the 17 cards are in stock at one or more of the sellers we track today; the rest show TCGplayer's market price until a store lists them.");
-  assert.equal(r.facts, "The most valuable Test Set card today is Chase 0 (Enchanted), at $100.00; the cheapest priced one is Common 0 (Common), at $0.20. 6 of the ten most valuable are Enchanted cards.");
+  assert.match(r.facts!, /6 of the ten most valuable are LR\+ cards\./);
 });
 
-test("setReadout: nothing priced, nothing written; one card, no cheapest", () => {
-  assert.deepEqual(setReadout("X", [card("A", null)]), { about: [], facts: null });
-  assert.equal(setReadout("X", [card("A", 500, null)]).facts, "The most valuable X card today is A, at $5.00.");
-});
-
-test("the set page reads it under the list, ahead of the sealed tiles and the ad block", () => {
-  const page = fs.readFileSync("src/app/sets/[slug]/page.tsx", "utf8");
-  const i = (n: string) => { const at = page.indexOf(n, page.indexOf("return (")); assert.ok(at > 0, n); return at; };
-  const order = ["Full {s.name} card list with prices", "About {s.name} prices", "How to read {s.name} prices", "booster boxes and sealed</h2>", "<InlineAds"];
-  for (let k = 1; k < order.length; k++) assert.ok(i(order[k]) > i(order[k - 1]), `${order[k]} after ${order[k - 1]}`);
-  assert.match(page, /"@type": "CollectionPage"/);
+test("nothing priced: nothing said", () => {
+  const r = setReadout("New Set", [card("A", null), card("B", 99900)]);
+  assert.deepEqual(r, { about: [], facts: null, top: null, totalCents: 0 });
 });

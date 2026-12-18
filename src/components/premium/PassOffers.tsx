@@ -82,7 +82,7 @@ export function PassOffers({ heading = "Rather not subscribe? Buy a pass", bare 
     <>
       <ul className="grid gap-2">
         {passes.map((p) => (
-          <li key={p.kind} className="flex items-center justify-between gap-3 rounded-xl border border-ink-700 px-4 py-3">
+          <li key={p.kind} className="flex items-center justify-between gap-3 rounded-xl border border-line px-4 py-3">
             <span className="min-w-0">
               <span className="block font-semibold">{p.title}</span>
               <span className="block text-xs text-muted">
@@ -112,7 +112,7 @@ export function PassOffers({ heading = "Rather not subscribe? Buy a pass", bare 
   );
   if (bare) return <div data-pass-offers>{rows}</div>;
   return (
-    <div id="passes" className="border-t border-ink-700 px-6 py-5 sm:px-8" data-pass-offers>
+    <div id="passes" className="border-t border-line px-6 py-5 sm:px-8" data-pass-offers>
       <p className="text-sm font-semibold">{heading}</p>
       <p className="mb-3 mt-1 text-xs text-muted">Every Premium feature for a set time.</p>
       {rows}

@@ -63,7 +63,7 @@ export function MemberRewards({ token, helps = false }: { token: string; helps?:
   if (!me) return null;
   const pct = me.next ? Math.min(100, Math.round(((me.lifetime - me.level.min) / Math.max(1, me.next.min - me.level.min)) * 100)) : 100;
   return (
-    <section className="card-surface mt-4 p-5 sm:p-6" aria-labelledby="mr-h" id="rewards">
+    <section className="card mt-4 p-5 sm:p-6" aria-labelledby="mr-h" id="rewards">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="mr-h" className="font-display text-lg font-bold">Member rewards</h2>
         <span className="text-xs font-semibold text-muted">{me.level.name}</span>
@@ -74,7 +74,7 @@ export function MemberRewards({ token, helps = false }: { token: string; helps?:
           { v: String(me.streak), l: "day streak" },
           { v: `+${me.checkedInToday ? me.tomorrow : me.today}`, l: me.checkedInToday ? "tomorrow" : "today" },
         ].map((x) => (
-          <div key={x.l} className="rounded-lg border border-ink-700 p-2">
+          <div key={x.l} className="rounded-lg border border-line p-2">
             <div className="text-xl font-bold tabular-nums">{x.v}</div>
             <div className="text-[11px] text-muted">{x.l}</div>
           </div>
@@ -89,7 +89,7 @@ export function MemberRewards({ token, helps = false }: { token: string; helps?:
       </p>
       {me.next && (
         <div className="mt-3">
-          <div className="h-1.5 overflow-hidden rounded-full bg-ink-800" aria-hidden="true">
+          <div className="h-1.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
             <div className="h-full bg-brand" style={{ width: `${pct}%` }} />
           </div>
           <p className="mt-1 text-xs text-muted">{me.toNext} more lifetime points to {me.next.name}.</p>
@@ -97,7 +97,7 @@ export function MemberRewards({ token, helps = false }: { token: string; helps?:
       )}
       <ul className="mt-4 grid gap-2">
         {me.rewards.map((r) => (
-          <li key={r.key} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-ink-700 p-3">
+          <li key={r.key} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line p-3">
             <div className="min-w-0">
               <div className="text-sm font-semibold">{r.title}</div>
               <div className="text-xs text-muted">{r.points} points{!r.available && r.reason ? ` · ${r.reason}` : ""}</div>
@@ -108,7 +108,7 @@ export function MemberRewards({ token, helps = false }: { token: string; helps?:
           </li>
         ))}
       </ul>
-      <p role="status" aria-live="polite" className={`mt-2 text-sm ${msg?.ok ? "text-emerald-400" : "text-red-600"}`}>{msg?.text ?? ""}</p>
+      <p role="status" aria-live="polite" className={`mt-2 text-sm ${msg?.ok ? "text-open" : "text-red-600"}`}>{msg?.text ?? ""}</p>
       <p className="mt-2 text-[11px] text-muted">Points have no cash value and can&apos;t be bought. Spending them never changes giveaway entries.</p>
     </section>
   );

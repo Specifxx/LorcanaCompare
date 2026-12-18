@@ -1,8 +1,8 @@
+import { fitDescription } from "@/lib/seo-title";
 import type { Metadata } from "next";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
 import { StaticPage } from "@/components/StaticPage";
-import { fitDescription } from "@/lib/seo-title";
 import { FAMILY_SITES, sameSide } from "@/lib/family-network";
 
 // The one page that links the owner's other sites (2026-11-08, DECISIONS.md "Our sites"). The footer used to name the other

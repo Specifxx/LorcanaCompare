@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 let index: { hay: string[]; set: Set<string> }[] | null = null;
 function haystacks() {
   return (index ??= products().map((p) => {
-    const hay = tokens(`${p.name} ${setById(p.setId)?.name ?? ""} ${p.number ?? ""}`);
+    const hay = tokens(`${p.name} ${setById(p.setId)?.name ?? ""} ${setById(p.setId)?.code ?? ""} ${p.number ?? ""}`);
     return { hay, set: new Set(hay) };
   }));
 }
@@ -88,14 +88,14 @@ export function GET(req: Request) {
     });
   };
   run();
+  // Typo tolerance: nothing matched, so each word the catalogue does not know becomes its nearest known word ("Showing results for").
   let fixed: string | null = null;
-  // "lorcana booster box": the game's own name is on no product, so a word of it that stops every match is dropped.
+  // "gundam booster box": the game's own name is on no product, so a word of it that stops every match is dropped.
   const gameWords = new Set(tokens(`${SITE.game} ${SITE.gameShort}`));
   if (!scored.length && want.some((w) => gameWords.has(w)) && want.some((w) => !gameWords.has(w))) {
     want = want.filter((w) => !gameWords.has(w));
     run();
   }
-  // Typo tolerance: nothing matched, so each word the catalogue does not know becomes its nearest known word ("Showing results for").
   if (!scored.length && want.length && !idQ && kitHits(want, 1).length === 0) {
     const better = suggestWords(want, vocabulary(), knownWord);
     if (better) {

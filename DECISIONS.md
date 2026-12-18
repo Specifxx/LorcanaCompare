@@ -3345,3 +3345,19 @@ checkout would refuse never gets a checkout button: their plan reads "Your curre
 (an in-place Stripe update through the same route, never a second subscription), anything else opens billing. A pass holder,
 whom checkout accepts, keeps the ordinary buttons and the price-rise note; nobody already paying sees that note. Passes a member
 cannot buy show as prices only. `tests/premium-member-plans.test.ts`; RiftCompare DECISIONS.md, 2026-12-17.
+
+## 2026-12-18 — Dex / MTG engine look, and sealed only
+
+Owner, 18 Dec: "can we also switch lorcana compare, gundam compare to the dex/mtg engine pls - and see how it performs". Lorcana
+Compare leaves the shared card engine (Cyberpunk Compare, BandaiCompare) and takes Gundam Compare's Dex / MTG presentation, as Gundam
+did on 2026-11-04 and YGO on 2026-11-06: the engine's header, menus, cards, price rows and pages, copied from Gundam Compare `main`
+(3e5650e), with Lorcana's gold and amethyst tokens, its own ad architecture (`/api/rails`, GutterAds, InlineAds, PhoneTopAd, the dock),
+the takeover kit, Premium, sign-in, the case link and every money path (EPN customid, TCGplayer Impact tags) kept as they were.
+`engine.json`, `scripts/engine-sync.sh` and `scripts/engine-drift.ts` are gone: there is nothing to sync any more.
+- Sealed only (`SITE.sealedOnly`), like Gundam the same day: card pages took 48 of 290 buy clicks in 28 days (2 in the last 7), the
+  boxes and cases the rest. The import culls every card into `data/public/culled.json` (card slug -> set slug, "" for a set with no
+  page) and `/card/<card>` 301s to its set or `/sealed`. The card hubs, card tools and the card-chase guides 301 from
+  `next.config.js` (`RETIRED`, 27 rules in all). `/cards` stays as the noindex search page. `tests/sealed-only.test.ts`.
+- Prices go live without a release (MTG / Gundam's `live-data`: `scripts/publish-live-data.sh`, `/api/live-data`, the CDN tag `prices`).
+- Read: buy and paid clicks, earnings and Google clicks 7 and 14 days after the release against the 14 days before (baseline 28 days
+  to 17 Dec: sealed 226 buy clicks, cards 48, ~3,800 views).

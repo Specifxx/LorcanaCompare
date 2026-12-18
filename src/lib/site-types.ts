@@ -133,6 +133,8 @@ export interface SiteConfig {
     minPriceUsd: number;
     /** This site's share of the eBay app's daily Browse quota. */
     dailyBudget: number;
+    /** Of dailyBudget, the calls kept for model kits' eBay rows (kits only; unset elsewhere). */
+    kitCalls?: number;
     runHourUtc: number;
     /** Share of dailyBudget per eBay site (US, UK, AU, CA), summing to 1 or less. Default US 0.75, UK and AU
      *  0.125 each, no Canada. The US is always planned and run first, whatever share it is given. */
@@ -166,6 +168,10 @@ export interface SiteConfig {
    *  `keepCents`; sealed when any store has it, it is new or upcoming, or it is a priced box or case.
    *  Search demand always stays. Off when unset. */
   catalogFocus?: { minStores: number; keepListedCents: number; keepCents: number };
+  /** Sealed product only (YGO Compare 2026-11-06; Gundam and Lorcana Compare 2026-12-18, owner: "switch to the dex/mtg
+   *  engine"): the import keeps no single cards, every card URL 301s to its set (data/public/culled.json, lib/culled.ts)
+   *  or /sealed, and the card hubs and card tools are retired (next.config.js). */
+  sealedOnly?: boolean;
   /** Cards under this TCGplayer price (US cents) stay out of the sitemap but
    *  remain crawlable through set pages. Default 50. A new domain with tens of
    *  thousands of card URLs gets few of them crawled; this points Google at

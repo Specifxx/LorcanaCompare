@@ -15,7 +15,7 @@ export const post: Post = {
 <ul>
 <li>A booster pack of the newest set, {{card:706241}}: {{price:706241}}.</li>
 <li>Packs from recent sets are often cheaper still: {{card:690386}} ({{price:690386}}) or {{card:678167}} ({{price:678167}}).</li>
-<li>For a fan of one film, a single card of their favourite character is a lovely small present. Browse by film on our <a href="/cards/franchise">Lorcana cards by franchise</a> page.</li>
+<li>For a fan of one film, a single card of their favourite character is a lovely small present.</li>
 </ul>
 
 <h2>$40 to $110: a first deck or a gift set</h2>
@@ -43,7 +43,7 @@ export const post: Post = {
 <h2>Buying tips for the holidays</h2>
 <ol>
 <li><b>Order early.</b> The newest set's boxes and troves sell out in December, and prices rise when they do.</li>
-<li><b>Know what they play.</b> Lorcana decks use two of the six inks. Ask which they like, or pick a starter deck in their favourite characters' colours. Our <a href="/cards/ink">cards by ink</a> page shows all six.</li>
+<li><b>Know what they play.</b> Lorcana decks use two of the six inks. Ask which they like, or pick a starter deck in their favourite characters' colours.</li>
 <li><b>Outside the US?</b> Switch the market at the top of any page for stores in your country, in your currency.</li>
 </ol>
 `,

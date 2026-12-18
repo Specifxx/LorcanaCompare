@@ -15,7 +15,7 @@ export function AmazonPrice({ price, at, timeZone, zoneLabel, fallback = "See pr
   const when = new Date(at).toLocaleString("en-GB", { timeZone, day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   return (
     <span title={AMAZON_PRICE_DISCLAIMER}>
-      <span className="font-semibold text-fg">{price}</span>
+      <span className="font-semibold text-ink">{price}</span>
       <span className="block text-[10px] text-muted">as of {when} {zoneLabel}*</span>
     </span>
   );

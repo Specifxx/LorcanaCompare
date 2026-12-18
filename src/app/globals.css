@@ -2,150 +2,368 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Theme variables (--c-*) are written by app/layout.tsx from SITE.theme for
-   the dark default; the light theme and Halloween override them here. */
-:root[data-theme="light"] {
-  --c-ink-950: 255 255 255;
-  --c-ink-900: 248 249 252;
-  --c-ink-850: 241 243 248;
-  --c-ink-800: 230 233 241;
-  --c-ink-700: 210 215 228;
-  --c-ink-600: 180 187 205;
-  --c-fg: 17 20 36;
-  --c-muted: 82 90 112;
-  --page-bg: #f4f5fa;
-  /* Money on white (2026-11-14): the dark theme's bright greens and pink read 1.9 to 3.3:1 here. */
-  --c-up: 21 128 61;
-  --c-down: 190 18 60;
-  --c-buy-text: 21 128 61;
+/* The Dex / MTG Compare engine's design system (owner, 2026-11-04: Gundam Compare
+   moves onto the same engine as DexCompare and MTG Compare, as WargameCompare did
+   on 2026-11-03): one set of tokens, light and dark, read by tailwind.config.ts.
+   Only the brand accent is this site's: Lorcana Compare's gold, amethyst for highlights
+   (src/site.config.ts keeps the hex for the icon and share images; Lorcana moved onto
+   this engine 2026-12-18). Dark is the default
+   (lib/theme.ts THEME_BOOT_SCRIPT), decided before first paint from the visitor's
+   saved choice, so one CDN copy of each page serves everyone. */
+:root {
+  /* The light theme: cool armour white, federation blue for what is pressed, the chest's red and the yellow of a vent as
+     highlights only (the lively look, 2026-11-26). */
+  --bg: 247 246 242;
+  --surface: 255 255 255;
+  --raised: 242 241 236;
+  --line: 226 224 217;
+  --ink: 17 18 22;
+  --muted: 88 91 101;
+  --faint: 104 107 117; /* 5.3:1 on --bg, 5.9:1 on --surface (WCAG AA for small text) */
+  --brand: 150 102 18; /* Lorcana gold, deepened for a light page (#966612); white on it is 4.7:1 */
+  --brand-ink: 255 255 255;
+  --brand-soft: 250 239 210;
+  --brand-strong: 112 74 8; /* brand as TEXT on --brand-soft and on --surface: chips and .btn-soft */
+  --accent: 112 72 232; /* amethyst: highlights only */
+  --spark: 112 72 232;
+  --amber: 190 132 0; /* as a line or a small fill on a light page: never text */
+  --glow: 217 164 65; /* the gold that lights the page's ground */
+  --open: 20 118 56; /* 5.0:1 on --open-soft, 5.7:1 on --surface: the 12px stock pill is AA */
+  --open-soft: 226 245 232;
+  --sold: 92 102 126;
+  --sold-soft: 235 238 244;
+  --stale: 143 88 0;
+  --stale-soft: 253 243 219;
+  --pre: 88 76 214;
+  --pre-soft: 236 234 252;
+  --up: 20 118 56;
+  --down: 196 40 70;
+  --ad: 240 244 253; /* sponsored units: a cool tint no store row or product card uses */
+  --ad-line: 116 126 150;
+  --shadow: 16 28 64;
+  --wordmark: linear-gradient(180deg, #b07d1f 0%, #966612 60%, #7a520c 100%);
+  /* The light a headline's key word is written in. */
+  --lit: linear-gradient(100deg, #7a520c 0%, #966612 28%, #c48f2a 50%, #966612 72%, #7a520c 100%);
+  /* The sticky header's height: sticky offsets (top-[var(--hdr)]) and anchor jumps (scroll-padding-top below) follow it. */
+  --hdr: 60px;
+  color-scheme: light;
 }
-/* The money colours on the dark theme (tailwind.config.ts reads them as up, down and buy-400). */
-:root { --c-up: 63 185 80; --c-down: 240 80 110; --c-buy-text: 52 209 126; }
 
-html { background: var(--page-bg); color: rgb(var(--c-fg)); scroll-behavior: smooth; }
-/* overflow-x: clip (not hidden, so position: sticky keeps working): an element wider than the screen is clipped instead of
-   laying the whole page out wider and zoomed out, with a sideways scroll into dead space (2026-11-03 phone audit). */
-body { background: var(--page-bg); min-height: 100vh; overflow-x: clip; }
-
-/* The left navigation rail (components/SideNav.tsx) from lg (1024px) up: the
-   header, main and footer keep this much room on the left. 0 below lg, where
-   the header carries the navigation. tests/sidenav.test.ts pins the width. */
-:root { --sidenav-w: 0px; }
-.sidenav-scroll { scrollbar-width: thin; scrollbar-color: rgb(var(--c-ink-700)) transparent; }
-
-.wordmark {
-  background: var(--wordmark);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  letter-spacing: 0.02em;
+@media (min-width: 1024px) {
+  :root {
+    --hdr: 64px;
+  }
 }
 
-.card-surface { @apply rounded-2xl border border-ink-700/60 bg-ink-900 shadow-[0_1px_0_rgb(255_255_255/0.03)_inset]; }
-/* Buttons (2026-11-14): at least 40px tall for a thumb, a press that gives a little, and words that read on their fill in
-   both themes. Motion is transform and colour only, 150ms, and none for reduced motion. */
-.btn { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition duration-150 active:scale-[0.97]; }
-.btn-primary { @apply btn bg-brand text-onbrand hover:brightness-110; }
-/* TCGplayer\'s button (owner, 2026-11-12): blue. */
-.btn-tcg { @apply btn bg-[#1d4ed8] text-white hover:bg-[#2563eb]; }
-/* Green is money; its words are near-black, which reads 5.8:1 on the green where white read 3.2:1. */
-.btn-buy { @apply btn bg-buy text-[#03160b] hover:bg-[#27b866] px-3 py-1.5; }
-/* Amazon's button (owner, 2026-11-18): a calm amber with near-black words (9:1) in both themes, so it never reads as the site's own buy button or as eBay's or TCGplayer's. */
-.btn-amazon { @apply btn border border-[#B7791F] bg-[#F5A524] text-[#111111] hover:bg-[#DC8A0B]; }
-.btn-ghost { @apply btn border border-ink-700 text-fg hover:border-ink-600 hover:bg-ink-800; }
-@media (prefers-reduced-motion: reduce) { .btn { @apply active:scale-100; } }
-.chip { @apply inline-flex items-center rounded-full border border-ink-700 px-2.5 py-0.5 text-xs text-muted; }
-.link { @apply text-brand-400 underline-offset-[3px] hover:underline; }
+/* The dark theme, the default: a cockpit in deep space. A deep navy page (never flat black), armour white for words,
+   federation blue for what is pressed and what glows, red and yellow sparingly. Until 2026-11-26 the page was a neutral
+   near-black with one blue; the owner: "so dull". */
+:root:not([data-theme="light"]) {
+  --bg: 9 10 12;
+  --surface: 17 18 21;
+  --raised: 24 26 30;
+  --line: 38 40 46;
+  --ink: 237 237 239;
+  --muted: 156 159 168;
+  --faint: 128 131 141; /* 6.3:1 on --bg, 5.8:1 on --surface */
+  --brand: 217 164 65; /* #d9a441, Lorcana gold: 8.9:1 on --bg */
+  --brand-ink: 26 18 4;
+  --brand-soft: 58 44 16;
+  --brand-strong: 240 196 106; /* on --brand-soft and on --surface */
+  --accent: 160 132 255; /* amethyst */
+  --spark: 160 132 255;
+  --amber: 255 208 74;
+  --glow: 139 92 246;
+  --open: 74 206 120;
+  --open-soft: 16 46 36;
+  --sold: 146 157 184;
+  --sold-soft: 30 39 66;
+  --stale: 240 180 60;
+  --stale-soft: 52 40 14;
+  --pre: 166 156 255;
+  --pre-soft: 36 34 84;
+  --up: 74 206 120;
+  --down: 255 112 140;
+  --ad: 16 25 52;
+  --ad-line: 112 128 168;
+  --shadow: 0 0 0;
+  --wordmark: linear-gradient(180deg, #f6dc9a 0%, #d9a441 55%, #b07d1f 100%);
+  --lit: linear-gradient(100deg, #fff4d6 0%, #f0c46a 22%, #d9a441 46%, #fff1cc 62%, #f0c46a 82%, #fff4d6 100%);
+  color-scheme: dark;
+}
 
-/* One focus ring everywhere a keyboard lands: the brand as text colour, which reads on both themes. */
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid rgb(var(--c-brand-light));
+/* The old names (--c-*), for the few places that still read a raw variable
+   (HeroSparks reads the palette for its canvas). Aliases of the tokens above. */
+:root {
+  --c-brand: var(--brand);
+  --c-brand-light: var(--brand-strong);
+  --c-brand-dark: var(--brand);
+  --c-accent: var(--accent);
+  --c-ink-950: var(--bg);
+  --c-ink-900: var(--surface);
+  --c-ink-850: var(--raised);
+  --c-ink-800: var(--line);
+  --c-ink-700: var(--line);
+  --c-ink-600: var(--faint);
+  --c-fg: var(--ink);
+  --c-muted: var(--muted);
+}
+
+html {
+  /* The body's overflow:clip below belongs to the viewport and does not stop a phone laying the page out wider than the
+     screen (402px on 390, found by the QA guard 2026-12-02): clip the root as well. */
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  /* An in-page link (#prices) or a focused element lands below the sticky header, not under it. */
+  scroll-padding-top: calc(var(--hdr) + 8px);
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-bg text-ink antialiased;
+  font-feature-settings: "ss01", "cv11";
+  /* A safety net for phones: an element wider than the screen is clipped instead of laying the whole page out wider and
+     zoomed out, with a sideways scroll into dead space (2026-11-03 phone audit). `clip`, not `hidden`, so sticky keeps working. */
+  overflow-x: clip;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A row that may scroll sideways on a phone without drawing a scrollbar (the price table's market buttons). */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--brand));
   outline-offset: 2px;
+  border-radius: 6px;
 }
-/* Prices line up: every number in a table, and every price in a tile, takes the same width per digit. */
-table, .tile-grid, .tabular { font-variant-numeric: tabular-nums; }
 
-/* ── Page header (2026-11-14): every page below the home page opens the same way: breadcrumb, a kicker if it has one,
-   the title, one line under it, then its key facts. The section titles are the home page's. ── */
-.page-head { @apply mb-8 max-w-3xl; }
-.page-kicker { @apply text-xs font-semibold uppercase tracking-wider text-brand-400; }
-.page-title { @apply font-display text-3xl font-black leading-[1.15] tracking-tight sm:text-4xl; text-wrap: balance; }
-.page-lede { @apply mt-3 max-w-2xl text-base leading-relaxed text-muted sm:text-lg; text-wrap: pretty; }
-.page-facts { @apply mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted; }
-.sec-title { @apply font-display text-xl font-black tracking-tight sm:text-2xl; }
+h1, h2, h3 { letter-spacing: -0.01em; }
 
-/* ── Article text (guides, posts, about, stores): a readable measure (~65 characters), one heading scale, room
-   between paragraphs, quiet list markers, and tables that scroll inside their own box on a phone. ── */
-.prose-site { @apply text-[1.0625rem] leading-[1.7]; }
-.prose-site > :is(p, ul, ol, h2, h3, blockquote), .prose-site section > :is(p, ul, ol, h2, h3) { max-width: 65ch; }
-.prose-site h2 { @apply mb-3 mt-10 font-display text-[1.4rem] font-black leading-tight tracking-tight sm:text-2xl; }
-.prose-site h3 { @apply mb-2 mt-7 text-lg font-bold leading-snug; }
-.prose-site > :is(h2, h3):first-child { @apply mt-0; }
-.prose-site p { @apply my-4 text-fg/90; }
-.prose-site :is(ul, ol) { @apply my-4 space-y-2 pl-6 text-fg/90; }
-.prose-site ul { @apply list-disc; }
-.prose-site ol { @apply list-decimal; }
-.prose-site li { @apply pl-1; }
-.prose-site li::marker { color: rgb(var(--c-muted)); }
-.prose-site :is(b, strong) { @apply font-semibold text-fg; }
-.prose-site a { @apply text-brand-400 underline decoration-brand-400/40 decoration-1 underline-offset-[3px] transition-colors hover:decoration-brand-400; }
-.prose-site blockquote { @apply my-6 rounded-r-xl border-l-2 border-ink-600 bg-ink-900 px-4 py-3 text-fg/90; }
-.prose-site table { @apply my-6 w-full text-[0.9375rem] leading-snug; }
-.prose-site thead th { @apply border-b border-ink-700 bg-ink-850 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted; }
-.prose-site tbody td { @apply border-b border-ink-800 px-3 py-2.5 align-top; }
-.prose-site tbody tr:last-child td { @apply border-b-0; }
-.prose-site table { @apply overflow-hidden rounded-xl border border-ink-700/60; border-collapse: separate; border-spacing: 0; }
-/* On a phone a table keeps its columns and scrolls sideways in its own box, instead of folding a card name onto five lines. */
-@media (max-width: 639px) {
-  .prose-site table { display: block; width: max-content; max-width: 100%; overflow-x: auto; }
-  /* Three columns or more keep each cell on one line; a two-column table wraps and fits the screen instead of
-     hiding the end of its price off the edge (2026-11-14 review). */
-  .prose-site tr:has(> :nth-child(3)) > :is(th, td) { white-space: nowrap; }
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-page px-4 sm:px-6;
+  }
+  .card {
+    @apply rounded-xl border border-line bg-surface shadow-card;
+  }
+  /* The old name for a card (72 files still use it): the same surface. */
+  .card-surface {
+    @apply rounded-xl border border-line bg-surface shadow-card;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-brand text-brand-ink hover:brightness-110;
+  }
+  /* TCGplayer\'s button (owner, 2026-11-12): blue. */
+  .btn-tcg {
+    @apply btn bg-[#1d4ed8] text-white hover:bg-[#2563eb];
+  }
+  .btn-ghost {
+    @apply btn border border-line bg-surface text-ink hover:bg-raised;
+  }
+  /* A secondary action that is still a buy action (an in-stock store that is not the cheapest). */
+  .btn-soft {
+    @apply btn border border-line bg-raised text-ink hover:border-ink/40; /* calm palette, 2026-11-12: neutral, so a table has one coloured button */
+  }
+  /* The buy button (the old name, kept): the money green, written in the surface colour.
+     White on the light theme's dark green (5.7:1); on the dark theme's bright green, the default, white read 2.0:1, so the
+     words are the dark surface there (8.8:1). tests/contrast.test.ts measures every filled control from the tokens. */
+  .btn-buy {
+    @apply btn bg-open px-3 py-1.5 text-surface hover:brightness-110;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:border-ink/30;
+  }
+  .chip-on {
+    @apply border-ink bg-ink text-surface hover:border-ink;
+  }
+  /* A small tag beside a name (rarity, printing, set): the old .chip, renamed so it never passes for a nav chip. */
+  .tag {
+    @apply inline-flex items-center rounded-full border border-line px-2.5 py-0.5 text-xs text-muted;
+  }
+  /* A sponsored unit: dashed, cool-tinted, always with an .ad-pill. Never a card, never a row. */
+  .promo-box {
+    @apply rounded-xl border border-dashed border-ad-line bg-ad;
+  }
+  /* An ad's own button: eBay's button blue, never the site's own .btn-primary. */
+  /* eBay's own blue on eBay's button again (owner, 2026-11-19: "our eBay clicks have still stagnated … I really need to increase it").
+     The calm palette (2026-11-12) made it ink; eBay buy clicks then fell 31-60% across Dex, Rift and OP while TCGplayer, which kept
+     its blue, rose. White ink on #3665f3 is 4.9:1, fixed in both themes. */
+  .btn-ad {
+    @apply btn border border-transparent bg-[#3665f3] text-[#ffffff] hover:bg-[#2a50c8];
+  }
+  /* Amazon's button (owner, 2026-11-18): a calm amber with near-black words (9:1) in both themes, so it never reads as the site's own buy button or as eBay's or TCGplayer's. */
+  .btn-amazon {
+    @apply btn border border-[#B7791F] bg-[#F5A524] text-[#111111] hover:bg-[#DC8A0B];
+  }
+  .ad-chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-dashed border-ad-line bg-surface px-3 py-1 text-xs font-medium text-ink transition-colors hover:border-ink;
+  }
+  .ad-pill {
+    @apply inline-flex shrink-0 items-center rounded border border-ad-line px-1.5 text-xs font-bold leading-[18px] text-muted;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.12em] text-muted;
+  }
+  /* What a product photo sits on: white, rounded, a hairline ring; in dark mode the plate stays light. */
+  .plate {
+    @apply isolate overflow-hidden rounded-lg bg-white ring-1 ring-line;
+  }
+  :root:not([data-theme="light"]) .plate {
+    background-color: #f3f3f1;
+  }
+  .scroller {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-block: 4px;
+    margin-block: -4px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+  }
+  .scroller::-webkit-scrollbar {
+    display: none;
+  }
+  .scroller > * {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  .link {
+    @apply font-medium text-brand hover:underline;
+  }
+  .wordmark {
+    background: var(--wordmark);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: 0.02em;
+  }
+  /* Article typography (2026-11-14): one measure (~68 characters) for running text, a heading scale that follows the home
+     page's section titles, ink-soft body text, lists with quiet markers, and tables that scroll inside their own box
+     (lib/post-render.ts wraps each table in .table-scroll) instead of squeezing a phone's column. */
+  .prose-site { @apply text-ink/80; }
+  .prose-site > :first-child { @apply mt-0; }
+  .prose-site h2 { @apply mb-3 mt-10 scroll-mt-24 font-display text-[22px] font-bold leading-tight text-ink sm:text-2xl; }
+  .prose-site h3 { @apply mb-2 mt-7 text-lg font-semibold leading-snug text-ink; }
+  .prose-site p { @apply my-4 max-w-[68ch] leading-7; }
+  .prose-site ul { @apply my-4 max-w-[68ch] list-disc space-y-1.5 pl-6 leading-7; }
+  .prose-site ol { @apply my-4 max-w-[68ch] list-decimal space-y-1.5 pl-6 leading-7; }
+  .prose-site li::marker { @apply text-faint; }
+  .prose-site b, .prose-site strong { @apply font-semibold text-ink; }
+  .prose-site a { @apply font-medium text-brand underline decoration-brand/40 underline-offset-2 transition-colors hover:decoration-brand; }
+  .prose-site table { @apply my-4 w-full text-sm; font-variant-numeric: tabular-nums; }
+  .prose-site th { @apply border-b border-line py-2 pr-3 text-left text-xs font-semibold uppercase tracking-wide text-muted; }
+  .prose-site td { @apply border-b border-line py-2.5 pr-3 align-top; }
+  .prose-site tr:last-child td { @apply border-b-0; }
+  .prose-site .table-scroll { @apply my-6 overflow-x-auto rounded-xl border border-line bg-surface; }
+  .prose-site .table-scroll table { @apply my-0; min-width: 34rem; }
+  .prose-site .table-scroll th:first-child, .prose-site .table-scroll td:first-child { @apply pl-4; }
+  .prose-site .table-scroll th { @apply bg-raised; }
+  /* A list of stores (/stores): name and count on one row each, two columns from sm, no bullets. */
+  .prose-site ul.store-list { @apply my-4 grid max-w-none list-none gap-x-8 space-y-0 pl-0 sm:grid-cols-2; }
+  .prose-site ul.store-list > li { @apply flex min-h-11 items-baseline justify-between gap-3 border-b border-line py-2.5; }
+  .prose-site ul.store-list a { @apply min-w-0 text-ink no-underline hover:text-brand hover:underline; }
+  .prose-site ul.store-list span { @apply shrink-0 text-right text-sm tabular-nums text-muted; }
 }
+
+/* A product page's prose (text-sm): its heading matches the page's other section titles. An attribute selector, because a
+   rule that names the .text-sm class would make every `@apply text-sm` above circular. */
+.prose-site[class~="text-sm"] h2 { margin-top: 0; font-size: 1.25rem; line-height: 1.75rem; }
+.prose-site[class~="text-sm"] p { line-height: 1.5rem; }
+
+/* ── The shell (components/Header.tsx, MobileMenu.tsx, Section.tsx) ─────────────────────────────────────────────── */
+
+/* The header's search box (components/SearchBox.tsx) fits its one row: a 44px target below lg (40px from lg), and 16px text on
+   a phone, where anything smaller makes iOS zoom the page on focus. */
+.hdr-search form[role="search"] {
+  min-height: 2.75rem;
+}
+@media (max-width: 639.98px) {
+  .hdr-search input {
+    font-size: 16px;
+  }
+}
+@media (min-width: 1024px) {
+  .hdr-search form[role="search"] {
+    min-height: 2.5rem;
+  }
+}
+
+/* The phone menu: a native modal <dialog> drawn as a sheet from the top. */
+.menu-sheet[open] {
+  animation: menu-sheet-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.menu-sheet::backdrop {
+  background: rgb(4 8 20 / 0.55);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+@keyframes menu-sheet-in {
+  from {
+    transform: translateY(-16px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-sheet[open] {
+    animation: none;
+  }
+}
+html:has(.menu-sheet[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* A product card's body is a size container: on a card too narrow for "In stock · 12 stores" the pill drops the unit. */
+.card-body {
+  container-type: inline-size;
+}
+@container (max-width: 127.98px) {
+  .stock-unit {
+    display: none;
+  }
+}
+
+/* ThemeToggle: the icon for the theme you would switch TO. */
+.theme-icon-dark { display: none; }
+:root[data-theme="light"] .theme-icon-dark { display: block; }
+:root[data-theme="light"] .theme-icon-light { display: none; }
 
 /* ── The homepage hero (app/page.tsx, components/HeroSparks.tsx) ──────────────
-   Centred, like RiftCompare's: a soft glow of the brand colour behind the
-   headline and a canvas of drifting motes that part around the pointer and
-   burst where it clicks (owner, 2026-11-03: "your cursor movement can make it
-   really cool, or you click somewhere and it sparks"). The canvas is
-   decoration under the content; reduced motion stills it. */
+   The engine's band (a surface with a hairline under it) with a soft glow of the
+   brand colour behind the headline and the canvas of drifting motes that part
+   around the pointer (HeroSparks; also on DexCompare and OP Compare). The canvas
+   is decoration under the content; reduced motion stills it. */
 .hero-band {
   background:
-    radial-gradient(60rem 24rem at 50% -30%, rgb(var(--c-brand) / 0.28), transparent 60%),
-    radial-gradient(30rem 16rem at 10% 110%, rgb(var(--c-accent) / 0.12), transparent 60%),
-    radial-gradient(30rem 16rem at 90% 110%, rgb(var(--c-brand) / 0.14), transparent 60%);
+    radial-gradient(60rem 24rem at 50% -30%, rgb(var(--brand) / 0.22), transparent 60%),
+    radial-gradient(30rem 16rem at 10% 110%, rgb(var(--accent) / 0.08), transparent 60%),
+    radial-gradient(30rem 16rem at 90% 110%, rgb(var(--brand) / 0.1), transparent 60%),
+    rgb(var(--surface));
 }
-/* The content sits above the canvas; the two absolute layers (the Christmas
-   set and the creators bubble in the corner) keep their own position. */
-.hero-band > :not(.hero-sparks):not(.hero-corner):not(.hero-art) { position: relative; z-index: 1; }
+.hero-band > :not(.hero-sparks):not(.hero-corner):not(.hud) { position: relative; z-index: 1; }
 @media (min-width: 640px) {
   .hero-band > .hero-corner { position: absolute; }
 }
-/* Full-bleed (owner, 2026-11-03: "everything should be fill"): the band runs
-   from the rail to the window's right edge, out of the page container, and is
-   tall enough to fill the first screen under the header on a laptop. The
-   container is centred in the column beside the rail, so half the rail's
-   width comes off each margin (the 50% is the content box, which the
-   container's own padding has already narrowed by the same amount). */
-.hero-bleed {
-  margin-left: calc(50% - 50vw + var(--sidenav-w) / 2);
-  margin-right: calc(50% - 50vw + var(--sidenav-w) / 2);
-}
-@media (min-width: 1024px) {
-  .hero-bleed { min-height: calc(100svh - 8rem); }
-}
 .hero-sparks { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.hero-glow { text-shadow: 0 0 40px rgb(var(--c-brand) / 0.35); letter-spacing: -0.02em; }
-h1, h2, h3 { letter-spacing: -0.01em; }
+.hero-glow { text-shadow: 0 0 40px rgb(var(--brand) / 0.25); letter-spacing: -0.02em; }
 
 /* ── Scroll motion ──────────────────────────────────────────────────────────
-   Scroll-driven, never scroll-triggered: a section eases up into place as it
-   enters the screen, driven by the scroll position itself (CSS view
-   timelines), so there is no script per frame and nothing to lag behind a
-   fling. Transform only, never opacity, so no content is ever hidden from a
-   crawler or a browser without view timelines; reduced motion gets none.
-     .sd          the block eases up as it enters;
-     .sd-stagger  its direct children follow one another in. */
+   Scroll-driven, never scroll-triggered (CSS view timelines): transform only,
+   never opacity, so nothing is hidden from a crawler; reduced motion gets none. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .sd, .sd-stagger { view-timeline-name: --sd; }
@@ -164,19 +382,15 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 /* ── Halloween (lib/season.ts; until 31 October, visitor's local time) ────── */
 .season-only { display: none; }
 :root[data-season="halloween"] .season-only { display: block; }
-:root[data-season="halloween"]:not([data-theme="light"]) {
-  --page-bg: #0d0716;
-  --c-ink-950: 10 5 20;
-  --c-ink-900: 20 10 34;
-  --c-ink-850: 28 14 46;
-  --c-ink-800: 38 20 60;
-  --c-ink-700: 66 36 98;
-  --c-accent: 255 122 26;
+:root[data-season="halloween"] {
+  --accent: 255 122 26;
+  --spark: 255 122 26;
 }
 :root[data-season="halloween"] .hero-band {
   background:
-    radial-gradient(60rem 20rem at 80% -10%, rgba(255, 122, 26, 0.25), transparent 60%),
-    radial-gradient(40rem 18rem at 10% 110%, rgba(124, 58, 237, 0.3), transparent 60%);
+    radial-gradient(60rem 20rem at 80% -10%, rgba(255, 122, 26, 0.22), transparent 60%),
+    radial-gradient(40rem 18rem at 10% 110%, rgba(124, 58, 237, 0.25), transparent 60%),
+    rgb(var(--surface));
 }
 .bat { position: absolute; width: 28px; height: 14px; opacity: 0.7; animation: bat-fly 14s linear infinite; }
 @keyframes bat-fly {
@@ -186,10 +400,9 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 }
 @media (prefers-reduced-motion: reduce) { .bat { animation: none; display: none; } }
 
-
 /* Quick view (components/QuickView.tsx): opens at once, prices shimmer in. */
 .qv-shimmer {
-  background: linear-gradient(90deg, rgb(var(--c-ink-850)) 0%, rgb(var(--c-ink-700)) 50%, rgb(var(--c-ink-850)) 100%);
+  background: linear-gradient(90deg, rgb(var(--raised)) 0%, rgb(var(--line)) 50%, rgb(var(--raised)) 100%);
   background-size: 200% 100%;
   animation: qv-shimmer 1.1s linear infinite;
 }
@@ -273,10 +486,10 @@ h1, h2, h3 { letter-spacing: -0.01em; }
   min-width: 0;
   align-items: center;
   gap: 0.7rem;
-  border: 1px solid rgb(var(--c-ink-700));
+  border: 1px solid rgb(var(--line));
   border-left: 3px solid rgb(var(--xmas-red));
   border-radius: 0.75rem;
-  background: rgb(var(--c-ink-900));
+  background: rgb(var(--surface));
   padding: 0.6rem 0.9rem;
   color: inherit;
   line-height: 1.3;
@@ -361,45 +574,47 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 
 /* The beta forum (src/components/forum/forum.css) in this site's colours. */
 .fm {
-  --fm-card: rgb(var(--c-ink-900));
-  --fm-sunk: rgb(var(--c-ink-950));
-  --fm-line: rgb(var(--c-ink-700) / 0.6);
-  --fm-ink: rgb(var(--c-fg));
-  --fm-muted: rgb(var(--c-muted));
-  --fm-accent: rgb(var(--c-brand));
-  --fm-on-accent: rgb(var(--c-ink-950));
-  --fm-accent-soft: rgb(var(--c-brand) / 0.14);
-  --fm-radius: 12px;
+  --fm-card: rgb(var(--surface));
+  --fm-sunk: rgb(var(--raised));
+  --fm-line: rgb(var(--line));
+  --fm-ink: rgb(var(--ink));
+  --fm-muted: rgb(var(--muted));
+  --fm-accent: rgb(var(--brand));
+  --fm-on-accent: rgb(var(--brand-ink));
+  --fm-accent-soft: rgb(var(--brand-soft));
+  --fm-radius: 14px;
+  --fm-head: var(--font-display), var(--font-sans), system-ui, sans-serif;
 }
 
 /* Rate us card and "What people say" (components/site-reviews): drawn in the site's own theme, light and dark. */
 :root {
-  --srv-bg: rgb(var(--c-ink-900));
-  --srv-fg: rgb(var(--c-fg));
-  --srv-muted: rgb(var(--c-muted));
-  --srv-line: rgb(var(--c-ink-700));
-  --srv-accent: rgb(var(--c-accent));
-  --srv-accent-fg: rgb(var(--c-ink-950));
-  --srv-field: rgb(var(--c-ink-950));
+  --srv-bg: rgb(var(--surface));
+  --srv-fg: rgb(var(--ink));
+  --srv-muted: rgb(var(--muted));
+  --srv-line: rgb(var(--line));
+  --srv-accent: rgb(var(--brand));
+  --srv-accent-fg: rgb(var(--brand-ink));
+  --srv-field: rgb(var(--raised));
 }
+
 /* Multi-game sites (SITE.lines): the game tiles, hub header and set chips, each in its game's colour (--game). */
 .game-tile {
   display: block;
+  position: relative;
+  overflow: hidden;
   border-radius: 14px;
-  border: 1px solid rgb(var(--c-ink-700) / 0.6);
-  border-top: 4px solid var(--game, rgb(var(--c-brand)));
-  background: rgb(var(--c-ink-900));
+  border: 1px solid rgb(var(--line));
+  border-top: 4px solid var(--game, rgb(var(--brand)));
+  background: rgb(var(--surface));
   padding: 16px;
   transition: transform 0.15s ease, border-color 0.15s ease;
 }
-.game-tile:hover { border-color: var(--game, rgb(var(--c-brand))); transform: translateY(-2px); }
-.game-tile-name { display: block; font-family: var(--font-display, inherit); font-size: 1.25rem; font-weight: 900; color: var(--game, rgb(var(--c-brand))); }
-.game-hero { border-left: 4px solid var(--game, rgb(var(--c-brand))); padding-left: 16px; margin-top: 8px; }
-.game-chip { display: inline-block; border-radius: 999px; padding: 1px 8px; font-weight: 700; color: rgb(var(--c-ink-950)); background: var(--game, rgb(var(--c-brand))); }
-.game-tile { position: relative; overflow: hidden; }
-.game-tile-stats > span { border-radius: 999px; border: 1px solid rgb(var(--c-ink-700)); padding: 1px 8px; }
-.game-tile-go { color: var(--game, rgb(var(--c-brand))); }
-/* The fan of a game's top three cards, top right of its tile; text keeps clear of it. */
+.game-tile:hover { border-color: var(--game, rgb(var(--brand))); transform: translateY(-2px); }
+.game-tile-name { display: block; font-family: var(--font-display, inherit); font-size: 1.25rem; font-weight: 800; color: var(--game, rgb(var(--brand))); }
+.game-hero { border-left: 4px solid var(--game, rgb(var(--brand))); padding-left: 16px; margin-top: 8px; }
+.game-chip { display: inline-block; border-radius: 999px; padding: 1px 8px; font-weight: 700; color: rgb(var(--brand-ink)); background: var(--game, rgb(var(--brand))); }
+.game-tile-stats > span { border-radius: 999px; border: 1px solid rgb(var(--line)); padding: 1px 8px; }
+.game-tile-go { color: var(--game, rgb(var(--brand))); }
 .game-fan { position: absolute; top: 14px; right: 10px; width: 132px; height: 120px; pointer-events: none; }
 .game-fan-card { position: absolute; top: 0; width: 70px; height: auto; border-radius: 5px; box-shadow: 0 6px 16px rgb(0 0 0 / 0.35); transition: transform 0.2s ease; }
 .game-fan-0 { right: 44px; transform: rotate(-12deg); }
@@ -412,73 +627,97 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 @media (max-width: 480px) { .game-fan { width: 96px; height: 90px; top: 12px; right: 8px; } .game-fan-card { width: 52px; } .game-fan-0 { right: 32px; } .game-fan-1 { right: 16px; } .game-tile-name, .game-tile-blurb { padding-right: 100px; } }
 @media (prefers-reduced-motion: reduce) { .game-tile { transition: none; } .game-tile:hover { transform: none; } .game-fan-card { transition: none; } }
 
-/* ── Tile grids (the side rails that once narrowed the column are gone, owner 2026-11-13) ──
-   Five across while the column is under ~880px, six from 1440px. --hdr is the sticky header's height. */
-:root { --hdr: 55px; }
+
+/* ── The full-width layout and the featured-product hero (owner, 2026-11-08: "how they feature some products on the hero and how it
+   uses the full screen", KaeYoung and ScentCompare's) ─────────────────────────────────────────────────────────────────────────────
+   From 1280px the shell runs the full width of the window (the side rails are gone, owner 2026-11-13). Margins, not a max-width of 100vw - 272px: 100vw counts a desktop scrollbar, which would push
+   the shell under a rail. The header keeps its full width (its own xl:max-w-shell is a different class). */
 @media (min-width: 1280px) {
-  /* Tile grids: five across while the column is under ~880px, six from 1440px. */
-  .tile-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .max-w-shell {
+    max-width: none;
+    width: auto;
+    margin-left: 0;
+    margin-right: 0;
+  }
 }
-@media (min-width: 1440px) {
-  .tile-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+/* The hero's stat line, as chips. */
+.hero-stat {
+  @apply inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-sm text-muted;
 }
-.pick-scroll { scrollbar-width: thin; scrollbar-color: rgb(var(--c-ink-700)) transparent; }
+.hero-stat b {
+  @apply font-bold text-ink;
+}
+/* A featured product card (components/home/HeroCards.tsx): photo on the plate, then type, name, price and stores. */
+.hc-card {
+  @apply card flex h-full flex-col overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-lift;
+}
+.hc-art {
+  @apply relative flex aspect-square items-center justify-center rounded-none ring-0;
+}
+.hc-save {
+  @apply absolute left-2 top-2 rounded-full bg-open-soft px-2 py-0.5 text-xs font-bold text-open;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hc-card { transition: none; }
+  .hc-card:hover { transform: none; }
+}
 
 /* A sideways scroller is the containing block of what it holds (2026-11-13). Visually hidden labels (`sr-only`, position
    absolute) inside a tile strip were laid out at their static place far to the right of an unpositioned scroller, outside
    its clip, so a 390px phone page measured 650-960px wide: the page slid sideways and sticky bars sat off screen. With the
    scroller positioned, its own overflow clips them. :where() keeps it at zero specificity, so `sticky`/`fixed`/`absolute`
    utilities on the same element still win. Pinned by tests/scroller-clip.test.ts. */
-:where(.scroller, .overflow-x-auto, .overflow-x-scroll, .ex-scroll, .pick-scroll) {
+:where(.scroller, .overflow-x-auto, .overflow-x-scroll, .ex-scroll, .promo-scroll) {
   position: relative;
 }
 
-/* The stores page's lists (2026-11-14): two columns from a tablet, store names as quiet links, the count in small grey
-   type, so 500 stores read as a directory rather than a wall of underlines. */
-.prose-site ul.store-list { @apply list-none space-y-0 pl-0 sm:columns-2 sm:gap-8; max-width: none; }
-.prose-site ul.store-list > li { @apply break-inside-avoid border-b border-ink-800/70 py-2 pl-0 text-[0.9375rem] leading-snug; }
-.prose-site ul.store-list a { @apply font-medium text-fg no-underline hover:text-brand-400 hover:underline; }
-.prose-site ul.store-list li > span { font-size: 13px; }
-
-/* A tile grid that is one sideways row on a phone (2026-11-14), the home page's shelf: every tile stays in the page,
-   the next one peeks in at the edge, and a page of eight product types is no longer 33,000px tall. */
-@media (max-width: 639px) {
-  .shelf-phone .tile-grid {
-    position: relative;
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: 44%;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x proximity;
-    margin-inline: -1rem;
-    padding-inline: 1rem;
-    scroll-padding-inline: 1rem;
-    scrollbar-width: none;
-  }
-  .shelf-phone .tile-grid > * { scroll-snap-align: start; }
+/* The two big ad banners (owner, 2026-11-14), eBay and TCGplayer apart, at the top of a page: the site's own card, a dashed-free
+   hairline, ink button, no brand colours. The server sends empty boxes of the exact height (CLS 0). */
+.bnr-grid {
+  display: grid;
+  gap: 12px;
 }
-
-/* The server's placeholder for /cards?q= results (app/cards/SearchSkeleton.tsx): shown only when the boot script in
-   lib/theme.ts saw a search, so the results fill a space that is already there instead of pushing the page down. */
-.search-slot { display: none; }
-:root[data-search] .search-slot { display: block; }
+@media (min-width: 1024px) {
+  .bnr-grid:has(> :nth-child(2)) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.bnr-box {
+  height: 252px;
+}
+.bnr {
+  @apply card flex flex-col p-3 sm:p-4;
+  overflow: hidden;
+}
+.bnr-head {
+  @apply flex h-11 items-center justify-between gap-3;
+}
+.bnr-tiles {
+  @apply mt-3 h-[148px] gap-3;
+}
+.bnr-note {
+  @apply mt-auto text-[11px] leading-[14px] text-muted;
+  height: 14px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 
 /* The phone bottom nav (components/BottomNav.tsx, owner 2026-11-18; ported from TCG Prices): opaque (no blur: it would repaint every scroll
    frame on a phone), fixed to the foot of the screen, moved on transform only. The return nudge sits above it while it shows. */
 html[data-bottomnav] [data-return-nudge], html[data-bottomnav] [data-leave-nudge] { bottom: calc(var(--bn-space) + 16px); }
-.bn { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: rgb(var(--c-ink-950)); border-top: 1px solid rgb(var(--c-ink-800)); padding-bottom: env(safe-area-inset-bottom); contain: layout paint; will-change: transform; transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0s; transform: translateY(0); }
+.bn { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: rgb(var(--surface)); border-top: 1px solid rgb(var(--line)); padding-bottom: env(safe-area-inset-bottom); contain: layout paint; will-change: transform; transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0s; transform: translateY(0); }
 .bn[data-bottomnav-bar="hidden"] { transform: translateY(100%); visibility: hidden; transition: transform 0.22s cubic-bezier(0.4, 0, 1, 1), visibility 0s linear 0.22s; }
 .bn-row { display: flex; align-items: stretch; margin: 0 auto; max-width: 640px; padding: 0; list-style: none; }
 .bn-cell { display: flex; flex: 1 1 0; min-width: 0; }
-.bn-tab { position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 56px; min-width: 0; font-size: 11px; font-weight: 600; line-height: 1; color: rgb(var(--c-muted)); background: transparent; border: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; outline-offset: -3px; }
+.bn-tab { position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 56px; min-width: 0; font-size: 11px; font-weight: 600; line-height: 1; color: rgb(var(--muted)); background: transparent; border: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; outline-offset: -3px; }
 .bn-ico { position: relative; display: inline-flex; transition: transform 0.12s ease-out; }
-.bn-tab:active { color: rgb(var(--c-fg)); background: rgb(var(--c-ink-850)); }
+.bn-tab:active { color: rgb(var(--ink)); background: rgb(var(--raised)); }
 .bn-tab:active .bn-ico { transform: scale(0.88); }
-.bn-tab[aria-current="page"] { color: rgb(var(--c-fg)); }
-.bn-tab[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 24%; right: 24%; height: 2px; border-radius: 0 0 2px 2px; background: rgb(var(--c-fg)); }
+.bn-tab[aria-current="page"] { color: rgb(var(--ink)); }
+.bn-tab[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 24%; right: 24%; height: 2px; border-radius: 0 0 2px 2px; background: rgb(var(--ink)); }
 .bn-tab[aria-current="page"] .bn-ico { transform: translateY(-1px); }
-.bn-badge { position: absolute; right: -10px; top: -6px; min-width: 16px; padding: 0 4px; border-radius: 999px; background: rgb(var(--c-fg)); color: rgb(var(--c-ink-950)); font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
+.bn-badge { position: absolute; right: -10px; top: -6px; min-width: 16px; padding: 0 4px; border-radius: 999px; background: rgb(var(--ink)); color: rgb(var(--bg)); font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .bn, .bn[data-bottomnav-bar="hidden"], .bn-ico { transition: none; } }
 
 /* The dock A/B (lib/dock-arm.ts, 2026-11-18): in the "on" arm the phone dock stays up while the bottom nav shows, lifted just above it
@@ -489,15 +728,143 @@ html[data-bottomnav] [data-dock-stack] { translate: 0 calc(-1 * var(--bn-space) 
    so the home indicator and the device's safe area never touch it. --bn-space is everything it takes from the bottom of the screen;
    the ad dock (data-dock-stack) and the nudges stack above it. Geometry only: colours stay the site's own. */
 :root { --bn-h: 54px; --bn-gap: max(8px, calc(env(safe-area-inset-bottom) - 14px)); --bn-space: calc(var(--bn-h) + var(--bn-gap)); }
-.bn { left: 12px; right: 12px; bottom: var(--bn-gap); max-width: 460px; margin: 0 auto; padding: 0 4px; border: 1px solid rgb(var(--c-ink-800)); border-radius: 999px; box-shadow: 0 10px 28px rgb(0 0 0 / 0.22), 0 2px 6px rgb(0 0 0 / 0.1); overflow: hidden; }
+.bn { left: 12px; right: 12px; bottom: var(--bn-gap); max-width: 460px; margin: 0 auto; padding: 0 4px; border: 1px solid rgb(var(--line)); border-radius: 999px; box-shadow: 0 10px 28px rgb(0 0 0 / 0.22), 0 2px 6px rgb(0 0 0 / 0.1); overflow: hidden; }
 .bn[data-bottomnav-bar="hidden"] { transform: translateY(calc(100% + var(--bn-gap) + 24px)); }
 .bn-tab { height: 52px; border-radius: 999px; }
 .bn-tab[aria-current="page"]::before { top: 4px; left: 32%; right: 32%; border-radius: 2px; }
 @media (prefers-reduced-motion: reduce) { html [data-dock-stack] { transition: none; } }
 
-/* The ad-look A/B (lib/ad-look.ts): owner, 2026-12-05, paid units blend in as ordinary store rows, so look "b" paints nothing extra.
-   The arm still renders (data-adlook); only its coloured paint was removed. */
+/* The ad-look A/B (lib/ad-look.ts, owner 2026-11-18: "more attractive … more decorated and more highlighted so people can actually
+   click on them"). Look "b" only; look "a" is everything above, unchanged. Each sponsored unit wears its brand's own colours (eBay's
+   four-colour stripe and blue button, TCGplayer's blue), a filled button with a slow shine, a lift on hover. Paint only: no size,
+   position, timing, label or content changes (CLS 0), and every motion stops under reduced motion. */
+html[data-adlook="b"] {
+  --al-ebay: #0064d2;
+  --al-ebay-stripe: linear-gradient(90deg, #e53238 0 25%, #0064d2 25% 50%, #f5af02 50% 75%, #86b817 75% 100%);
+  --al-tcg: #1f6fe5;
+  --al-tcg-stripe: linear-gradient(90deg, #0b2c6b, #1f6fe5 55%, #5fa0ff);
+}
+html[data-adlook="b"] aside[aria-label^="Sponsored"] {
+  position: relative;
+  border-color: color-mix(in srgb, var(--al-c, var(--al-ebay)) 50%, transparent);
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--al-c, var(--al-ebay)) 16%, transparent), transparent 75%);
+  box-shadow: 0 10px 28px -14px color-mix(in srgb, var(--al-c, var(--al-ebay)) 55%, transparent);
+}
+html[data-adlook="b"] aside[aria-label^="Sponsored"][aria-label*="eBay"] { --al-c: var(--al-ebay); --al-s: var(--al-ebay-stripe); }
+html[data-adlook="b"] aside[aria-label^="Sponsored"][aria-label*="TCGplayer"] { --al-c: var(--al-tcg); --al-s: var(--al-tcg-stripe); }
+html[data-adlook="b"] aside[aria-label^="Sponsored"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--al-s, var(--al-ebay-stripe));
+  pointer-events: none;
+}
+/* The head's button: filled in the brand colour, white words, a soft glow and a shine that crosses it every few seconds. */
+html[data-adlook="b"] aside[aria-label^="Sponsored"] > div:first-child > a:is(.btn-ad, .rounded-full) {
+  position: relative;
+  overflow: hidden;
+  border-color: transparent;
+  border-radius: 9999px;
+  background: var(--al-c, var(--al-ebay));
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--al-c, var(--al-ebay)) 80%, transparent);
+}
+html[data-adlook="b"] aside[aria-label^="Sponsored"] > div:first-child > a:is(.btn-ad, .rounded-full):hover {
+  background: color-mix(in srgb, var(--al-c, var(--al-ebay)) 85%, #000);
+}
+html[data-adlook="b"] aside[aria-label^="Sponsored"] > div:first-child > a:is(.btn-ad, .rounded-full)::after,
+html[data-adlook="b"] [data-dock="shown"] .dock-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: al-shine 5.5s ease-in-out 1.5s infinite;
+  pointer-events: none;
+}
+@keyframes al-shine {
+  0%, 70% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+/* The tiles: a lift and a brand ring on hover, the price in the brand colour. */
+html[data-adlook="b"] aside[aria-label^="Sponsored"] li > a {
+  border-radius: 10px;
+  transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+}
+html[data-adlook="b"] aside[aria-label^="Sponsored"] li > a:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--al-c, var(--al-ebay)) 45%, transparent), 0 8px 18px -10px rgb(0 0 0 / 0.35);
+}
+html[data-adlook="b"] aside[aria-label^="Sponsored"] li :is(.tabular, .num) {
+  color: color-mix(in srgb, var(--al-c, var(--al-ebay)) 65%, currentColor);
+}
+/* A head that links in words (no button): the words in the brand colour, bold. */
+html[data-adlook="b"] aside[aria-label^="Sponsored"] > div:first-child > a:not(.btn-ad, .rounded-full) {
+  color: color-mix(in srgb, var(--al-c, var(--al-ebay)) 75%, currentColor);
+  font-weight: 800;
+}
+/* The phone dock: the eBay stripe along its top edge and a filled button. */
+html[data-adlook="b"] [data-dock="shown"] {
+  border-top-color: transparent;
+  box-shadow: 0 -10px 26px -14px color-mix(in srgb, var(--al-ebay) 60%, transparent);
+}
+html[data-adlook="b"] [data-dock="shown"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--al-ebay-stripe);
+  pointer-events: none;
+}
+html[data-adlook="b"] [data-dock="shown"] .dock-cta {
+  position: relative;
+  overflow: hidden;
+  border-color: transparent;
+  background: var(--al-ebay);
+  color: #fff;
+  box-shadow: 0 4px 12px -5px color-mix(in srgb, var(--al-ebay) 80%, transparent);
+}
+/* The leave nudge: a brand stripe, a ring and a stronger shadow, so it reads as the offer it is. */
+html[data-adlook="b"] [data-leave-nudge] {
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--al-ebay) 35%, transparent);
+  box-shadow: 0 18px 40px -16px color-mix(in srgb, var(--al-ebay) 55%, transparent);
+}
+html[data-adlook="b"] [data-leave-nudge]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--al-ebay-stripe);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-adlook="b"] aside[aria-label^="Sponsored"] > div:first-child > a:is(.btn-ad, .rounded-full)::after,
+  html[data-adlook="b"] [data-dock="shown"] .dock-cta::after { animation: none; display: none; }
+  html[data-adlook="b"] aside[aria-label^="Sponsored"] li > a { transition: none; }
+  html[data-adlook="b"] aside[aria-label^="Sponsored"] li > a:hover { transform: none; }
+}
 
+/* Phone rails (2026-11-19, owner: "way too much going on in the mobile version of the home page"). Below sm a home shelf
+   is ONE sideways row instead of a grid six rows deep, so a phone sees each shelf in one screen's height. Same HTML at
+   every width: only the layout changes. From sm up it is the usual grid. */
+@media (max-width: 639.98px) {
+  .phone-rail {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    scroll-padding-inline: 1rem;
+    padding-bottom: 2px;
+  }
+  .phone-rail::-webkit-scrollbar { display: none; }
+  .phone-rail > * { flex: 0 0 44%; min-width: 0; scroll-snap-align: start; }
+}
 
 /* /stores (2026-11-23): a find box, and each country folded to its biggest stores (components/FoldFinder.tsx). Every store
    stays in the server HTML; a folded row is only hidden, and shows while searching, once its country is opened, or
@@ -506,16 +873,46 @@ html[data-bottomnav] [data-dock-stack] { translate: 0 calc(-1 * var(--bn-space) 
 .ff-searching [data-ff-more] { display: none; }
 .ff-miss { display: none !important; }
 .ff-box { margin: 1rem 0 0; max-width: 28rem; }
-.ff-input { @apply flex min-h-11 items-center gap-2 rounded-xl border border-ink-700 bg-ink-900 px-3.5 text-muted focus-within:border-brand-400; }
-.ff-input input { @apply min-w-0 flex-1 border-0 bg-transparent text-base text-fg outline-none; }
-.ff-hits { @apply text-muted; min-height: 1.5rem; margin: 0.375rem 0 0 !important; font-size: 0.8125rem; }
-.ff-more { @apply mt-3 min-h-11 cursor-pointer rounded-full border border-ink-700 bg-transparent px-4 text-sm font-semibold text-fg hover:border-brand-400; }
+.ff-input { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.875rem; border-radius: 0.75rem; border: 1px solid rgb(var(--line)); background: rgb(var(--surface)); color: rgb(var(--muted)); }
+.ff-input:focus-within { border-color: rgb(var(--brand)); }
+.ff-input input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; font-size: 1rem; color: rgb(var(--ink)); }
+.ff-hits { min-height: 1.5rem; margin: 0.375rem 0 0 !important; font-size: 0.8125rem; color: rgb(var(--muted)); }
+.ff-more { margin-top: 0.75rem; min-height: 2.75rem; padding: 0 1.125rem; border-radius: 9999px; border: 1px solid rgb(var(--line)); background: transparent; color: rgb(var(--ink)); font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+.ff-more:hover { border-color: rgb(var(--brand)); }
 
 /* A tap that navigates draws a line along the top edge until the new page is in (components/NavBoost.tsx sets
    html[data-nav]); it waits 120 ms, so a page that was prefetched and swaps at once never flashes it. */
 .nav-line { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 80; pointer-events: none; opacity: 0; transform-origin: 0 50%; }
 html[data-nav] .nav-line { opacity: 1; animation: nav-line 2.4s cubic-bezier(0.1, 0.7, 0.2, 1) 120ms both; }
 @keyframes nav-line { from { transform: scaleX(0); } to { transform: scaleX(0.92); } }
+/* The side rails (components/GutterAds.tsx, owner 2026-12-06): two TCGplayer tiles either side of a wide window, blending into the page.
+   The empty space beside the page is the window less the 1480px shell (<main>'s widest), split evenly either side (--f); a rail is
+   at most 160px and keeps at least 14px clear of the page and of the window. Absolutely placed in <main> (relative), so the page
+   column never gives up width and nothing shifts (CLS 0). Mounted from 1440px (GUTTER_MIN); hidden below 1748px (GUTTER_SHOWN). */
+.gutter-ads {
+  --f: max(0px, calc((100vw - 1480px) / 2));
+  --gw: min(160px, calc(var(--f) - 28px));
+  position: absolute;
+  top: 96px;
+  width: var(--gw);
+  z-index: 10;
+}
+.gutter-ads-right { left: calc(100% + (var(--f) - var(--gw)) / 2); }
+.gutter-ads-left { right: calc(100% + (var(--f) - var(--gw)) / 2); }
+@media (max-width: 1747px) { .gutter-ads { display: none; } }
+.gutter-ad-label {
+  font-size: 8px;
+  line-height: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.45;
+  margin-bottom: 4px;
+}
+.gutter-list {
+  display: grid;
+  gap: 16px;
+}
+
 @media (prefers-reduced-motion: reduce) { html[data-nav] .nav-line { animation: none; transform: none; } }
 
 /* ---- The owner's UX review, 2026-11-23 (DECISIONS.md) ---- */
@@ -541,398 +938,473 @@ html[data-nav] .nav-line { opacity: 1; animation: nav-line 2.4s cubic-bezier(0.1
 img[data-img-failed] { visibility: hidden; }
 
 /* The listing sort and filter bar's fields (GridControls.tsx). */
-.grid-ctl { @apply min-h-10 rounded-lg border border-ink-700 bg-ink-900 px-2 text-sm text-fg; }
-
-/* The side rails (components/GutterAds.tsx, owner 2026-12-06): two TCGplayer tiles either side of a wide window, blending into the page.
-   The empty space beside the page is the window less the 15rem side menu and the 1280px page (<main>), split evenly either side (--f);
-   a rail is at most 160px and keeps at least 14px clear of the page and of the menu. Absolutely placed in <main> (relative), so the page
-   column never gives up width and nothing shifts (CLS 0). Mounted from 1440px (GUTTER_MIN); hidden below 1748px, where that space is
-   under 114px a side. */
-.gutter-ads {
-  --f: max(0px, calc((100vw - var(--sidenav-w) - 1280px) / 2));
-  --gw: min(160px, calc(var(--f) - 28px));
-  position: absolute;
-  top: 96px;
-  width: var(--gw);
-  z-index: 10;
-}
-.gutter-ads-right { left: calc(100% + (var(--f) - var(--gw)) / 2); }
-.gutter-ads-left { right: calc(100% + (var(--f) - var(--gw)) / 2); }
-@media (max-width: 1747px) { .gutter-ads { display: none; } }
-.gutter-ad-label {
-  font-size: 8px;
-  line-height: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.45;
-  margin-bottom: 4px;
-}
-.gutter-list {
-  display: grid;
-  gap: 16px;
-}
+.grid-ctl { @apply min-h-10 rounded-lg border border-line bg-surface px-2 text-sm text-ink; }
 
 /* ── The lively look (owner, 2026-11-26: "so dull … people aren't going to be like, wow, I found this really cool site … we want
-   it to be a very nice experience … oh, look, these sites are amazing"). A page that glows instead of a flat slab, art of our
-   own drawing turning slowly behind the home headline (components/HeroArt.tsx), a headline word that catches the light, a lit
-   search, tiles in six hues, cards that catch the light, a lit photo and price on the product page, and a thread of light on
-   the header and footer. ON only where SITE.look is set (app/layout.tsx writes data-look, lib/theme-vars.ts the colours:
-   --lv-a/b/c are the page's three lights, the shine first; --lv-h1…6 the tiles' hues; the light theme gets deeper ones).
-   What it does NOT change: the blocks of a page and their order, any URL, title or heading, where an ad sits or how it
-   looks, a price row, its order or its buttons. CSS only: transforms, opacity and gradients, no image, nothing in the flow,
-   and every animation sits inside prefers-reduced-motion: no-preference. Selectors are wrapped in :where() so a site's own
-   src/content/site.css still wins a tie. DECISIONS.md, 2026-11-26. ── */
-:where(:root[data-look]) { --lv-hi: color-mix(in srgb, rgb(var(--lv-a)) 42%, #fff); --lv-lo: color-mix(in srgb, rgb(var(--lv-a)) 72%, #000); }
-:where(:root[data-look][data-theme="light"]) { --lv-hi: color-mix(in srgb, rgb(var(--lv-a)) 78%, #fff); --lv-lo: rgb(var(--lv-a)); }
+   it to be a very nice experience … oh, look, these sites are amazing"). Gundam Compare's own: a cockpit's head-up display in
+   deep space. A deep navy page that glows, a targeting reticle and a radar sweep behind the hero, streaks of light, tiles that
+   lock on under the pointer, the tricolour (blue, red, yellow on armour white) as small marks. What it does NOT change: the
+   blocks of a page and their order, any URL, title or heading, where an ad sits or how it looks, a price row's order or its
+   buttons. CSS only: transforms, opacity and gradients; no image, no script, nothing here moves the layout, and every animation
+   sits inside prefers-reduced-motion: no-preference. DECISIONS.md, 2026-11-26. ─────────────────────────────────────────── */
 
-/* The page's ground: three soft lights behind everything, fixed, so no page is a flat slab. The page colour stays on <html>. */
-:where(:root[data-look]) body { background: transparent; }
-:where(:root[data-look])::before {
+/* The page's ground: soft lights behind everything, fixed, so no page is flat. (body::before is the season's hairline.) */
+body::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(60rem 34rem at 18% -8%, rgb(var(--lv-b) / 0.2), transparent 70%),
-    radial-gradient(48rem 30rem at 98% 2%, rgb(var(--lv-a) / 0.08), transparent 70%),
-    radial-gradient(70rem 40rem at 55% 118%, rgb(var(--lv-c) / 0.13), transparent 70%);
+    radial-gradient(64rem 36rem at 14% -10%, rgb(var(--glow) / 0.2), transparent 70%),
+    radial-gradient(44rem 28rem at 98% 2%, rgb(var(--glow) / 0.1), transparent 70%),
+    radial-gradient(70rem 40rem at 60% 120%, rgb(var(--glow) / 0.12), transparent 70%);
 }
-:where(:root[data-look][data-theme="light"])::before {
+:root[data-theme="light"] body::after {
   background:
-    radial-gradient(60rem 34rem at 18% -8%, rgb(var(--lv-b) / 0.1), transparent 70%),
-    radial-gradient(48rem 30rem at 98% 2%, rgb(var(--lv-a) / 0.1), transparent 70%);
+    radial-gradient(64rem 36rem at 14% -10%, rgb(var(--glow) / 0.1), transparent 70%),
+    radial-gradient(44rem 28rem at 98% 2%, rgb(var(--glow) / 0.07), transparent 70%);
 }
-@media print { :where(:root[data-look])::before { display: none; } }
+@media print {
+  body::after { display: none; }
+}
 
-/* The header ends, and the footer starts, with a thread of light; the rail takes a little of it too. */
-:where(:root[data-look]) header.sticky::before,
-:where(:root[data-look]) footer.border-t::after {
+/* The header ends, and the footer starts, with a thread of light: blue running to white and back. */
+body > header::before,
+.ftr::before {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   height: 1px;
   pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgb(var(--lv-a) / 0.8) 22%, rgb(var(--lv-b) / 0.8) 62%, rgb(var(--lv-c) / 0.6) 85%, transparent);
+  background: linear-gradient(90deg, transparent, rgb(var(--glow) / 0.85) 18%, rgb(var(--ink) / 0.75) 34%, rgb(var(--glow) / 0.85) 52%, transparent 78%) 0 0 / 200% 100%;
 }
-:where(:root[data-look]) header.sticky::before { bottom: -1px; }
-:where(:root[data-look]) footer.border-t { position: relative; }
-:where(:root[data-look]) footer.border-t::after { top: -1px; }
-:where(:root[data-look]) .sidenav { background-image: linear-gradient(180deg, rgb(var(--lv-b) / 0.1), transparent 22rem); }
+body > header::before { bottom: -1px; }
+.ftr { position: relative; }
+.ftr::before { top: -1px; transform: scaleX(-1); }
 
-/* The home hero: deeper light, and the art behind the words. The art keeps to the page's column (80rem), never the window's
-   empty sides, never in the flow, never clickable. */
-:where(:root[data-look]) .hero-band {
+/* The sidebar: a group's label wears a short blue dash, and the page you are on a lit edge. */
+[data-sidenav] .eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 0.7rem;
+  height: 2px;
+  margin-right: 0.45rem;
+  vertical-align: middle;
+  background: rgb(var(--brand));
+  box-shadow: 0 0 8px rgb(var(--glow) / 0.9);
+}
+[data-sidenav] a[aria-current="page"] {
+  background-image: linear-gradient(90deg, rgb(var(--glow) / 0.22), transparent 70%);
+  box-shadow: inset 0 0 0 1px rgb(var(--line)), inset 3px 0 0 rgb(var(--brand));
+}
+
+/* The hero band: deep space, lit from above. */
+.hero-band {
   background:
-    radial-gradient(60rem 26rem at 50% -22%, rgb(var(--lv-b) / 0.34), transparent 62%),
-    radial-gradient(34rem 18rem at 6% 108%, rgb(var(--lv-c) / 0.18), transparent 60%),
-    radial-gradient(34rem 18rem at 94% 108%, rgb(var(--lv-a) / 0.14), transparent 60%);
+    radial-gradient(60rem 26rem at 30% -30%, rgb(var(--glow) / 0.34), transparent 62%),
+    radial-gradient(36rem 26rem at 88% 50%, rgb(var(--glow) / 0.16), transparent 68%),
+    radial-gradient(30rem 16rem at 6% 112%, rgb(var(--accent) / 0.08), transparent 60%),
+    linear-gradient(180deg, rgb(var(--surface)), rgb(var(--bg)));
 }
-:where(:root[data-look][data-theme="light"]) .hero-band {
+:root[data-theme="light"] .hero-band {
   background:
-    radial-gradient(60rem 26rem at 50% -22%, rgb(var(--lv-b) / 0.16), transparent 62%),
-    radial-gradient(34rem 18rem at 94% 108%, rgb(var(--lv-a) / 0.12), transparent 60%);
+    radial-gradient(60rem 26rem at 30% -30%, rgb(var(--glow) / 0.2), transparent 62%),
+    radial-gradient(36rem 26rem at 88% 50%, rgb(var(--glow) / 0.1), transparent 68%),
+    linear-gradient(180deg, rgb(var(--surface)), rgb(var(--raised)));
 }
-.hero-art { position: absolute; top: 0; bottom: 0; left: 50%; width: min(100%, 80rem); transform: translateX(-50%); z-index: 0; overflow: clip; pointer-events: none; }
-.ha-svg {
+
+/* The hero's art (components/home/HeroArt.tsx). Under the words (the band lifts everything else to z-index 1), never in the
+   flow, never clickable, clipped to the band: the band is the page's own column, so nothing reaches the window's sides. */
+.hero-band > .hud {
   position: absolute;
-  left: 50%;
-  top: clamp(-7rem, -4vw, -2rem);
-  width: min(46rem, 150vw);
-  height: auto;
-  aspect-ratio: 1;
-  transform: translateX(-50%);
-  stroke: rgb(var(--lv-a));
-  stroke-width: 1.2;
-  --ha-o: 0.6;
-  opacity: var(--ha-o);
-  /* Quieter in the middle, where the words are; gone at the rim. */
-  -webkit-mask-image: radial-gradient(closest-side, rgb(0 0 0 / 0.5) 30%, #000 64%, transparent 100%);
-  mask-image: radial-gradient(closest-side, rgb(0 0 0 / 0.5) 30%, #000 64%, transparent 100%);
+  inset: 0;
+  z-index: 0;
+  overflow: clip;
+  pointer-events: none;
+  /* The reticle's size and place (the sweep shares them). Phones: small, mostly off the top right corner, faint. */
+  --rs: 21rem;
+  --rr: -8.5rem;
+  --rt: -7rem;
+  --ro: 0.3;
+  /* Panel lines: a fine grid and a coarse one, fading out towards the words. */
+  background-image:
+    linear-gradient(rgb(var(--glow) / 0.13) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--glow) / 0.13) 1px, transparent 1px),
+    linear-gradient(rgb(var(--glow) / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--glow) / 0.06) 1px, transparent 1px);
+  background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
+  background-position: -1px -1px;
 }
-:where(:root[data-theme="light"]) .ha-svg { --ha-o: 0.34; }
-.ha-svg > g { transform-box: view-box; transform-origin: 300px 300px; }
-.ha-facet { fill: rgb(255 255 255 / 0.38); stroke: none; }
-.ha-orbit .ha-s3 { stroke-width: 0.9; }
-.ha-grid { --ha-o: 0.5; }
-.ha-grid .ha-s2 { stroke: rgb(var(--lv-b)); }
-.ha-grid .ha-s3 { stroke: rgb(var(--lv-c)); }
-.ha-grid .ha-s3 path { fill: rgb(var(--lv-a)); stroke: none; }
-.ha-svg :is(.ha-h1, .ha-h2, .ha-h3, .ha-h4, .ha-h5, .ha-h6) { stroke: var(--lv-hi); stroke-width: 1; }
-.ha-h1 { color: rgb(var(--lv-h1)); }
-.ha-h2 { color: rgb(var(--lv-h2)); }
-.ha-h3 { color: rgb(var(--lv-h3)); }
-.ha-h4 { color: rgb(var(--lv-h4)); }
-.ha-h5 { color: rgb(var(--lv-h5)); }
-.ha-h6 { color: rgb(var(--lv-h6)); }
-.ha-sparks use { fill: var(--lv-hi); stroke: none; transform-box: fill-box; transform-origin: 50% 50%; }
-.ha-sparks use:nth-child(2n) { transform: scale(0.6); }
-/* "orbit": a slow swirl of the six hues, blurred to a haze, round the rings. */
-.ha-ink {
-  position: absolute;
-  left: 50%;
-  top: clamp(-10rem, -6vw, -4rem);
-  width: min(54rem, 170vw);
-  aspect-ratio: 1;
-  margin-left: calc(min(54rem, 170vw) / -2);
-  border-radius: 50%;
-  background: conic-gradient(rgb(var(--lv-h1)), rgb(var(--lv-h2)), rgb(var(--lv-h5)), rgb(var(--lv-h3)), rgb(var(--lv-h4)), rgb(var(--lv-h6)), rgb(var(--lv-h1)));
-  filter: blur(56px);
-  opacity: 0.3;
-  -webkit-mask-image: radial-gradient(closest-side, transparent 30%, #000 62%, transparent 96%);
-  mask-image: radial-gradient(closest-side, transparent 30%, #000 62%, transparent 96%);
-}
-:where(:root[data-theme="light"]) .ha-ink { opacity: 0.13; }
-/* "grid": a floor of lines running to a horizon across the hero's foot, a band of light scanning down, four HUD brackets. */
-.ha-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; perspective: 300px; perspective-origin: 50% 75px; overflow: hidden; opacity: 0.65; }
-/* Both fade out at the column's sides, so a wide window sees no cut edge. */
-.ha-floor, .ha-scan { -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
-.ha-floor::before {
+.hud::before,
+.hud::after {
   content: "";
   position: absolute;
-  inset: 0 0 auto;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgb(var(--lv-c) / 0.8) 18%, rgb(var(--lv-a) / 0.8) 50%, rgb(var(--lv-b) / 0.8) 82%, transparent);
-  box-shadow: 0 0 22px 2px rgb(var(--lv-c) / 0.4);
+  pointer-events: none;
 }
-.ha-floor > span {
-  position: absolute;
-  left: -80%;
-  right: -80%;
-  bottom: 0;
-  height: 700%;
-  /* Hinged at the hero's foot and tipped back 76 degrees: with the eye 75px under the horizon line (300px / tan 76°), the
-     floor's vanishing line is exactly the top of its box. */
-  transform-origin: 50% 100%;
-  transform: rotateX(76deg);
+/* The grid is cut away where the words are: this veil is the band's own colour, strong at the left, gone at the right. */
+.hud::before {
+  inset: 0;
+  background: linear-gradient(90deg, rgb(var(--surface) / 0.94) 0%, rgb(var(--surface) / 0.8) 38%, transparent 78%), linear-gradient(0deg, rgb(var(--bg) / 0.9), transparent 30%);
+}
+:root[data-theme="light"] .hud::before {
+  background: linear-gradient(90deg, rgb(var(--surface) / 0.96) 0%, rgb(var(--surface) / 0.85) 38%, transparent 78%), linear-gradient(0deg, rgb(var(--raised) / 0.9), transparent 30%);
+}
+/* A gauge along the foot of the band: fine ticks, a long one every fifth, and a short tricolour mark. */
+.hud::after {
+  left: 1rem;
+  bottom: 0.7rem;
+  width: min(22rem, 60%);
+  height: 8px;
+  opacity: 0.8;
   background:
-    linear-gradient(rgb(var(--lv-b) / 0.8) 1.5px, transparent 1.5px) 0 0 / 100% 48px,
-    linear-gradient(90deg, rgb(var(--lv-c) / 0.75) 1.5px, transparent 1.5px) 50% 0 / 48px 100%;
-  /* The far end fades into the horizon. */
-  -webkit-mask-image: linear-gradient(transparent 50%, #000 96%);
-  mask-image: linear-gradient(transparent 50%, #000 96%);
+    linear-gradient(90deg, rgb(var(--brand)) 0 2.5rem, transparent 0 2.75rem, rgb(var(--accent)) 0 3.5rem, transparent 0 3.75rem, rgb(var(--amber)) 0 4.25rem, transparent 0) 0 100% / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, rgb(var(--muted) / 0.7) 0 1px, transparent 1px 40px) 0 0 / 100% 5px no-repeat,
+    repeating-linear-gradient(90deg, rgb(var(--muted) / 0.4) 0 1px, transparent 1px 8px) 0 0 / 100% 3px no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, #000 60%, transparent);
+  mask-image: linear-gradient(90deg, #000 60%, transparent);
 }
-:where(:root[data-theme="light"]) .ha-floor { opacity: 0.3; }
-.ha-scan { position: absolute; inset: 0 0 auto; height: 5rem; background: linear-gradient(transparent, rgb(var(--lv-b) / 0.04)); border-bottom: 1px solid rgb(var(--lv-b) / 0.2); transform: translateY(-101%); }
-.ha-br { position: absolute; width: 2.75rem; height: 2.75rem; border: 2px solid rgb(var(--lv-a)); opacity: 0.8; }
-.ha-br-1 { top: 1rem; left: 1rem; border-right: 0; border-bottom: 0; }
-.ha-br-2 { top: 1rem; right: 1rem; border-left: 0; border-bottom: 0; border-color: rgb(var(--lv-b)); }
-.ha-br-3 { bottom: 1rem; left: 1rem; border-right: 0; border-top: 0; border-color: rgb(var(--lv-b)); }
-.ha-br-4 { bottom: 1rem; right: 1rem; border-left: 0; border-top: 0; border-color: rgb(var(--lv-c)); }
-/* On a phone the art sits behind running text, so it is fainter and smaller there. */
-@media (max-width: 639px) {
-  .ha-svg, .ha-grid { --ha-o: 0.3; top: -1rem; }
-  .ha-ink { opacity: 0.14; filter: blur(36px); }
-  .ha-floor { height: 26%; opacity: 0.4; }
-  .ha-br { width: 1.4rem; height: 1.4rem; top: 0.5rem; }
-  .ha-br-1, .ha-br-3 { left: 0.5rem; }
-  .ha-br-2, .ha-br-4 { right: 0.5rem; }
-  .ha-br-3, .ha-br-4 { top: auto; bottom: 0.5rem; }
+.hud-ret,
+.hud-sweep {
+  position: absolute;
+  right: var(--rr);
+  top: var(--rt);
+  width: var(--rs);
+  height: var(--rs);
 }
+.hud-ret {
+  stroke: rgb(var(--glow));
+  opacity: var(--ro);
+}
+.hud-ret g {
+  transform-box: view-box;
+  transform-origin: 300px 300px;
+}
+.hud-ret .hr-b { stroke: rgb(var(--ink)); opacity: 0.7; }
+.hud-ret .hr-red { stroke: rgb(var(--accent)); }
+.hud-ret .hr-dot { stroke: none; fill: rgb(var(--amber)); }
+/* The radar's sweep: a wedge of light that fades behind its leading edge. */
+.hud-sweep {
+  border-radius: 50%;
+  opacity: min(1, calc(var(--ro) * 1.6));
+  background: conic-gradient(from 0deg, transparent 0deg 262deg, rgb(var(--glow) / 0.05) 290deg, rgb(var(--glow) / 0.5) 358deg, rgb(var(--ink) / 0.9) 360deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 0 1.5%, #000 2% 76%, transparent 77.5%);
+  mask-image: radial-gradient(closest-side, transparent 0 1.5%, #000 2% 76%, transparent 77.5%);
+}
+/* A streak of light crossing the band. Still, it is a faint line near the top; moving, it crosses every few seconds. */
+.hud-beam {
+  position: absolute;
+  left: 0;
+  width: 26rem;
+  height: 2px;
+  border-radius: 2px;
+  --ba: -16deg;
+  --bx: 40vw;
+  opacity: 0.3;
+  transform: rotate(var(--ba)) translate3d(var(--bx), 0, 0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, transparent, rgb(var(--glow) / 0.5) 55%, rgb(var(--ink)) 100%);
+  box-shadow: 0 0 14px 1px rgb(var(--glow) / 0.75);
+}
+.hud-beam-1 { top: 62%; }
+.hud-beam-2 {
+  top: 104%;
+  width: 16rem;
+  --ba: -16deg;
+  --bx: 70vw;
+  opacity: 0.22;
+  background: linear-gradient(90deg, transparent, rgb(var(--accent) / 0.5) 55%, rgb(255 226 226) 100%);
+  box-shadow: 0 0 14px 1px rgb(var(--accent) / 0.7);
+}
+:root[data-theme="light"] .hud-beam { background: linear-gradient(90deg, transparent, rgb(var(--glow) / 0.35) 55%, rgb(var(--glow)) 100%); }
+:root[data-theme="light"] .hud-beam-2 { background: linear-gradient(90deg, transparent, rgb(var(--accent) / 0.3) 55%, rgb(var(--accent)) 100%); }
+@media (min-width: 640px) {
+  .hero-band > .hud { --rs: 30rem; --rr: -9rem; --rt: -8rem; --ro: 0.42; }
+}
+/* From lg the hero has its second column (two featured boxes): the reticle is centred on it, so the boxes sit in its sights. */
+@media (min-width: 1024px) {
+  .hero-band > .hud { --rs: 40rem; --rr: calc(2rem + 240px - 20rem); --rt: calc(50% - 19.25rem); --ro: 0.55; }
+}
+:root[data-theme="light"] .hud-ret { opacity: calc(var(--ro) * 0.6); }
+:root[data-theme="light"] .hud-sweep { opacity: calc(var(--ro) * 0.5); }
 
-/* The headline's key word. "orbit": written in foil, light running across it. "grid": two ghosts of it, in the other two
-   lights, that jump out of register for a blink (the copies are CSS content with empty alt text, so nothing is read twice). */
-:where(:root[data-look="orbit"]) .hero-glow .wordmark,
-:where(:root[data-look]) .lv-price {
-  background: linear-gradient(100deg, rgb(var(--lv-a)) 0%, var(--lv-hi) 18%, rgb(var(--lv-a)) 36%, var(--lv-lo) 52%, var(--lv-hi) 70%, rgb(var(--lv-a)) 100%) 0 0 / 220% 100%;
+/* The headline's key word is written in light, and the light runs across it. */
+.hero-glow { text-shadow: 0 0 60px rgb(var(--glow) / 0.45); }
+:root[data-theme="light"] .hero-glow { text-shadow: none; }
+.hero-glow .text-brand,
+.pp-price {
+  background: var(--lit) 0 0 / 220% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
 }
-:where(:root[data-look]) .hero-glow { text-shadow: 0 0 60px rgb(var(--lv-b) / 0.45); }
-:where(:root[data-look][data-theme="light"]) .hero-glow { text-shadow: none; }
-:where(:root[data-look="grid"]) .hero-glow .wordmark { position: relative; display: inline-block; }
-:where(:root[data-look="grid"]) .hero-glow .wordmark::before,
-:where(:root[data-look="grid"]) .hero-glow .wordmark::after {
-  content: attr(data-text) / "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: none;
-  text-shadow: none;
-  color: rgb(var(--lv-b));
-  -webkit-text-fill-color: currentColor;
-  clip-path: inset(6% 0 54% 0);
-}
-:where(:root[data-look="grid"]) .hero-glow .wordmark::after { color: rgb(var(--lv-c)); clip-path: inset(56% 0 8% 0); }
 
 /* The search: an edge that is always faintly lit, and lights up when it is used. */
-:where(:root[data-look]) .hero-search::before {
+.hero-search::before {
   content: "";
   position: absolute;
   inset: -2px;
   z-index: -1;
-  border-radius: 14px;
-  background: linear-gradient(90deg, rgb(var(--lv-a) / 0.8), rgb(var(--lv-b) / 0.85), rgb(var(--lv-c) / 0.8), rgb(var(--lv-a) / 0.8)) 0 0 / 200% 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgb(var(--glow) / 0.9), rgb(var(--ink) / 0.55), rgb(var(--glow) / 0.9)) 0 0 / 200% 100%;
   filter: blur(11px);
-  opacity: 0.42;
+  opacity: 0.4;
   transition: opacity 0.3s ease;
   pointer-events: none;
 }
-:where(:root[data-look]) .hero-search:focus-within::before { opacity: 0.85; }
-:where(:root[data-look][data-theme="light"]) .hero-search::before { opacity: 0.3; }
-:where(:root[data-look]) .hero-search input { border-color: rgb(var(--lv-a) / 0.5); }
+.hero-search:focus-within::before { opacity: 0.85; }
+.hero-search input { border-color: rgb(var(--glow) / 0.5); }
 
-/* The hero's tiles (.lv-tiles), each in a hue of its own, with a small gem of it. */
-:where(:root[data-look]) .lv-tiles > li > a {
-  --h: var(--lv-a);
-  position: relative;
-  overflow: hidden;
-  border-color: rgb(var(--h) / 0.34);
-  background: linear-gradient(140deg, rgb(var(--h) / 0.17), rgb(var(--c-ink-900) / 0.72) 62%);
-}
-:where(:root[data-look]) .lv-tiles > li:nth-child(6n + 1) > a { --h: var(--lv-h1); }
-:where(:root[data-look]) .lv-tiles > li:nth-child(6n + 2) > a { --h: var(--lv-h2); }
-:where(:root[data-look]) .lv-tiles > li:nth-child(6n + 3) > a { --h: var(--lv-h3); }
-:where(:root[data-look]) .lv-tiles > li:nth-child(6n + 4) > a { --h: var(--lv-h4); }
-:where(:root[data-look]) .lv-tiles > li:nth-child(6n + 5) > a { --h: var(--lv-h5); }
-:where(:root[data-look]) .lv-tiles > li:nth-child(6n + 6) > a { --h: var(--lv-h6); }
-:where(:root[data-look]) .lv-tiles > li > a::before {
+/* The hero's chips. Trending: each wears a pip in one of the three colours. Counts: the number in the brand's light. */
+.hud-chips .chip::before {
   content: "";
-  display: inline-block;
-  width: 0.5em;
-  height: 0.5em;
-  margin-right: 0.55em;
-  vertical-align: 0.08em;
-  border-radius: 1.5px;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
   transform: rotate(45deg);
-  background: rgb(var(--h));
-  box-shadow: 0 0 10px rgb(var(--h) / 0.9);
+  background: rgb(var(--c, var(--brand)));
+  box-shadow: 0 0 10px rgb(var(--c, var(--brand)) / 0.9);
 }
-:where(:root[data-look="grid"]) .lv-tiles > li > a::before { transform: none; border-radius: 0; }
-:where(:root[data-look]) .lv-tiles > li > a:hover {
-  border-color: rgb(var(--h) / 0.8);
-  background: linear-gradient(140deg, rgb(var(--h) / 0.28), rgb(var(--c-ink-900) / 0.9) 70%);
-  box-shadow: 0 14px 34px -14px rgb(var(--h) / 0.65);
+.hud-chips > li:nth-child(3n + 2) .chip { --c: var(--accent); }
+.hud-chips > li:nth-child(3n + 3) .chip { --c: var(--amber); }
+.hud-chips .chip,
+.hero-stat {
+  background-color: rgb(var(--surface) / 0.72);
+}
+.hud-chips .chip:hover {
+  border-color: rgb(var(--c, var(--brand)) / 0.8);
+  box-shadow: 0 10px 24px -14px rgb(var(--c, var(--brand)) / 0.9);
+}
+.hero-stat b { color: rgb(var(--brand-strong)); }
+
+/* Every card: a surface with a little light in it rather than a flat slab. Never the sponsored banners (.bnr). */
+.card:not(.bnr),
+.card-surface {
+  background-image: linear-gradient(160deg, rgb(var(--glow) / 0.09), transparent 46%);
+}
+a.card:hover {
+  border-color: rgb(var(--brand) / 0.65);
+  box-shadow: 0 18px 40px -22px rgb(var(--glow) / 0.9), 0 0 0 1px rgb(var(--glow) / 0.18);
 }
 
-/* Every card is a surface with a little light in it; a card that is a link catches the light when the pointer arrives:
-   a lit edge, a halo, and a band of light across it (transform only). */
-:where(:root[data-look]) .card-surface { background-image: linear-gradient(160deg, rgb(var(--lv-b) / 0.08), transparent 45%); }
-:where(:root[data-look]) a.card-surface { position: relative; box-shadow: 0 18px 40px -30px rgb(var(--lv-b) / 0.7); }
-/* A product tile's plate has a lamp over it. */
-:where(:root[data-look]) a.card-surface.group > div:first-child { background-image: radial-gradient(120% 70% at 50% 0%, rgb(var(--lv-b) / 0.2), transparent 70%); }
-:where(:root[data-look]) a.card-surface::after,
-:where(:root[data-look]) .lv-tiles > li > a::after {
+/* A product's plate (ProductTile, KitTile, the hero's two boxes, the sealed shelf): under the pointer it is locked on. Four
+   brackets close in on its corners and a band of light crosses it. */
+.pc-plate {
+  position: relative;
+  box-shadow: 0 0 0 1px rgb(var(--line)), 0 18px 40px -26px rgb(var(--glow) / 0.7);
+}
+.group:hover .pc-plate {
+  box-shadow: 0 0 0 1.5px rgb(var(--brand) / 0.9), 0 0 0 4px rgb(var(--glow) / 0.22), 0 24px 46px -20px rgb(var(--glow) / 0.85);
+}
+.pc-plate::before,
+.pc-plate::after {
   content: "";
   position: absolute;
-  inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(115deg, transparent 34%, rgb(255 255 255 / 0.3) 47%, rgb(var(--lv-b) / 0.22) 53%, transparent 64%);
+}
+.pc-plate::before {
+  inset: 6px;
+  --k: rgb(var(--brand));
+  --l: 14px;
+  background:
+    linear-gradient(var(--k), var(--k)) 0 0 / var(--l) 2px, linear-gradient(var(--k), var(--k)) 0 0 / 2px var(--l),
+    linear-gradient(var(--k), var(--k)) 100% 0 / var(--l) 2px, linear-gradient(var(--k), var(--k)) 100% 0 / 2px var(--l),
+    linear-gradient(var(--k), var(--k)) 0 100% / var(--l) 2px, linear-gradient(var(--k), var(--k)) 0 100% / 2px var(--l),
+    linear-gradient(var(--k), var(--k)) 100% 100% / var(--l) 2px, linear-gradient(var(--k), var(--k)) 100% 100% / 2px var(--l);
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: scale(1.07);
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.group:hover .pc-plate::before {
+  opacity: 0.9;
+  transform: none;
+}
+.pc-plate::after {
+  inset: 0;
+  background: linear-gradient(115deg, transparent 34%, rgb(var(--glow) / 0.16) 44%, rgb(255 255 255 / 0.7) 50%, rgb(var(--glow) / 0.16) 56%, transparent 66%);
   transform: translateX(-120%);
 }
-:where(:root[data-look]) a.card-surface:hover {
-  border-color: rgb(var(--lv-a) / 0.85);
-  box-shadow: 0 0 0 3px rgb(var(--lv-b) / 0.22), 0 24px 46px -22px rgb(var(--lv-b) / 0.75);
+
+/* A section's title is marked like a panel: a slanted bar of blue, red and yellow. */
+.sec-h {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.sec-h::before {
+  content: "";
+  flex: none;
+  align-self: stretch;
+  width: 5px;
+  min-height: 1em;
+  margin-block: 0.12em;
+  border-radius: 1px;
+  transform: skewX(-14deg);
+  background: linear-gradient(180deg, rgb(var(--brand)) 0 58%, transparent 0 64%, rgb(var(--accent)) 0 82%, transparent 0 88%, rgb(var(--amber)) 0);
+  box-shadow: 0 0 14px rgb(var(--glow) / 0.75);
 }
 
-/* A section's title wears a small marker ("orbit": a gem; "grid": two slashes), and a page's title ends in a bar of light. */
-:where(:root[data-look]) .sec-title::before {
-  content: "";
-  display: inline-block;
-  width: 0.5em;
-  height: 0.5em;
-  margin-right: 0.5em;
-  vertical-align: 0.12em;
-  border-radius: 2px;
-  transform: rotate(45deg);
-  background: linear-gradient(135deg, var(--lv-hi), rgb(var(--lv-a)) 45%, rgb(var(--lv-b)));
-  box-shadow: 0 0 16px rgb(var(--lv-a) / 0.6);
-  text-shadow: none;
-}
-:where(:root[data-look="grid"]) .sec-title::before {
-  width: 0.62em;
-  height: 0.72em;
-  vertical-align: -0.04em;
-  border-radius: 0;
-  transform: skewX(-18deg);
-  background: linear-gradient(90deg, rgb(var(--lv-b)) 0 32%, transparent 32% 68%, rgb(var(--lv-c)) 68%);
-  box-shadow: none;
-}
-:where(:root[data-look]) .page-title::after {
+/* A list page's h1 ends in a short gauge: blue, then a notch of red and one of yellow. */
+.list-h1::after {
   content: "";
   display: block;
-  width: 3.5rem;
+  width: 4.5rem;
   height: 4px;
-  margin-top: 0.7rem;
-  border-radius: 4px;
-  background: linear-gradient(90deg, rgb(var(--lv-a)), rgb(var(--lv-b)), rgb(var(--lv-c)));
+  margin-top: 0.65rem;
+  border-radius: 1px;
+  transform: skewX(-24deg);
+  transform-origin: 0 100%;
+  background: linear-gradient(90deg, rgb(var(--brand)) 0 62%, transparent 0 67%, rgb(var(--accent)) 0 82%, transparent 0 87%, rgb(var(--amber)) 0);
+  box-shadow: 0 0 16px rgb(var(--glow) / 0.6);
 }
-:where(:root[data-look="grid"]) .page-title::after { border-radius: 0; transform: skewX(-24deg); transform-origin: 0 100%; }
 
-/* The filled button has a little light on top and a glow under it (its colours, and so its contrast, are the theme's);
-   a quiet button warms when the pointer reaches it. Still one filled button a row. */
-:where(:root[data-look]) .btn-primary {
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.26), transparent 55%);
-  box-shadow: 0 8px 22px -10px rgb(var(--c-brand) / 0.75), inset 0 0 0 1px rgb(255 255 255 / 0.14);
-}
-:where(:root[data-look]) .btn-ghost:hover { border-color: rgb(var(--lv-a) / 0.75); box-shadow: 0 8px 22px -12px rgb(var(--lv-a) / 0.7); }
-:where(:root[data-look]) .chip:hover { border-color: rgb(var(--lv-a) / 0.55); }
-
-/* The product page (app/card/[slug]/page.tsx): the photo stands in a ring of turning light, like a foil card tilted under a
-   lamp (.lv-frame: a turning wheel of the three lights behind a 3px gap), and the market price is written in foil (.lv-price). */
-.lv-frame { position: relative; isolation: isolate; overflow: hidden; }
-:where(:root[data-look]) .lv-frame { padding: 3px; border-radius: 15px; box-shadow: 0 30px 70px -30px rgb(var(--lv-b) / 0.85), 0 0 46px -14px rgb(var(--lv-a) / 0.5); }
-:where(:root[data-look="grid"]) .lv-frame, :where(:root[data-look="grid"]) .lv-frame > img { border-radius: 2px; }
-:where(:root[data-look]) .lv-frame::before {
+/* The sealed shelf's tabs: the chosen one glows, with a lit line under it. */
+.sealed-hero [role="tab"] { position: relative; }
+.sealed-hero [role="tab"]::after {
   content: "";
   position: absolute;
-  inset: -50%;
-  z-index: -1;
-  background: conic-gradient(rgb(var(--lv-a)), rgb(var(--lv-b)), rgb(var(--lv-c)), rgb(var(--lv-a)), rgb(var(--lv-b)), rgb(var(--lv-a)));
+  left: 1rem;
+  right: 1rem;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgb(var(--brand)), rgb(var(--ink)), rgb(var(--brand)));
+  box-shadow: 0 0 12px 1px rgb(var(--glow));
+  transform: scaleX(0);
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+.sealed-hero [role="tab"][aria-selected="true"] { box-shadow: 0 8px 22px -12px rgb(var(--glow)); }
+.sealed-hero [role="tab"][aria-selected="true"]::after { transform: scaleX(1); }
 
-/* The motion. Slow, and only what a compositor moves: the rings turn, the sparkles twinkle, the floor runs, light crosses the
-   foil and a card the pointer has reached. All of it stays still for a visitor who asked for less motion. */
-@media screen and (prefers-reduced-motion: no-preference) {
-  .ha-svg .ha-s1 { animation: lv-spin 150s linear infinite; }
-  .ha-svg .ha-s2 { animation: lv-spin 100s linear infinite reverse; }
-  .ha-svg .ha-s3 { animation: lv-spin 64s linear infinite; }
-  .ha-svg { animation: lv-breathe 9s ease-in-out infinite alternate; }
-  .ha-sparks use { animation: lv-twinkle 4.6s ease-in-out infinite alternate; }
-  .ha-sparks use:nth-child(2n) { animation-duration: 3.4s; animation-delay: -1.2s; }
-  .ha-sparks use:nth-child(3n) { animation-duration: 5.8s; animation-delay: -2.6s; }
-  .ha-ink { animation: lv-spin 90s linear infinite; }
-  .ha-floor > span { animation: lv-floor 1.8s linear infinite; }
-  .ha-scan { animation: lv-scan 9s linear infinite; }
-  .ha-br { animation: lv-twinkle 3.2s steps(2, jump-none) infinite alternate; }
-  :where(:root[data-look="orbit"]) .hero-glow .wordmark,
-  :where(:root[data-look]) .lv-price { animation: lv-foil 7s ease-in-out infinite alternate; }
-  :where(:root[data-look="grid"]) .hero-glow .wordmark::before { animation: lv-glitch 6s steps(1) infinite; }
-  :where(:root[data-look="grid"]) .hero-glow .wordmark::after { animation: lv-glitch 6s steps(1) -0.12s infinite reverse; }
-  :where(:root[data-look]) .hero-search::before { animation: lv-foil 6s linear infinite alternate; }
-  :where(:root[data-look]) .lv-frame::before { animation: lv-spin 9s linear infinite; }
-  :where(:root[data-look]) a.card-surface { transition: transform 0.25s ease, border-color 0.15s ease, box-shadow 0.25s ease; }
-  :where(:root[data-look]) a.card-surface:hover { transform: translateY(-4px); }
-  /* The hover sheen was removed (owner, 2026-12-06: "you hover over a card, it shines … I probably don't like that"). */
+/* The filled button: a little light on top, a glow under it. Its colours (and so its contrast) are the tokens'. */
+.btn-primary {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.22), transparent 55%);
+  box-shadow: 0 8px 22px -10px rgb(var(--brand) / 0.8), inset 0 0 0 1px rgb(255 255 255 / 0.14);
 }
-@keyframes lv-spin { to { transform: rotate(360deg); } }
-@keyframes lv-breathe { to { opacity: calc(var(--ha-o) * 1.35); } }
-@keyframes lv-twinkle { from { opacity: 0.25; } to { opacity: 1; } }
-@keyframes lv-foil { to { background-position: 100% 0; } }
-@keyframes lv-floor { from { transform: rotateX(76deg) translateY(-48px); } to { transform: rotateX(76deg) translateY(0); } }
-@keyframes lv-scan { to { transform: translateY(60rem); } }
-@keyframes lv-glitch {
-  0%, 100% { opacity: 0; transform: none; }
-  91% { opacity: 0.9; transform: translate(-6px, 0); }
-  92.5% { opacity: 0.9; transform: translate(5px, -1px) skewX(-12deg); }
-  94% { opacity: 0.7; transform: translate(-3px, 1px); }
-  95% { opacity: 0; transform: none; }
+/* A quiet button or chip warms when the pointer reaches it (still one filled button a table). */
+.btn-soft,
+.btn-ghost {
+  transition-property: color, background-color, border-color, box-shadow;
+}
+.btn-soft:hover,
+.btn-ghost:hover {
+  border-color: rgb(var(--brand) / 0.7);
+  box-shadow: 0 8px 22px -12px rgb(var(--glow) / 0.8);
+}
+.chip:hover { border-color: rgb(var(--brand) / 0.6); }
+
+/* The product page and the kit page: the photo stands in a frame whose edge is lit by a light going round it, with four
+   lock-on brackets outside the corners; the market price is written in light. */
+.pp-frame {
+  position: relative;
+  isolation: isolate;
+  padding: 3px;
+  border-radius: 16px;
+  box-shadow: 0 30px 70px -34px rgb(var(--glow) / 0.95);
+}
+/* The lit edge: a wheel of light behind the photo, of which only the frame's 3px rim shows. It turns by transform alone. */
+.pp-edge {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  background: rgb(var(--line));
+}
+.pp-edge::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 200%;
+  aspect-ratio: 1;
+  margin: -100% 0 0 -100%;
+  background: conic-gradient(from 20deg, rgb(var(--glow)), #fff 8%, rgb(var(--glow)) 18%, rgb(var(--line)) 36%, rgb(var(--accent)) 50%, rgb(var(--line)) 62%, rgb(var(--amber)) 80%, rgb(var(--line)) 90%, rgb(var(--glow)));
+}
+.pp-frame > img {
+  position: relative;
+  border-radius: 13px;
+  --tw-ring-shadow: 0 0 #0000;
+  box-shadow: none;
+}
+.pp-frame::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  z-index: -1;
+  border-radius: 30px;
+  background: radial-gradient(closest-side, rgb(var(--glow) / 0.5), transparent);
+  filter: blur(26px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.pp-frame::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  pointer-events: none;
+  --k: rgb(var(--brand));
+  --l: 20px;
+  background:
+    linear-gradient(var(--k), var(--k)) 0 0 / var(--l) 2px, linear-gradient(var(--k), var(--k)) 0 0 / 2px var(--l),
+    linear-gradient(var(--k), var(--k)) 100% 0 / var(--l) 2px, linear-gradient(var(--k), var(--k)) 100% 0 / 2px var(--l),
+    linear-gradient(var(--k), var(--k)) 0 100% / var(--l) 2px, linear-gradient(var(--k), var(--k)) 0 100% / 2px var(--l),
+    linear-gradient(var(--k), var(--k)) 100% 100% / var(--l) 2px, linear-gradient(var(--k), var(--k)) 100% 100% / 2px var(--l);
+  background-repeat: no-repeat;
+  opacity: 0.85;
+}
+/* The motion. Slow, and only what a compositor moves: the reticle's rings turn, the sweep goes round, a streak crosses, light
+   runs over the headline and across a tile the pointer has reached. All of it stays still for a visitor who asked for less. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .hud-ret .hr-a { animation: hud-spin 160s linear infinite; }
+  .hud-ret .hr-b { animation: hud-spin 46s linear infinite reverse; }
+  .hud-ret .hr-c { animation: hud-lock 7s ease-in-out infinite alternate; }
+  .hud-ret .hr-dot { animation: hud-blink 2.4s ease-in-out infinite alternate; }
+  .hud-sweep { animation: hud-spin 9s linear infinite; }
+  .hud-beam { animation: hud-beam 11s cubic-bezier(0.3, 0, 0.2, 1) 1.2s infinite both; }
+  .hud-beam-2 { animation-duration: 17s; animation-delay: 6s; }
+  .hero-glow .text-brand,
+  .pp-price { animation: lit-run 7s ease-in-out infinite alternate; }
+  .hero-search::before { animation: lit-run 6s linear infinite alternate; }
+  body > header::before { animation: lit-run 14s ease-in-out infinite alternate; }
+  .pp-edge::before { animation: hud-spin 10s linear infinite; }
+  .pp-frame::after { animation: pp-lock 3.6s ease-in-out infinite alternate; }
+  /* The hover sheen was removed (owner, 2026-12-06: "you hover over a card, it shines … I probably don't like that"). */
+  a.card.group { transition-property: color, background-color, border-color, box-shadow, transform; transition-duration: 0.2s; }
+  a.card.group:hover { transform: translateY(-4px); }
+}
+@keyframes hud-spin { to { transform: rotate(360deg); } }
+@keyframes hud-lock { from { transform: rotate(-8deg) scale(1.04); } to { transform: rotate(8deg) scale(0.97); } }
+@keyframes hud-blink { from { opacity: 0.35; } to { opacity: 1; } }
+@keyframes hud-beam {
+  0% { transform: rotate(var(--ba)) translate3d(-30rem, 0, 0); opacity: 0; }
+  3% { opacity: 0.9; }
+  16% { transform: rotate(var(--ba)) translate3d(110vw, 0, 0); opacity: 0.9; }
+  17%, 100% { transform: rotate(var(--ba)) translate3d(110vw, 0, 0); opacity: 0; }
+}
+@keyframes lit-run { to { background-position: 100% 0; } }
+@keyframes pp-lock { from { transform: scale(1.025); opacity: 0.45; } to { transform: none; opacity: 0.95; } }
+/* On a phone the art sits behind running text: the veil over the grid is heavier there. */
+@media (max-width: 639.98px) {
+  .hud::before { background: linear-gradient(90deg, rgb(var(--surface) / 0.9), rgb(var(--surface) / 0.55)), linear-gradient(0deg, rgb(var(--bg) / 0.9), transparent 30%); }
+  :root[data-theme="light"] .hud::before { background: linear-gradient(90deg, rgb(var(--surface) / 0.92), rgb(var(--surface) / 0.6)); }
 }
 
 /* ── The phone's home page, tidied (owner, 2026-11-26: "there's just too much going on, especially for mobile phone"). On a phone
    the page is one path: the headline and its one bold line, the most popular products on the first screen, the sealed shelf,
-   three deals. What repeats is hidden below 640px: the gift pill while the sale strip under the header is showing (one promo a
-   page), the hero's sentence, each shelf's note, the Black Friday line above the deals (the strip already says it) and the deals
-   after the third. The same HTML at every width: nothing leaves the page for a crawler or a desktop, no URL, heading or JSON-LD
-   changes, and no ad moves. Hooks: `home-tidy` (the page), `home-more` (what a phone leaves out), `home-head`, `home-deals`.
-   DECISIONS.md, 2026-11-26. ── */
+   the kits, three deals. What repeats is hidden below 640px: the gift pill while the sale strip under the header is showing (one
+   promo a page), the hero's kicker and sentence, each shelf's note, the Black Friday line above the deals (the strip already
+   says it) and the deals after the third. The same HTML at every width: nothing leaves the page for a crawler or a desktop, no
+   URL, heading or JSON-LD changes, and no ad moves. Hooks: `home-tidy` (the page), `home-more` (what a phone leaves out),
+   `home-deals`. DECISIONS.md, 2026-11-26. ── */
 @media (max-width: 639px) {
   .home-tidy .home-more,
+  .home-tidy > section.sd > div:first-child > div > p,
   .home-tidy .sealed-hero > div:first-child > div > p,
   .home-tidy .home-deals > :nth-child(n + 4) {
     display: none;
@@ -942,108 +1414,263 @@ img[data-img-failed] { visibility: hidden; }
     display: none;
   }
   .home-tidy {
-    gap: 2.25rem;
+    gap: 2.5rem;
   }
-  /* A shelf's title and its "all" link share a line where they fit, instead of the link taking a row of its own. */
-  .home-tidy .home-head > div {
-    flex-basis: 11rem;
+  .home-tidy .hero-band {
+    padding-bottom: 1.75rem;
   }
 }
 
 /* empire-ds:start ─────────────────────────────────────────────────────────────────────────────────────────────────────────
    The Empire design system, v1 (design agent, 2026-11-27; rules in the project's design-system/README.md). A visitor wrote in
-   that our sites read as "Claude slop". Game-agnostic: each site keeps its look's art (Lorcana's orbit, Cyberpunk's grid and
-   glitch) and its colours, and loses the generated-template tells: words and prices written in moving foil, a glow behind the
-   headline, three lights washed over every page, a soft-edged search, pill shapes everywhere. CSS only: no markup, words,
-   order or URL change. Unlayered and after every other rule, so it wins the ties it means to.
+   that our sites read as "Claude slop". Gundam keeps its targeting reticle (the hero's own art) and its navy and federation blue,
+   and loses the generated-template tells: words and prices written in moving light, a glow behind the headline, a blurred ring
+   of light round the search, pill shapes everywhere. CSS only: no markup, words, order or URL change.
    ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── */
 :root { --ds-radius: 10px; --ds-radius-sm: 6px; }
-/* One flat ground: no lights washed over every page. The hero's own art stays. */
-:root[data-look]::before { content: none; }
-/* The name and the headline's word in one solid colour; a price in ink. Never foil, never moving. */
-.wordmark,
-.hero-glow .wordmark {
-  background: none !important;
-  color: rgb(var(--c-brand)) !important;
-  -webkit-text-fill-color: currentColor !important;
-  animation: none !important;
-}
-:root[data-look] .hero-glow .wordmark { color: rgb(var(--lv-a)) !important; }
-:root[data-look] .lv-price {
-  background: none !important;
-  color: rgb(var(--c-fg, var(--c-ink-50, 240 240 240))) !important;
-  -webkit-text-fill-color: currentColor !important;
-  animation: none !important;
-}
+/* The coloured word and the product price are solid colour, still. A price is read, never shimmered. */
 .hero-glow { text-shadow: none !important; letter-spacing: -0.035em; }
-.hero-band { background: none; }
+.hero-glow .text-brand {
+  background: none !important;
+  color: rgb(var(--brand)) !important;
+  -webkit-text-fill-color: currentColor !important;
+  animation: none !important;
+}
+.pp-price {
+  background: none !important;
+  color: rgb(var(--ink)) !important;
+  -webkit-text-fill-color: currentColor !important;
+  animation: none !important;
+}
 /* The search: a firm field, the brand edge only when it has focus. */
 .hero-search::before { content: none !important; }
 .hero-search input {
   border-radius: var(--ds-radius);
   border-width: 1.5px;
-  border-color: rgb(var(--c-fg, 240 240 240) / 0.28);
+  border-color: rgb(var(--ink) / 0.28);
   box-shadow: none;
 }
-.hero-search input:focus { border-color: rgb(var(--c-brand)); box-shadow: 0 0 0 3px rgb(var(--c-brand) / 0.2); }
+.hero-search input:focus { border-color: rgb(var(--brand)); box-shadow: 0 0 0 3px rgb(var(--brand) / 0.18); }
 /* One radius for surfaces and buttons, a small one for marks. */
-.card-surface { border-radius: var(--ds-radius); }
+.card, .card-surface { border-radius: var(--ds-radius); }
 .btn { border-radius: var(--ds-radius); }
-.chip, .tag { border-radius: var(--ds-radius-sm); }
+.chip, .tag, .pc-badge { border-radius: var(--ds-radius-sm); }
+.wordmark { background: none !important; color: rgb(var(--brand)) !important; -webkit-text-fill-color: currentColor !important; }
 /* empire-ds:end */
 
 /* empire-v2:start — "Ledger", the Empire design language v2 (2026-11-27; the project's design-system/README.md).
-   Owner (2026-11-27): rework the sites so they look state of the art and expert-designed, not vibe-coded. v1 (empire-ds,
-   above) took the template tells off; v2 gives every site of this engine a point of view, a price ledger: Geist for words
-   and headings, Geist Mono for every price, near-black neutral surfaces (each site's SITE.theme.inkDark), product photos on
-   one paper plate, mono table heads over hairline rows, the price in ink as the loudest thing on a tile, and nothing that
-   rises in on scroll. Each site keeps its brand colour for what you press and its look's art. Buy buttons keep their fill.
-   Game-agnostic, engine file: CSS only, no word, order, URL, heading or ranking change. */
+   Bill (2026-11-27): rework the sites so they look state of the art and expert-designed, not vibe-coded. v1 took the
+   template tells off; v2 gives the site a point of view: a price ledger. One typeface family with a true monospace for
+   every number, a near-black page with hairlines instead of boxes, one brand colour used only where you act, product
+   photos on a consistent paper plate, prices as the loudest thing on every card and row. CSS and fonts only: no word,
+   order, URL, heading or ranking changes, and no row is marked as the cheapest (owner, 2026-11-14). */
 
-/* 1. Type: one family, tight display tracking. */
-body { font-feature-settings: "ss01", "cv11"; letter-spacing: -0.006em; -webkit-font-smoothing: antialiased; }
-h1, h2, h3, .font-display, .page-title, .sec-title { letter-spacing: -0.03em; }
-.page-title, .sec-title { font-weight: 700 !important; }
-.tabular-nums, .font-mono { font-family: var(--font-mono), ui-monospace, monospace; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-
-/* 2. Surfaces: 12 / 8 / 6 radii, flat, a firmer edge on hover. */
-.card-surface { border-radius: 12px !important; box-shadow: none !important; }
-.btn { border-radius: 8px !important; }
-.chip { border-radius: 6px !important; }
-
-/* 3. Product photos: one paper plate, inset in the card, the photo multiplied onto it. */
-.card-surface > [class*="aspect-"].bg-ink-850 {
-  background: #f3f2ee !important;
-  margin: 6px 6px 0;
-  border-radius: 8px;
-  overflow: hidden;
+/* 1. Tokens: the colours are set in place at the top of this file (near-black with neutral greys; warm paper in light). */
+:root {
+  --v2-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --v2-mono: var(--font-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --v2-paper: #f3f2ee;
+  --v2-r: 12px;
+  --v2-r-sm: 8px;
+  --v2-r-xs: 6px;
 }
-.card-surface > [class*="aspect-"].bg-ink-850 img { mix-blend-mode: multiply; }
-.group:hover .card-surface > [class*="aspect-"] img, .card-surface.group:hover img { transform: none !important; }
 
-/* 4. The price is the loudest thing on a tile: mono, in ink; the brand colour is kept for what you press. */
-.card-surface .font-bold.text-brand-400 {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 1.05rem;
+/* 2. Type. Geist for words, Geist Mono for every figure. Tight display tracking, generous body. */
+body, .font-sans {
+  font-family: var(--v2-sans) !important;
+  font-feature-settings: "ss01", "cv11";
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, .font-display, .hero-h1 {
+  font-family: var(--v2-sans) !important;
+}
+h1 { letter-spacing: -0.035em; }
+h2 { letter-spacing: -0.025em; font-weight: 600 !important; }
+.hero-h1 {
   font-weight: 600 !important;
-  letter-spacing: -0.02em;
-  color: rgb(var(--c-fg)) !important;
+  font-size: clamp(2.5rem, 6vw, 4.25rem) !important;
+  line-height: 0.98 !important;
+  letter-spacing: -0.05em !important;
 }
-.card-surface .font-bold.text-brand-400 > span { font-family: var(--font-sans); letter-spacing: 0; }
+.hero-h1 .text-brand { color: rgb(var(--brand)) !important; }
+.tabular-nums.font-display, .tabular.font-display, .num, .pc-price, .pc-per, [data-price], .price {
+  font-family: var(--v2-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.k, .kicker, .eyebrow, .hero-pill, .pc-game, th {
+  font-family: var(--v2-mono);
+}
 
-/* 5. Price tables: a ledger. Mono uppercase heads, hairline rows with a hover tint. */
+/* 3. The header: one quiet row. No gradient Premium pill, no filled sign-in: ghost controls, one hairline. */
+header {
+  background: rgb(var(--bg) / 0.96) !important;
+  border-bottom: 1px solid rgb(var(--line)) !important;
+  box-shadow: none !important;
+}
+header a[href="/premium"] {
+  background: transparent !important;
+  color: rgb(var(--ink)) !important;
+  border: 1px solid rgb(var(--line)) !important;
+  box-shadow: none !important;
+  border-radius: var(--v2-r-sm) !important;
+  font-weight: 600 !important;
+}
+header a[href="/premium"]::first-letter { color: #e7b341; }
+/* The header pill is inline-flex, where ::first-letter does not apply: colour its star directly, as DexCompare's amber star (2026-12-15). */
+header a[href="/premium"] > span[aria-hidden] { color: #e7b341; }
+header a[href="/account"] {
+  background: rgb(var(--ink)) !important;
+  color: rgb(var(--bg)) !important;
+  box-shadow: none !important;
+  border-radius: var(--v2-r-sm) !important;
+}
+header .chip, header button, header a.rounded-full {
+  border-radius: var(--v2-r-sm) !important;
+}
+
+/* 4. The hero: a masthead set in type. No photo or wash behind it; the kicker is a mono ledger line. */
+.hero-bg, .hero-bg::before, .hero-bg::after, .hero-orb, .hero-floor { background: none !important; display: none !important; }
+.hero { background: rgb(var(--bg)) !important; }
+.hero-pill {
+  font-size: 11px !important;
+  letter-spacing: 0.08em !important;
+  color: rgb(var(--muted)) !important;
+}
+.hero-sub, .hero p { color: rgb(var(--muted)); }
+.hero-search input, .hero-search form.border {
+  height: 56px;
+  background: rgb(var(--surface)) !important;
+  border: 1px solid rgb(var(--line)) !important;
+  border-radius: var(--v2-r) !important;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -18px rgb(0 0 0 / 0.6) !important;
+  font-size: 16px;
+}
+.hero-search form.border input { border: 0 !important; box-shadow: none !important; background: transparent !important; height: auto; }
+.hero-search input:focus, .hero-search form.border:focus-within {
+  border-color: rgb(var(--brand)) !important;
+  box-shadow: 0 0 0 4px rgb(var(--brand) / 0.16) !important;
+}
+/* The market picker reads as one segmented control. */
+.hero .chip, [data-region-control] .chip {
+  border-radius: var(--v2-r-xs) !important;
+  background: transparent !important;
+  border-color: rgb(var(--line)) !important;
+  font-weight: 500 !important;
+}
+.hero .chip[aria-pressed="true"], .hero .chip[aria-current], .hero .chip.is-on {
+  background: rgb(var(--ink)) !important;
+  color: rgb(var(--bg)) !important;
+  border-color: rgb(var(--ink)) !important;
+}
+/* The ways in: flat tiles with the game's mark on the paper plate. */
+.way {
+  background: rgb(var(--surface)) !important;
+  border: 1px solid rgb(var(--line)) !important;
+  border-radius: var(--v2-r) !important;
+  box-shadow: none !important;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.way:hover { border-color: rgb(var(--muted) / 0.6) !important; background: rgb(var(--raised)) !important; }
+
+/* 5. The figures under the search are a ledger line; the game strip is a ticker, not a row of coloured candy. */
+.hero-meta {
+  font-family: var(--v2-mono);
+  font-size: 12.5px;
+  color: rgb(var(--faint));
+  letter-spacing: -0.01em;
+  gap: 0.75rem 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgb(var(--line));
+  max-width: 760px;
+}
+.hero-meta b { color: rgb(var(--ink)); font-weight: 600; font-size: 14px; }
+.way { flex-direction: row !important; justify-content: flex-start !important; gap: 12px !important; padding: 12px 14px !important; min-height: 0 !important; text-align: left !important; font-weight: 550; }
+.way-logo { background-color: var(--v2-paper) !important; border: 0 !important; border-radius: var(--v2-r-xs) !important; box-shadow: none !important; flex: none; }
+.way:hover { box-shadow: inset 0 -2px 0 var(--game, rgb(var(--brand))) !important; }
+.hero .chip { height: 34px; }
+.neo-chip {
+  background: none !important;
+  border: 0 !important;
+  border-right: 1px solid rgb(var(--line)) !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  font-family: var(--v2-mono) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgb(var(--muted)) !important;
+  padding: 6px 16px !important;
+}
+.neo-chip i { background: var(--game) !important; width: 6px !important; height: 6px !important; border-radius: 1px !important; box-shadow: none !important; }
+.neo-chip:hover { color: rgb(var(--ink)) !important; }
+/* Content is simply there: no card blurring or rising into view as it scrolls, no heading rule drawing itself. */
+.pc-link, .set-tile, .faq, .hero-in, .page h2.font-display, .page section > h2 { animation: none !important; }
+
+/* 6. Product cards: the photo on one paper plate, the price as the loudest thing. */
+.hg-link,
+.pc-link {
+  background: rgb(var(--surface));
+  border: 1px solid rgb(var(--line));
+  border-radius: var(--v2-r);
+  padding: 8px;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.hg-link:hover, .pc-link:hover { border-color: rgb(var(--muted) / 0.55); background: rgb(var(--raised)); }
+.pc-plate, .plate {
+  background: var(--v2-paper) !important;
+  border: 0 !important;
+  border-radius: var(--v2-r-sm) !important;
+  box-shadow: none !important;
+}
+.pc-img { padding: 10%; mix-blend-mode: multiply; }
+.group:hover .pc-img, .group:hover .pc-plate { transform: none !important; }
+.pc-badge {
+  font-family: var(--v2-mono);
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em;
+  background: rgb(10 30 18) !important;
+  color: rgb(120 230 160) !important;
+  border-radius: var(--v2-r-xs) !important;
+  padding: 3px 7px !important;
+  box-shadow: none !important;
+}
+.pc-body, .hg-text { padding: 12px 6px 4px !important; }
+.pc-name { font-weight: 550 !important; letter-spacing: -0.012em; line-height: 1.3 !important; }
+.pc-price { font-size: 1.2rem !important; font-weight: 600 !important; color: rgb(var(--ink)) !important; }
+.pc-stock { font-size: 12px !important; color: rgb(var(--muted)) !important; }
+
+/* 7. Price tables: a ledger. Mono figures right-aligned, hairline rows, a hover tint. */
 table thead th {
-  font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 11px !important;
   font-weight: 500 !important;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  color: rgb(var(--faint)) !important;
 }
 table tbody tr { transition: background-color 120ms ease; }
-table tbody tr:hover { background: rgb(var(--c-ink-850) / 0.7); }
+table tbody tr:hover { background: rgb(var(--raised) / 0.7); }
+table td.tabular-nums { font-size: 15px; font-weight: 600; }
+table td .btn, table td a, table td button { font-family: var(--v2-sans); }
+table .btn-primary, table .btn-tcg {
+  box-shadow: none !important;
+  background-image: none !important;
+  border-radius: var(--v2-r-sm) !important;
+  font-weight: 600 !important;
+}
+/* The buy buttons stay solid (Cyber Weekend and the frozen A/B reads, 2026-11-27): v2 changes their shape, never their weight. */
 
-/* 6. Motion: nothing rises in on scroll; every block is there on first paint. */
-.sd, .sd-stagger > * { animation: none !important; opacity: 1 !important; transform: none !important; }
+/* 8. Shape and surface everywhere else: 12 / 8 / 6, no shadows on cards, no glows. */
+.card, .card-surface { border-radius: var(--v2-r) !important; box-shadow: none !important; border-color: rgb(var(--line)) !important; }
+.btn { border-radius: var(--v2-r-sm) !important; }
+.chip, .tag, .ad-pill { border-radius: var(--v2-r-xs) !important; }
+.btn-primary { box-shadow: none !important; background-image: none !important; }
+/* Gundam Compare's tiles set their price as `.tabular text-base font-bold` (no font-display): the same mono, a step louder. */
+.card .tabular.text-base { font-family: var(--v2-mono); font-size: 1.1rem; font-weight: 600; letter-spacing: -0.02em; }
+.card .plate img { mix-blend-mode: multiply; }
 /* empire-v2:end */
 
 /* Phones: TCGplayer's sale card (TcgSalePopup) sits ABOVE the product page's quick-buy bar, never over it (Click Integrity,
@@ -1056,12 +1683,12 @@ table tbody tr:hover { background: rgb(var(--c-ink-850) / 0.7); }
 }
 
 /* Shopping refresh: no extra requests or entrance delay. */
-:root { --ce-highlight: rgb(var(--c-accent, 104 64 202)); }
+:root { --ce-highlight: rgb(var(--brand)); }
 :is(.hero-band,.game-hero) {
   background-image: radial-gradient(ellipse at 92% 8%,color-mix(in srgb,var(--ce-highlight) 12%,transparent),transparent 58%),
     repeating-radial-gradient(ellipse 400px 320px at 105% 8%,transparent 0 22px,color-mix(in srgb,var(--ce-highlight) 7%,transparent) 23px,transparent 24px 31px);
 }
-:is(.card-surface,.game-tile) {
+:is(.pc-link,.game-tile,.card-surface) {
   border-radius: 15px !important;
   box-shadow: 0 2px 3px rgb(0 0 0 / .03),0 7px 20px -15px rgb(0 0 0 / .23) !important;
 }
@@ -1069,37 +1696,30 @@ table tbody tr:hover { background: rgb(var(--c-ink-850) / 0.7); }
   outline: 2px solid var(--ce-highlight) !important;
   outline-offset: 2px !important;
 }
-:is(.card-surface,.game-tile,.btn-buy,.btn-primary):focus-visible {
+:is(.pc-link,.game-tile,.card-surface,.btn-buy,.btn-primary):focus-visible {
   outline: 2px solid var(--ce-highlight);
   outline-offset: 3px;
 }
 :is(.price,.pc-price,.or-price,.pb-price,.num,td.tabular-nums) { font-variant-numeric: tabular-nums; }
 :is([data-offer-row],tr:has(a[data-src]),[data-r]):focus-within { box-shadow: inset 3px 0 var(--ce-highlight); }
 @media (hover:hover) and (pointer:fine) {
-  :is(.card-surface,.game-tile):hover {
+  :is(.pc-link,.game-tile,.card-surface):hover {
     border-color: color-mix(in srgb,var(--ce-highlight) 55%,transparent) !important;
     box-shadow: 0 10px 24px -13px color-mix(in srgb,var(--ce-highlight) 42%,transparent) !important;
   }
   :is([data-offer-row],tr:has(a[data-src]),[data-r]):hover { box-shadow: inset 3px 0 var(--ce-highlight); }
 }
 @media (prefers-reduced-motion:no-preference) {
-  :is(.card-surface,.game-tile,.btn-buy,.btn-primary,header input[type=search]) {
+  :is(.pc-link,.game-tile,.card-surface,.btn-buy,.btn-primary,header input[type=search]) {
     transition: border-color .17s ease, box-shadow .2s ease, background-color .17s ease, translate .2s ease, scale .15s ease;
   }
   :is(.btn-buy,.btn-primary):active { scale: .975; }
   @media (hover:hover) and (pointer:fine) {
-    :is(.card-surface,.game-tile):hover { translate: 0 -2px; }
+    :is(.pc-link,.game-tile,.card-surface):hover { translate: 0 -2px; }
   }
 }
 @media (prefers-reduced-motion:reduce) {
-  :is(.card-surface,.game-tile,.btn-buy,.btn-primary) { transition: none !important; }
-}
-[data-row-tools] {
-  --surface: var(--c-ink-900);
-  --raised: var(--c-ink-850);
-  --line: var(--c-ink-700);
-  --ink: var(--c-fg);
-  --muted: var(--c-muted);
+  :is(.pc-link,.game-tile,.card-surface,.btn-buy,.btn-primary) { transition: none !important; }
 }
 [data-row-tools] { background: rgb(var(--raised) / .65); }
 [data-row-tools] input[type=search] { min-height: 40px; border-radius: 12px; }
@@ -1109,7 +1729,7 @@ table tbody tr:hover { background: rgb(var(--c-ink-850) / 0.7); }
   color: rgb(var(--ink)); min-height: 38px; font-size: 12px; font-weight: 600; padding: 5px 10px;
 }
 [data-row-tools] button[aria-pressed=true], .ce-limit:is([aria-expanded=true],[data-active=true]) {
-  background: color-mix(in srgb,var(--ce-highlight) 15%,rgb(var(--surface))); color: rgb(var(--ink)); border-color: var(--ce-highlight);
+  background: rgb(var(--brand-soft)); color: rgb(var(--brand-strong)); border-color: rgb(var(--brand) / .36);
 }
 .ce-price-control {
   width: 100%; padding: 0 14px 10px; background: rgb(var(--surface));
@@ -1119,7 +1739,7 @@ table tbody tr:hover { background: rgb(var(--c-ink-850) / 0.7); }
 .ce-ticks { color: rgb(var(--muted)); font-size: 12px; }
 .ce-control-title button { min-height: 40px; text-decoration: underline; text-underline-offset: 3px; }
 .ce-control-title button:disabled { color: rgb(var(--muted)); text-decoration: none; }
-.ce-price-control input[type=range] { display: block; margin: 0; width: 100%; height: 32px; cursor: pointer; accent-color: var(--ce-highlight); }
+.ce-price-control input[type=range] { display: block; margin: 0; width: 100%; height: 32px; cursor: pointer; accent-color: rgb(var(--brand)); }
 
 .ce-price-control { color: rgb(var(--ink)); }
 .ce-price-control .ce-ticks { margin-top: 4px; }
@@ -1132,3 +1752,38 @@ table tbody tr:hover { background: rgb(var(--c-ink-850) / 0.7); }
   .ce-price-control:not([hidden]) { animation: ce-reveal .17s ease-out; }
   @keyframes ce-reveal { from { opacity:.7; translate:0 3px; } to { opacity:1; translate:0 0; } }
 }
+
+/* Short laptops (1366x768 and similar, UI pass 2026-12-16): the hero filled the whole first screen and the first products
+   sat at ~1076px. Tighter spacing, no eyebrow, no long sentence and no counts line ON SHORT DESKTOP SCREENS ONLY; phones and
+   taller screens are unchanged, and the Christmas pill, creators bubble, search, markets, ways in and set links all stay. */
+@media (min-width: 1024px) and (max-height: 900px) {
+  .home-tidy { row-gap: 1.5rem; }
+  .home-tidy > .hero-band { padding-top: 1rem; padding-bottom: 1rem; }
+  .hero-band .xmas-pill-row { margin-bottom: .5rem; }
+  .hero-band .min-w-0 > p.home-more.eyebrow { display: none; }
+  .hero-band h1.hero-glow { margin-top: 0; font-size: 2.6rem; }
+  .hero-band .min-w-0 > p.max-w-3xl { margin-top: .6rem; }
+  .hero-band .min-w-0 > p.max-w-3xl > span.home-more { display: none; }
+  .hero-band .hero-search { margin-top: 1rem; }
+  .hero-band .pg { margin-top: .6rem; }
+  .hero-band .min-w-0 > ul.mt-6 { margin-top: .75rem; }
+  .hero-band .min-w-0 > p.mt-5 { display: none; }
+  .hero-band .min-w-0 > p:last-child { margin-top: .6rem; }
+}
+
+/* Tablets in portrait (768-1023px, UI pass 2026-12-16): the first products sat ~10px under an iPad's fold. Spacing only,
+   nothing hidden. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .home-tidy { row-gap: 2.5rem; }
+  .home-tidy > .hero-band { padding-top: 2rem; padding-bottom: 2rem; }
+}
+
+/* Lorcana Compare's own page classes, kept from its card-engine look (2026-12-18, the move onto the Dex / MTG engine):
+   pages and ad blocks that came across unchanged still name them. */
+@layer components {
+  .page-title { @apply font-display text-3xl font-bold leading-[1.15] tracking-tight sm:text-4xl; text-wrap: balance; }
+  .page-lede { @apply mt-3 max-w-2xl text-base leading-relaxed text-muted sm:text-lg; text-wrap: pretty; }
+  .page-facts { @apply mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted; }
+  .sec-title { @apply font-display text-xl font-bold tracking-tight sm:text-2xl; }
+}
+.pick-scroll { scrollbar-width: thin; scrollbar-color: rgb(var(--line)) transparent; position: relative; }

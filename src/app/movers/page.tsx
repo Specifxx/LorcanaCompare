@@ -1,3 +1,4 @@
+import { fitDescription } from "@/lib/seo-title";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
@@ -5,7 +6,6 @@ import { movers, type Mover } from "@/lib/data";
 import { money, pct } from "@/lib/format";
 import { shortName } from "@/lib/names";
 import { MoversTable, type MoverTableRow } from "@/components/MoversTable";
-import { fitDescription } from "@/lib/seo-title";
 import { ShareButton } from "@/components/ShareButton";
 
 export const revalidate = 86400; // data only changes with a release (DECISIONS.md, "Vercel cost")
@@ -23,10 +23,10 @@ export default function Movers() {
   const mo = movers(30, 300);
   return (
     <div className="flex flex-col gap-8">
-      <h1 className="page-title">{SITE.gameShort} price movers</h1>
+      <h1 className="font-display text-3xl font-black">{SITE.gameShort} price movers</h1>
         <p className="mt-1 text-sm"><Link className="link" href="/hot-100">This week&apos;s {SITE.gameShort} Hot 100 →</Link></p>
       <ShareButton path="/movers" name={`${SITE.gameShort} price movers`} medium="movers" text={`This week's biggest ${SITE.gameShort} price moves, from daily TCGplayer market prices`} className="mt-2" />
-      <MoversTable rows={tableRows(w, mo)} noun="cards" />
+      <MoversTable rows={tableRows(w, mo)} noun="products" />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <List title="Risers this week" rows={w.up} />
         <List title="Fallers this week" rows={w.down} />
@@ -41,7 +41,7 @@ export default function Movers() {
 function List({ title, rows }: { title: string; rows: ReturnType<typeof movers>["up"] }) {
   return (
     <section className="card-surface p-4">
-      <h2 className="mb-2 text-lg font-bold">{title}</h2>
+      <h2 className="mb-2 font-display text-lg font-bold">{title}</h2>
       {!rows.length && <p className="text-sm text-muted">Not enough history yet — movers appear after the first week of daily prices.</p>}
       <ol>
         {rows.slice(0, 25).map((r, i) => (

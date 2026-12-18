@@ -162,6 +162,14 @@ export async function loadTcgcsv(now = new Date(), demandSlugs: ReadonlySet<stri
   borrowImages(products);
   uniqueGtins(products);
   if (SITE.slugStyle === "name-number") settleSlugs(products, sets);
+  // Sealed only (SITE.sealedOnly, 2026-12-18): every card leaves AFTER every slug is settled, so a sealed product keeps
+  // the slug it had beside the cards, and every card goes to `culled` so its old URL 301s to its set (lib/culled.ts).
+  if (SITE.sealedOnly) {
+    const kept = products.filter((p) => p.kind === "sealed");
+    for (const s of sets) s.productCount = kept.filter((p) => p.setId === s.id).length;
+    const culled = products.filter((p) => p.kind !== "sealed").map((p) => ({ slug: p.slug, setId: p.setId }));
+    return { sets, products: kept, tcg, culled };
+  }
   if (SITE.catalogMinCardCents) {
     const kept = applyCatalogFloor(products, sets, tcg, SITE.catalogMinCardCents, now, demandSlugs);
     for (const s of sets) s.productCount = kept.filter((p) => p.setId === s.id).length;

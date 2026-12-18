@@ -1,14 +1,14 @@
+import { fitDescription } from "@/lib/seo-title";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { canon, KITS_SHARE_IMAGE } from "@/lib/site";
-import { gradeHubBySlug, gradeHubs, kitAdTiles, kitBestByMarket } from "@/lib/kits";
-import { KitEbayStrip } from "@/components/KitAds";
+import { gradeHubBySlug, gradeHubs, kitAdTiles, kitBestByMarket, scaleHubs } from "@/lib/kits";
+import { InlineAds } from "@/components/InlineAds";
 import { KitGrid } from "@/components/KitTile";
 import { KitPrice } from "@/components/KitPrice";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { fitDescription } from "@/lib/seo-title";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
 
@@ -34,19 +34,23 @@ export default function GradePage({ params }: { params: { grade: string } }) {
     <div className="flex flex-col gap-8">
       <header>
         <Breadcrumbs items={[{ name: SITE.kits.label, href: "/kits" }, { name: h.label }]} />
-        <h1 className="page-title">{h.label} {SITE.kits.label} prices</h1>
-        <p className="page-lede">{h.items.length} kits, the ones most shops have in stock first. Open a kit to compare every shop.</p>
+        <h1 className="list-h1 font-display text-3xl font-black">{h.label} {SITE.kits.label} prices</h1>
+        <p className="mt-2 text-muted">{h.items.length} kits, the ones most shops have in stock first. Open a kit to compare every shop.</p>
       </header>
       <nav aria-label="Grades" className="flex flex-wrap gap-2">
         {gradeHubs().map((g) => (
-          <Link key={g.slug} href={`/kits/grade/${g.slug}`} className={`chip text-sm ${g.slug === h.slug ? "border-brand text-brand-400" : "hover:border-brand"}`}>{g.label}</Link>
+          <Link key={g.slug} href={`/kits/grade/${g.slug}`} className={`chip ${g.slug === h.slug ? "chip-on" : ""}`}>{g.label}</Link>
         ))}
       </nav>
-      <KitGrid items={h.items.slice(0, TILES)} />
-      <KitEbayStrip tiles={kitAdTiles(h.items, 12)} page="kit-grade" title={`${h.label} ${SITE.kits.label} on eBay`} />
+      <nav aria-label="Scales" className="-mt-4 flex flex-wrap gap-2">
+        {scaleHubs().map((g) => (
+          <Link key={g.slug} href={`/kits/scale/${g.slug}`} className="chip">{g.scale}</Link>
+        ))}
+      </nav>
+      <KitGrid items={h.items.slice(0, TILES)} facet="grade" />
       {rest.length > 0 && (
         <section>
-          <h2 className="mb-3 sec-title">More {h.label} kits</h2>
+          <h2 className="mb-4 font-display text-xl font-bold sm:text-2xl">More {h.label} kits</h2>
           <ul className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
             {rest.map((k) => (
               <li key={k.jan} className="flex min-w-0 items-baseline justify-between gap-3 border-b border-ink-800 py-1.5">
@@ -57,6 +61,8 @@ export default function GradePage({ params }: { params: { grade: string } }) {
           </ul>
         </section>
       )}
+      {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
+      <InlineAds page="kit-grade" />
     </div>
   );
 }
