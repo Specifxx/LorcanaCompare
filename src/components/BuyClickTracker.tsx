@@ -8,6 +8,8 @@
 // event is the one visible in Vercel → Analytics → Events.
 import { useEffect } from "react";
 import { track } from "@vercel/analytics";
+import { bxClick } from "@/lib/bx";
+import { tierName } from "@/lib/sealed-rank";
 import { SITE } from "@/site.config";
 import { installPaidVisitTagger } from "@/lib/paid-visit";
 import { cartArmNow } from "@/lib/cart-list";
@@ -47,6 +49,13 @@ export function BuyClickTracker() {
           nudge_arm: (() => { try { return localStorage.getItem("rn-arm") ?? ""; } catch { return ""; } })(),
           leave_arm: (() => { try { return localStorage.getItem("ln-arm") ?? ""; } catch { return ""; } })(),
         });
+        // Boxes and cases programme (lib/bx.ts, lib/sealed-rank.ts): the sealed tier and placement in their own event (buy_click keeps
+        // its properties), and the holdout's stages; the tier from a data-tier wrapper, else the product slug.
+        const tier = a.closest<HTMLElement>("[data-tier]")?.dataset.tier ?? (q.get("p") ? tierName((q.get("p") ?? "").replace(/-/g, " ")) : undefined);
+        const placeEl = a.closest<HTMLElement>("[data-place], [data-ad]");
+        const placement = placeEl?.dataset.place || placeEl?.dataset.ad || q.get("from") || "";
+        if (tier) track("buy_tier", { k: tier, placement });
+        bxClick((n, p) => track(n, p as Record<string, string | number | boolean | null>), { paid: /^(tcgplayer|ebay|amazon)/.test(source), sealed: !!tier, tier });
       } catch {}
     };
     // Capture phase + auxclick: middle-clicks and new-tab opens count too.

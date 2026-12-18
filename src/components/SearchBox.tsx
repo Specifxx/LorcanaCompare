@@ -1,4 +1,5 @@
 "use client";
+import { bxArmNow } from "@/lib/bx";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SITE } from "@/site.config";
@@ -33,7 +34,9 @@ export function SearchBox({ big = false, size, placeholder }: { big?: boolean; s
       try {
         // Lower-cased so "Dark Magician" and "dark magician" share one CDN entry.
         const r = await fetch(`/api/search?q=${encodeURIComponent(q.trim().toLowerCase())}`);
-        const d = (await r.json()) as { hits: Hit[]; fixed?: string | null; popular?: boolean };
+        const d = (await r.json()) as { hits: Hit[]; fixed?: string | null; popular?: boolean; lead?: Hit[] };
+        // Boxes and cases (api/search `lead`): the set's case and box first, for the programme's "on" arm only.
+        if (d.lead?.length && d.hits.length && bxArmNow() === "on") d.hits = [...d.lead, ...d.hits.filter((h) => !d.lead!.some((l) => l.slug === h.slug))].slice(0, Math.max(8, d.hits.length));
         setHits(d.hits);
         setFixed(d.fixed ?? null);
         setPopular(!!d.popular);

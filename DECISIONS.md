@@ -3361,3 +3361,17 @@ the takeover kit, Premium, sign-in, the case link and every money path (EPN cust
 - Prices go live without a release (MTG / Gundam's `live-data`: `scripts/publish-live-data.sh`, `/api/live-data`, the CDN tag `prices`).
 - Read: buy and paid clicks, earnings and Google clicks 7 and 14 days after the release against the 14 days before (baseline 28 days
   to 17 Dec: sealed 226 buy clicks, cards 48, ~3,800 views).
+
+## 2026-12-18: Boxes and cases everywhere (owner)
+
+Owner, 2026-12-18: "yes we need boxes and cases everywhere please" (plan `/mnt/project-files/strategy/boxes-cases-plan-2026-12-18.md`,
+built across the network in one pass; RiftCompare TCGEmpire #1104 holds the reader and the full write-up).
+
+- `src/lib/sealed-rank.ts` (byte copy in every card repo): popular SET first, then case, box, bundle inside the set; only products
+  with a live paid price; a case's box count only from its own title (`caseCount`), never guessed.
+- The side rails (`sealedRailAds` in `card-ads.ts`) follow it. Search (`/api/search`) also returns `lead`, that set's case and box,
+  which the browser puts first for the programme's "on" arm only: one CDN copy for everyone.
+- The holdout: `bx-arm` in localStorage, on 80 / hold 20, from Tue 22 Dec to 16 Jan, then hold 5% (`lib/bx-boot.ts`, set in
+  `<head>` before paint with the Vercel Analytics queue so on-load events are not dropped). Event `bx` k=<arm>:seen|sealed|buy|paid|case;
+  `buy_tier` {k, placement} beside `buy_click`, which is already at Vercel's property cap. `.bx-only` blocks are hidden for the hold arm.
+- Read: TCGEmpire `lib/earnings/experiments.ts` line `bx-all` (sequential); remove anything whose paid clicks per visitor fall.

@@ -1,4 +1,6 @@
 import { SiteSponsorAds } from "@/components/advertise/SiteSponsorAds";
+import { BX_BOOT_SCRIPT } from "@/lib/bx-boot";
+import { BxTracker } from "@/components/BxTracker";
 import { NavBoost } from "@/components/NavBoost";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
@@ -37,6 +39,8 @@ import { SiteTakeover } from "@/components/SiteTakeover";
 import { PhoneTopAd } from "@/components/PhoneTopAd";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
 import { SinceLastVisit } from "@/components/SinceLastVisit";
+
+const VA_QUEUE = "(function(){try{window.va=window.va||function(){(window.vaq=window.vaq||[]).push([].slice.call(arguments))};}catch(e){}})();";
 
 // The engine's faces (Geist since design v2, 2026-11-27; Bricolage Grotesque and Inter before it), bundled as the latin
 // subsets of the variable fonts (OFL, src/app/fonts): no font request at build or at runtime. Display is optional, not swap:
@@ -87,6 +91,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     // The boot scripts stamp data-theme and data-season on this element before React hydrates; React must not report that.
     <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} data-festive={CHRISTMAS_FESTIVE_LAYER ? "on" : undefined} suppressHydrationWarning>
       <head>
+        {/* Boxes and cases programme holdout (lib/bx-boot.ts): 80% on, 20% hold, from 22 Dec; `bx-only` blocks hide for the hold. The
+            Vercel queue first, so an event sent on mount is never dropped. */}
+        <script dangerouslySetInnerHTML={{ __html: VA_QUEUE + BX_BOOT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT + SEASON_BOOT_SCRIPT }} />
         <link rel="preconnect" href="https://tcgplayer-cdn.tcgplayer.com" />
         {/* Impact's verifier reads the tag exactly as it issues it: `value`, not `content`. */}
@@ -136,6 +143,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <LeaveNudge />
         <ShareArrival />
         <ReturnBeacon />
+        <BxTracker />
       </body>
     </html>
   );
