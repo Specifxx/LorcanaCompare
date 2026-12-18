@@ -1,6 +1,7 @@
 import { fitDescription } from "@/lib/seo-title";
 import type { Metadata } from "next";
 import { BlogThumb } from "@/components/BlogThumb";
+import { blogPhotoUrls } from "@/content/blog/photos";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
@@ -31,10 +32,9 @@ export default function Blog() {
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {posts().map((p) => (
           <li key={p.slug} className="group card relative flex flex-col overflow-hidden transition-colors hover:border-ink/40">
-            {p.image && (
+            {(p.image || blogPhotoUrls(p.slug).length > 0) && (
               <Link href={`/blog/${p.slug}`} className="block" tabIndex={-1} aria-hidden="true">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <BlogThumb slug={p.slug} image={p.image} className="aspect-[1200/630] w-full border-b border-line object-cover" lazy />
+                <BlogThumb slug={p.slug} image={p.image ?? { src: "", alt: p.title }} className="aspect-[1200/630] w-full border-b border-line object-cover" lazy />
               </Link>
             )}
             <div className="flex flex-1 flex-col p-5">
