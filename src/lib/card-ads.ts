@@ -30,6 +30,8 @@ export interface AdTile {
   url: string;
   /** TCGplayer's market price (USD cents), the tile's "Market" line. */
   ref: number | null;
+  /** A sealed product's type ("Case", "Booster Box"…), so the takeover can put cases first (lib/sealed-tier.ts). */
+  type?: string | null;
 }
 
 export interface CardAds {
@@ -87,6 +89,7 @@ const tile = (p: Product, o: Offer, ref: number | null, url = o.url): AdTile => 
   currency: o.currency,
   url,
   ref,
+  ...(p.kind === "sealed" ? { type: p.sealedType } : {}),
 });
 
 /** Pure selection (tests/card-ads.test.ts): newest sets first, then value. */
