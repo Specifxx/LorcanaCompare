@@ -45,7 +45,7 @@ const SHELF_FILL = ["Illumineer's Trove", "Special Edition", "Tin", "Collection"
 const isCase = (p: Product) => p.sealedType === "Case" && /\bcase$/i.test(p.name.trim());
 /** Inside one set: the booster box case first, then the booster box, then any other case; -1 for everything else. */
 export function boxCaseRank(p: Product): number {
-  if (isCase(p)) return /booster (box|display) case$|booster case$|display case$/i.test(p.name.trim()) ? 0 : 2;
+  if (isCase(p)) return /booster (box |display )?case$/i.test(p.name.trim()) ? 0 : 2;
   return p.sealedType === "Booster Box" ? 1 : -1;
 }
 export function featuredSealed(limit = 6): Product[] {

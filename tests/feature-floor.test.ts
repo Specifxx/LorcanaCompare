@@ -25,6 +25,7 @@ test("the home shelf leads with cases and booster boxes, a set's booster box cas
   assert.equal(boxCaseRank(p("Set Booster Box Case", "Case")), 0);
   assert.equal(boxCaseRank(p("Set Booster Box", "Booster Box")), 1);
   assert.equal(boxCaseRank(p("Set Illumineer's Trove Case", "Case")), 2);
+  assert.equal(boxCaseRank(p("Starter Deck 11: Aquatic Assault Display Case", "Case")), 2);
   assert.equal(boxCaseRank(p("Whispers in the Well Case File Cards (1 of 18)", "Case")), -1);
   assert.equal(boxCaseRank(p("Set Booster Pack", "Booster Pack")), -1);
   const shelf = featuredSealed(12);
