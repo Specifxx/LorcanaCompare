@@ -207,6 +207,21 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <p className="text-sm">7d <span className={(e.change7d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={(e.change30d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></p>
               <p className="text-sm text-muted">{inStock.length} in-stock listing{inStock.length === 1 ? "" : "s"} worldwide</p>
             </div>
+            {/* One quotable sentence for answer engines (AEO review, 2026-12-18): the cheapest in-stock US listing that is not
+                eBay or Amazon (a marketplace is never "the cheapest"), the day of the last check and how many sellers have it. */}
+            {(() => {
+              const us = usOffers.filter((o) => o.market === "US" && o.source !== "ebay" && o.source !== "amazon").sort((x, y) => x.cents - y.cents);
+              const top = us[0];
+              if (!top) return null;
+              const n = new Set(us.map((o) => o.source)).size;
+              const day = m?.updatedAt ? new Date(m.updatedAt).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : null;
+              return (
+                <p data-answer="" className="mt-2 text-sm text-muted">
+                  Cheapest in-stock price for {name}{p.number ? ` ${p.number}` : ""} in the US{day ? ` (checked ${day})` : ""}:{" "}
+                  <strong className="text-ink">{money(top.cents)}</strong> at {sourceNameServer(top)}{n > 1 ? `, ${n} sellers in stock` : ""}.
+                </p>
+              );
+            })()}
             <CardTopBuy offers={e.offers} productId={p.id} ebayQuery={`${SITE.ebay.query} ${name} ${p.number ?? ""}`.trim()} checkedAt={m?.updatedAt ?? null} />
             {/* One short row of actions (Fiverr usability review, 2026-11-25: "a lot of the buttons have a lot of text"). */}
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
