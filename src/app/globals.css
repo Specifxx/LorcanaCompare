@@ -1787,3 +1787,6 @@ table .btn-primary, table .btn-tcg {
   .sec-title { @apply font-display text-xl font-bold tracking-tight sm:text-2xl; }
 }
 .pick-scroll { scrollbar-width: thin; scrollbar-color: rgb(var(--line)) transparent; position: relative; }
+
+/* Boxes and cases programme (lib/bx-boot.ts): the 20% holdout never sees a bx-only block. */
+html:not([data-bx="on"]) .bx-only { display: none !important; }
