@@ -5,9 +5,10 @@ import { SITE_URL } from "@/lib/site";
 // each page they fetch is a render and an ISR write we pay for (Rift Compare's
 // list, DECISIONS.md "Vercel cost"). AhrefsBot and SemrushBot stay allowed (the
 // owner's SEO tools), as do Google, Bing and the AI answer engines.
+// Meta's AI crawler (meta-externalagent) is no longer blocked (owner's card, 2026-12-18, AEO review): it follows the "*" rules,
+// and the Vercel firewall still denies it /api/ and image optimisation. Meta AI cites sites it can read.
 const BLOCKED_BOTS = [
-  "Bytespider", "meta-externalagent", "Meta-ExternalAgent",
-  "MJ12bot", "DotBot", "PetalBot", "DataForSeoBot", "BLEXBot", "Barkrowler", "serpstatbot", "SeekportBot", "ImagesiftBot", "Timpibot",
+  "Bytespider", "MJ12bot", "DotBot", "PetalBot", "DataForSeoBot", "BLEXBot", "Barkrowler", "serpstatbot", "SeekportBot", "ImagesiftBot", "Timpibot",
 ];
 
 // No sitemap URL carries a query string and every page canonicalises to its
