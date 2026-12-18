@@ -116,6 +116,24 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   const caseCents = sameSetCase ? refCents(sameSetCase.id) : null;
   const inStock = e.offers.filter((o) => o.inStock);
   const usOffers = inStock.filter((o) => o.currency === "USD");
+  // GEO (Bill, 18 Dec 2026: "set up for GEO properly"): the page's questions, answered from the same US store rows as the answer
+  // line (eBay and Amazon are never "the cheapest"), shown under the page and sent as FAQPage. No US store row, no questions.
+  const usStores = usOffers.filter((o) => o.market === "US" && o.source !== "ebay" && o.source !== "amazon").sort((x, y) => x.cents - y.cents);
+  const usSellers = new Set(usStores.map((o) => o.source)).size;
+  const checkedDay = m?.updatedAt ? new Date(m.updatedAt).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : null;
+  const fullName = `${name}${p.number ? ` ${p.number}` : ""}`;
+  const geoFaq: { q: string; a: string }[] = usStores.length
+    ? [
+        {
+          q: `Where is ${fullName} cheapest right now?`,
+          a: `Cheapest in-stock price in the US${checkedDay ? ` (checked ${checkedDay})` : ""}: ${money(usStores[0].cents)} at ${sourceNameServer(usStores[0])}${usSellers > 1 ? `, ${usSellers} sellers in stock` : ""}.`,
+        },
+        ...(usStores.length > 1
+          ? [{ q: `How much do US stores charge for ${fullName}?`, a: `From ${money(usStores[0].cents)} to ${money(usStores[usStores.length - 1].cents)} across ${usStores.length} in-stock listings at the stores we track.` }]
+          : []),
+        { q: "Do these prices include shipping?", a: "No. Each price is the store's own item price; shipping is added at the store's checkout. eBay and Amazon rows are labelled ads and are never counted as the cheapest." },
+      ]
+    : [];
   const read = buyerRead({
     name,
     sealedType: p.kind === "sealed" ? p.sealedType : null,
@@ -209,19 +227,12 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             </div>
             {/* One quotable sentence for answer engines (AEO review, 2026-12-18): the cheapest in-stock US listing that is not
                 eBay or Amazon (a marketplace is never "the cheapest"), the day of the last check and how many sellers have it. */}
-            {(() => {
-              const us = usOffers.filter((o) => o.market === "US" && o.source !== "ebay" && o.source !== "amazon").sort((x, y) => x.cents - y.cents);
-              const top = us[0];
-              if (!top) return null;
-              const n = new Set(us.map((o) => o.source)).size;
-              const day = m?.updatedAt ? new Date(m.updatedAt).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : null;
-              return (
-                <p data-answer="" className="mt-2 text-sm text-muted">
-                  Cheapest in-stock price for {name}{p.number ? ` ${p.number}` : ""} in the US{day ? ` (checked ${day})` : ""}:{" "}
-                  <strong className="text-ink">{money(top.cents)}</strong> at {sourceNameServer(top)}{n > 1 ? `, ${n} sellers in stock` : ""}.
-                </p>
-              );
-            })()}
+            {usStores[0] && (
+              <p data-answer="" className="mt-2 text-sm text-muted">
+                Cheapest in-stock price for {fullName} in the US{checkedDay ? ` (checked ${checkedDay})` : ""}:{" "}
+                <strong className="text-ink">{money(usStores[0].cents)}</strong> at {sourceNameServer(usStores[0])}{usSellers > 1 ? `, ${usSellers} sellers in stock` : ""}.
+              </p>
+            )}
             <CardTopBuy offers={e.offers} productId={p.id} ebayQuery={`${SITE.ebay.query} ${name} ${p.number ?? ""}`.trim()} checkedAt={m?.updatedAt ?? null} />
             {/* One short row of actions (Fiverr usability review, 2026-11-25: "a lot of the buttons have a lot of text"). */}
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -309,6 +320,20 @@ export default function CardPage({ params }: { params: { slug: string } }) {
       )}
       <CardStickyBuyBar offers={e.offers} productId={p.id} />
       {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
+      {geoFaq.length > 0 && (
+        <section aria-labelledby="geo-faq" className="mt-10 max-w-3xl">
+          <h2 id="geo-faq" className="font-display text-xl font-bold">Questions</h2>
+          <div className="mt-3 divide-y divide-line rounded-xl border border-line">
+            {geoFaq.map((f) => (
+              <details key={f.q} className="px-4 py-3">
+                <summary className="cursor-pointer font-semibold">{f.q}</summary>
+                <p className="mt-1 text-sm text-muted">{f.a}</p>
+              </details>
+            ))}
+          </div>
+          <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: geoFaq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
+        </section>
+      )}
       <InlineAds page="card" />
     </article>
   );
