@@ -1,4 +1,5 @@
 "use client";
+import { ADS_ON } from "@/lib/traffic-gate";
 // The side rails (owner, 2026-12-06: "two TCGplayer tiles on the left and two on the right of the page, in the empty side space, blending
 // into the background, with the Ad label in extremely small fine print"). Two TCGplayer tiles on the left and two on the right of a wide
 // window, from the same CDN-held picks the banner and the dock read (one request a page view, shared).
@@ -54,7 +55,7 @@ export function loadRails(): Promise<AdPayload | null> {
 }
 
 /** ON since 2026-12-06 (owner: side rails on the empty wide-screen sides of every TCG compare site). */
-export const GUTTER_ADS_ON = true;
+export const GUTTER_ADS_ON = (true) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 
 export function GutterAds() {
   if (!GUTTER_ADS_ON) return null;

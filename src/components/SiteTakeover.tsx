@@ -1,4 +1,5 @@
 "use client";
+import { POPUPS_ON } from "@/lib/traffic-gate";
 // The takeover pop-up on the card engine's sites (owner, 2026-12-16: "apply the optimal recommendation to all our other sites too",
 // "All sites should have popups"; these sites have TCGplayer and eBay). The rules are lib/takeover-kit.ts, shared with the other
 // sites. Each browser gets TCGplayer or eBay, 50/50, kept. Game-agnostic: names come from SITE.
@@ -23,7 +24,7 @@ import { casesFirst } from "@/lib/sealed-tier";
 import { SITE } from "@/site.config";
 
 // Off since 19 Dec 2026 (owner: "Tone it down"; the pop-up retention read found weak tile clicks here). Kit k3.
-export const SITE_TAKEOVER_ON = false;
+export const SITE_TAKEOVER_ON = (false) && POPUPS_ON; // traffic gate (owner, 19 Dec 2026)
 
 type EbayMarket = "US" | "UK" | "AU" | "CA";
 const ebayMarketOf = (m: Market): EbayMarket => (m === "UK" || m === "AU" || m === "CA" ? m : "US");
