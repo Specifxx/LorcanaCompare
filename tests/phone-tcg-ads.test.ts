@@ -11,8 +11,8 @@ const code = (f: string) => fs.readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\/
 const tile = (id: number): AdTile => ({ id, slug: `p${id}`, name: `P${id}`, image: `https://img/${id}.jpg`, cents: 100 * id, currency: "USD", url: `https://www.tcgplayer.com/product/${id}`, ref: null });
 const payload = (n: number) => ({ ads: { tcgplayer: Array.from({ length: n }, (_, i) => tile(i + 1)) }, adSearch: {} }) as never;
 
-test("the strip keeps the rails' order (most popular first), up to eight, and shows none under two", () => {
-  assert.equal(PHONE_TCG_ON, true);
+test("the strip keeps the rails' order (most popular first), up to eight, and shows none under two", async () => {
+  assert.equal(PHONE_TCG_ON, (await import("../src/lib/traffic-gate")).ADS_ON);
   const tiles = phoneTcgTiles(payload(12));
   assert.equal(tiles.length, PHONE_TCG_MAX);
   assert.deepEqual(tiles.map((t) => t.id), [1, 2, 3, 4, 5, 6, 7, 8]);
@@ -40,7 +40,7 @@ test("it shows only where the rails do not, is TCGplayer only, labelled, sponsor
 
 test("phones see the strip at the top, in the first screen, not below the content (owner, 2026-12-10)", async () => {
   const { PHONE_TOP_ON, PHONE_TOP_H, topPage } = await import("../src/components/PhoneTopAd");
-  assert.equal(PHONE_TOP_ON, !(await import("../src/lib/core-quiet")).CORE_QUIET);
+  assert.equal(PHONE_TOP_ON, !(await import("../src/lib/core-quiet")).CORE_QUIET && (await import("../src/lib/traffic-gate")).ADS_ON);
   assert.equal(PHONE_TOP_H, 116);
   assert.equal(topPage("/"), "home");
   assert.equal(topPage("/card/some-box"), "card");

@@ -1,4 +1,5 @@
 "use client";
+import { ADS_ON } from "@/lib/traffic-gate";
 // The two big ad banners (owner, 2026-11-14: "separate big ad banners for TCGplayer and eBay"), replacing the one mixed block of
 // 2026-11-13. One banner for eBay and one for TCGplayer, side by side from lg and stacked below it, each with its own "Ad" label,
 // a big "Browse on …" button and up to four real listings (eBay Buy It Now in the visitor's market, TCGplayer's market price).
@@ -61,7 +62,7 @@ function Banner({ brand, headline, cta, ctaHref, note, tiles, tileHref, line, pr
 }
 
 /** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): under the bar of 2 clicks per 100 viewers or A$20 a week outside a sale. DECISIONS.md, 2026-12-03. */
-export const INLINE_ADS_ON = false;
+export const INLINE_ADS_ON = (false) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 
 export function InlineAds(props: { page?: string }) {
   if (!INLINE_ADS_ON) return PHONE_TCG_ON ? <PhoneTcgAds page={props.page} /> : null;
@@ -155,7 +156,7 @@ function InlineAdsOn({ page = "page" }: { page?: string }) {
 //   • Not a pop-up, nothing floats, never over the page, no prompt. Its height is reserved in the server HTML (an empty aria-hidden box, no
 //     content, no SEO change) and hidden from GUTTER_SHOWN up by CSS, so nothing moves (CLS 0). Nothing is fetched on a wide window.
 //   • TCGplayer only, and shown to every visitor alike (owner, 2026-12-02).
-export const PHONE_TCG_ON = true;
+export const PHONE_TCG_ON = (true) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 export const PHONE_TCG_MAX = 8;
 /** The block's height: padding 24 + head 40 + gap 10 + tiles 148 + gap 6 + note 14. */
 export const PHONE_TCG_H = 246;

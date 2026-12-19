@@ -1,4 +1,5 @@
 "use client";
+import { ADS_ON } from "@/lib/traffic-gate";
 // The phone dock (owner, 2026-11-06): the eBay and TCGplayer tiles in one bar along the foot of a screen narrower than MIN_WIDTH,
 // after a scroll, never on a card page. AdDock.tsx has the rules; it yields to every ad unit ([data-ad], the in-page block included).
 // The side rails this file once held are gone (owner, 2026-11-13); wide screens get the in-page block (InlineAds.tsx) instead.
@@ -18,7 +19,7 @@ export const MIN_WIDTH = 1280;
 type Payload = AdPayload;
 
 /** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): under the bar of 2 clicks per 100 viewers or A$20 a week outside a sale. DECISIONS.md, 2026-12-03. */
-export const PHONE_DOCK_ADS_ON = false;
+export const PHONE_DOCK_ADS_ON = (false) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 
 export function PhoneDockAds() {
   if (!PHONE_DOCK_ADS_ON) return null;
