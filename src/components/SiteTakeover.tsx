@@ -22,7 +22,8 @@ import type { KitStore } from "@/lib/takeover-kit";
 import { casesFirst } from "@/lib/sealed-tier";
 import { SITE } from "@/site.config";
 
-export const SITE_TAKEOVER_ON = true;
+// Off since 19 Dec 2026 (owner: "Tone it down"; the pop-up retention read found weak tile clicks here). Kit k3.
+export const SITE_TAKEOVER_ON = false;
 
 type EbayMarket = "US" | "UK" | "AU" | "CA";
 const ebayMarketOf = (m: Market): EbayMarket => (m === "UK" || m === "AU" || m === "CA" ? m : "US");
