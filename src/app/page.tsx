@@ -9,6 +9,7 @@ import { byValue, deals, latestReleasedSet, meta, products } from "@/lib/data";
 import { ago, money } from "@/lib/format";
 import { LiveAgo } from "@/components/LiveAgo";
 import { posts } from "@/lib/posts";
+import { BlogThumb } from "@/components/BlogThumb";
 import { shortName } from "@/lib/names";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE_URL } from "@/lib/site";
@@ -165,10 +166,8 @@ export default function Home() {
         </div>
       </section>
 
-
       {/* Multi-game sites (SITE.lines): one tile per game, straight under the hero. */}
       <GameTiles />
-
 
       {/* BOXES FIRST (owner, 2026-12-17: "put a lot of focus on boxes and cases and try to make people click those buy links"): the
           sealed shelf (booster boxes newest first, then each set on pre-order) now leads, straight under the hero, ahead of the most
@@ -190,6 +189,25 @@ export default function Home() {
       {SITE.kits && kitsOn() && (
         <Section className="sd" title={`${SITE.kits.label} prices`} href="/kits" sub={`${kits().length.toLocaleString()} ${SITE.kits.noun} across ${SITE.kits.stores.length} hobby shops, matched by barcode.`}>
           <KitGrid items={rankKits(featuredKits()).slice(0, 6)} rail />
+        </Section>
+      )}
+
+      {/* Guides high on the page, on phones too (owner, 2026-12-20: "blogs and guides are our biggest lever to get visitors"):
+          right after the products (products first, 2026-11-13), each with its real product photos (content/blog/photos.ts).
+          A sideways row on a phone, a grid from sm up. Until then they sat near the bottom and were hidden on phones. */}
+      {posts().length > 0 && (
+        <Section className="sd" title="Guides" href="/blog" sub={`Buying guides and price analysis for ${SITE.gameShort}.`} linkLabel="All guides">
+          <div className="sd-stagger phone-rail rail-wide grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {posts().slice(0, 4).map((p) => (
+              <Link key={p.slug} href={`/blog/${p.slug}`} className="card group flex flex-col overflow-hidden transition-colors hover:border-ink/40">
+                <BlogThumb slug={p.slug} image={p.image ?? { src: "", alt: `${p.title}: product photo` }} className="aspect-[1200/630] w-full border-b border-line object-cover" lazy />
+                <span className="flex flex-1 flex-col p-4">
+                  <span className="font-semibold leading-snug group-hover:text-brand">{p.title}</span>
+                  <span className="mt-1 line-clamp-2 text-sm text-muted">{p.description}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
         </Section>
       )}
 
@@ -221,20 +239,6 @@ export default function Home() {
 
       {/* The site's own star score and approved reviews (owner, 2026-11-03), loaded in the browser; nothing until there is a rating. */}
       <SiteReviews />
-
-      {/* The guide cards from sm up (2026-11-19): on a phone the menu and footer reach the blog. */}
-      {posts().length > 0 && (
-        <Section className="sd hidden sm:block" title="Guides" href="/blog" sub={`Buying guides and price explainers for ${SITE.gameShort}.`}>
-          <div className="sd-stagger grid gap-3 md:grid-cols-3">
-            {posts().slice(0, 3).map((p) => (
-              <Link key={p.slug} href={`/blog/${p.slug}`} className="card group p-5 transition-colors hover:border-ink/40">
-                <p className="font-semibold group-hover:text-brand">{p.title}</p>
-                <p className="mt-1 line-clamp-3 text-sm text-muted">{p.description}</p>
-              </Link>
-            ))}
-          </div>
-        </Section>
-      )}
 
       <section className="sd max-w-3xl">
         <h2 className="sec-h mb-3 font-display text-2xl font-bold tracking-tight">Frequently asked questions</h2>
