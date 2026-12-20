@@ -864,6 +864,8 @@ html[data-adlook="b"] [data-leave-nudge]::before {
   }
   .phone-rail::-webkit-scrollbar { display: none; }
   .phone-rail > * { flex: 0 0 44%; min-width: 0; scroll-snap-align: start; }
+  /* The home guides row (2026-12-20): wider cards, so a title and its photo read on a phone. */
+  .phone-rail.rail-wide > * { flex-basis: 78%; }
 }
 
 /* /stores (2026-11-23): a find box, and each country folded to its biggest stores (components/FoldFinder.tsx). Every store
