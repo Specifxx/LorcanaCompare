@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "lorcana",
- "generatedAt": "2026-12-19T12:18:24.285Z",
+ "generatedAt": "2026-12-20T12:26:11.930Z",
  "links": {
   "US": {
    "deals": "https://www.lorcanacompare.com/black-friday",
@@ -19,9 +19,23 @@
    "currency": "USD",
    "store": "Minted TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723336_200w.jpg",
-   "refCents": 20646,
+   "refCents": 19319,
    "refLabel": "TCGplayer market price",
-   "savingPct": 30
+   "savingPct": 26
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Azurite Sea Illumineer's Trove",
+   "url": "https://www.lorcanacompare.com/card/disney-lorcana-azurite-sea-illumineers-trove",
+   "cents": 4499,
+   "currency": "USD",
+   "store": "AllPokeTCG",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/578121_200w.jpg",
+   "refCents": 5871,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 23
   },
   {
    "kind": "deal",
@@ -55,29 +69,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Into the Inkdark Illumineer's Trove",
-   "url": "https://www.lorcanacompare.com/card/disney-lorcana-into-the-inkdark-illumineers-trove",
-   "cents": 8999,
-   "currency": "USD",
-   "store": "The Castle Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/723343_200w.jpg",
-   "refCents": 10720,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 16
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "Attack of the Vine! Booster Box",
    "url": "https://www.lorcanacompare.com/card/disney-lorcana-attack-of-the-vine-booster-box",
    "cents": 15999,
    "currency": "USD",
    "store": "On-Board Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/690384_200w.jpg",
-   "refCents": 18108,
+   "refCents": 18038,
    "refLabel": "TCGplayer market price",
-   "savingPct": 12
+   "savingPct": 11
   },
   {
    "kind": "deal",
