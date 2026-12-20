@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: ABOUT.title, description: fitDescript
 export default function About() {
   return (
     <StaticPage title={ABOUT.title}>
-      <p>{SITE.name} is a free price comparison site for {SITE.game}. Every day it collects the price of every {SITE.gameShort} card and sealed product from TCGplayer, eBay and {SITE.stores.length} online game stores in the US, UK, Canada, Australia and Europe, and puts them side by side, cheapest first.</p>
+      <p>{SITE.name} is a free price comparison site for {SITE.game}. Every day it collects the price of every {SITE.gameShort} booster box, case, Illumineer&apos;s Trove, starter deck and pack from TCGplayer, eBay and {SITE.stores.length} online game stores in the US, UK, Canada, Australia and Europe, and puts them side by side, cheapest first.</p>
       <h2>Who runs it</h2>
       {ABOUT.who.map((p) => (
         <p key={p.slice(0, 24)}>{p}</p>

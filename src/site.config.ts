@@ -16,7 +16,7 @@ export const SITE: SiteConfig = {
   domain: "lorcanacompare.com",
   tagline: "Compare Disney Lorcana card prices across every store",
   description:
-    "Free Disney Lorcana price comparison: live prices for every Lorcana card and sealed product across TCGplayer, eBay and local game stores in the US, UK, Canada, Australia and the EU.",
+    "Free Disney Lorcana price comparison: live prices for every Lorcana booster box, case, Illumineer's Trove and starter deck across TCGplayer, eBay and local game stores in the US, UK, Canada, Australia and the EU.",
   keywords: [
     "lorcana prices",
     "lorcana card prices",
