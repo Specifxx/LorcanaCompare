@@ -13,11 +13,14 @@ import { PriceTable } from "@/components/PriceTable";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { TileGrid } from "@/components/ProductTile";
-import { money } from "@/lib/format";
+import { money, shortDate } from "@/lib/format";
 import { shortName } from "@/lib/names";
 import { imageAt } from "@/lib/image";
 import type { QA, SetInfo } from "@/lib/site-types";
 import { FamilyCluster } from "@/components/FamilyCluster";
+import { LaunchAlert } from "@/components/LaunchAlert";
+import { LaunchBoard } from "@/components/LaunchBoard";
+import { inLaunchWindow, launchBoardRows, launchSignupOpen, LAUNCH_BOX_MSRP } from "@/lib/launch";
 
 // /preorders/<set slug>: one release's landing page (lib/preorders.ts). Six
 // hours like every page buyers act on; nothing prerendered at build.
@@ -76,6 +79,10 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
   const box = sealed.find((p) => p.sealedType === "Booster Box");
   const boxRef = box ? refCents(box.id) : null;
   const path = preorderPath(s);
+  // Launch fortnight (owner, 2026-12-21; lib/launch.ts): the launch alert until LAUNCH_WINDOW_DAYS after release, the board once out.
+  const launchMsrp = LAUNCH_BOX_MSRP[s.slug] ?? {};
+  const launchRows = !pre && inLaunchWindow(s) ? launchBoardRows(sealed.map((p) => ({ slug: p.slug, name: shortName(p.name), offers: priceOf(p.id).offers, box: p.sealedType === "Booster Box" }))) : null;
+  const checkedAt = meta()?.updatedAt ?? null;
   return (
     <div className="flex flex-col gap-10">
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
@@ -116,6 +123,9 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
           </dl>
         )}
       </header>
+
+      {launchSignupOpen(s) && <LaunchAlert site={SITE.key} setSlug={s.slug} setName={s.name} msrp={launchMsrp} released={!pre} publisher="Ravensburger" />}
+      {launchRows && <LaunchBoard setName={s.name} rows={launchRows} msrp={launchMsrp} checked={checkedAt ? shortDate(checkedAt) : null} publisher="Ravensburger" />}
 
       <section className="flex flex-col gap-6">
         <h2 className="font-display text-2xl font-bold">{pre ? `Where to pre-order ${s.name}` : `Where to buy ${s.name}`}</h2>

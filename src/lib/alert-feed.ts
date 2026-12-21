@@ -8,7 +8,10 @@
 // The price is the lowest IN-STOCK offer per market from a store or TCGplayer,
 // in that market's own currency: never eBay, never a conversion.
 import { SITE } from "@/site.config";
-import { deals, priceOf, products } from "./data";
+import { deals, priceOf, products, sets } from "./data";
+import { sealedInSet } from "./hubs";
+import { inLaunchWindow, launchAlertId, launchPrices } from "./launch";
+import { preorderPath } from "./preorders";
 import type { Market, Offer } from "./site-types";
 
 export function lowestByMarket(offers: Offer[]): Partial<Record<Market, number>> {
@@ -35,6 +38,12 @@ export function buildAlertFeed(now = new Date()): AlertFeed {
     const prices = lowestByMarket(priceOf(p.id).offers);
     if (!Object.keys(prices).length) continue;
     items[p.id] = { n: p.number ? `${p.name} ${p.number}` : p.name, u: `/card/${p.slug}`, p: prices };
+  }
+  // Launch alerts (lib/launch.ts, 2026-12-21): after the street date only, the cheapest in-stock booster box of each launching set.
+  for (const set of sets()) {
+    if (!inLaunchWindow(set)) continue;
+    const prices = launchPrices(sealedInSet(set.id).filter((p) => p.sealedType === "Booster Box").map((p) => ({ offers: priceOf(p.id).offers })));
+    if (Object.keys(prices).length) items[launchAlertId(set)] = { n: `${set.name} booster box (in stock after release)`, u: preorderPath(set), p: prices };
   }
   const top = deals(40)
     .filter((d) => d.offer.source !== "ebay" && d.offer.source !== "tcgplayer")
