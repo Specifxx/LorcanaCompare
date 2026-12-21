@@ -3424,3 +3424,12 @@ with its real product photos from `content/blog/photos.ts` via `BlogThumb`) now 
 and kits where the site has them) and before the deals, instead of near the bottom. On a phone it is a sideways row
 (`phone-rail rail-wide`) instead of being hidden (the 2026-11-19 phone pass had hidden it). Products stay first (2026-11-13) and
 the ad block does not move. The home-order test pins the new position.
+
+## 2026-12-21 — Launch fortnight: Into the Inkdark launch alert and launch board
+
+Owner's yes to the launch fortnight (Into the Inkdark out 5 Feb 2027), ported from Gundam Compare's (same day). Every pre-order
+page carries a launch alert (`LaunchAlert`) on RiftCompare's shared service for the feed item `launch:<set slug>`, which the feed
+publishes ONLY after the street date and for 45 days (`lib/launch.ts`): the cheapest in-stock, non-pre-order booster box per
+market (stores and TCGplayer, never eBay or Amazon). A pre-order never fires it. No box MSRP is in `LAUNCH_BOX_MSRP`, so it is a
+back-in-stock watch and the form says we have no confirmed MSRP; a sourced MSRP there turns it into a price alert at
+MSRP. After release the page shows a launch board (stores in stock / sold out / cheapest, per market). tests/launch.test.ts.
