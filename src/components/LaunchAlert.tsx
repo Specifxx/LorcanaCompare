@@ -21,7 +21,7 @@ export function LaunchAlert({ site, setSlug, setName, msrp, released, publisher 
   const promise =
     target != null
       ? `One email${when}, the moment a store in ${place} has a ${setName} booster box in stock at or under MSRP (${money(target, CURRENCY[market])}).`
-      : `${publisher} hasn't published a box MSRP for ${setName} in ${place}, so we'll send one email${when}, the moment a store there has a booster box in stock, with its price.`;
+      : `We have no confirmed box MSRP for ${setName} in ${place}, so we'll send one email${when}, the moment a store there has a booster box in stock, with its price.`;
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

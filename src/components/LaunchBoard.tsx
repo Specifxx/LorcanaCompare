@@ -20,7 +20,7 @@ export function LaunchBoard({ setName, rows, msrp, checked, publisher }: { setNa
       <h2 className="font-display text-2xl font-bold">{setName} launch board: who has stock in {MARKET_LABEL[market]}</h2>
       <p className="mt-1 text-sm text-muted">
         In stock, sold out and cheapest for every product, from our last price run{checked ? ` (${checked})` : ""}. Stock moves fast at launch, so check the store before you pay.
-        {boxMsrp == null ? ` ${publisher} hasn't published a box MSRP for ${setName} here, so there is no MSRP column.` : ""}
+        {boxMsrp == null ? ` We have no confirmed box MSRP for ${setName} here, so there is no MSRP column.` : ""}
       </p>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[480px] text-left text-sm">
