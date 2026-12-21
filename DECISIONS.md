@@ -3433,6 +3433,17 @@ publishes ONLY after the street date and for 45 days (`lib/launch.ts`): the chea
 market (stores and TCGplayer, never eBay or Amazon). A pre-order never fires it. No box MSRP is in `LAUNCH_BOX_MSRP`, so it is a
 back-in-stock watch and the form says we have no confirmed MSRP; a sourced MSRP there turns it into a price alert at
 MSRP. After release the page shows a launch board (stores in stock / sold out / cheapest, per market). tests/launch.test.ts.
+
+## 2026-12-21: the top banner ad is gone, and phones see the products sooner
+
+Owner, 21 Dec: a visitor opened the site on a phone and saw "a search bar and 21 things I could either click or toggle" before any
+product, which "made me not want to delve further"; then "The top banner ad … adds nothing … we probably should just get rid of it
+completely". The compact top ad strip of 2026-12-10 is switched off for good (`PHONE_TOP_ON = false`, the same switch pattern as the
+other ad switches; set it back only with the owner). It is not moved anywhere else: phones keep the price rows' paid links and the
+quick views. Where the home hero had extra rows on phones (the season line, Penny's "Try" chips, the market flags, the rating line and
+the sister-sites row), they now show from md (768px) up only, so a phone shows the title, the search, one row of ways in and then the
+products. The header keeps the market switcher and the search.
+
 `alert_created` from=launch. tests/launch.test.ts.
 
 ## 2026-12-21: Measured shipping on the sealed price rows; unknown shipping is never free

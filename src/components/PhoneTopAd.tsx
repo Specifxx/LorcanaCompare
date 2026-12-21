@@ -20,10 +20,10 @@ import { tcgAdPrice, TCG_FX_NOTE } from "@/lib/ad-price";
 import { useMarket } from "./ClientPrefs";
 import { loadRails } from "./GutterAds";
 import { PHONE_TCG_ON, phoneTcgTiles } from "./InlineAds";
-import { CORE_QUIET } from "@/lib/core-quiet";
 
-/** Off while the core update rolls out (lib/core-quiet.ts); phones get the below-content strip back meanwhile. */
-export const PHONE_TOP_ON = (!CORE_QUIET) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
+/** OFF for good (owner, 2026-12-21: "The top banner ad … adds nothing … we probably should just get rid of it completely"; a visitor's
+ *  phone showed a search bar and 21 things to tap before any product). Not moved: phones keep the price rows' paid links. */
+export const PHONE_TOP_ON: boolean = false && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 /** The strip's height: padding 16 + head 20 + gap 6 + row 74. */
 export const PHONE_TOP_H = 116;
 
