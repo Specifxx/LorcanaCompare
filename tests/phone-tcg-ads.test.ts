@@ -40,7 +40,7 @@ test("it shows only where the rails do not, is TCGplayer only, labelled, sponsor
 
 test("phones see the strip at the top, in the first screen, not below the content (owner, 2026-12-10)", async () => {
   const { PHONE_TOP_ON, PHONE_TOP_H, topPage } = await import("../src/components/PhoneTopAd");
-  assert.equal(PHONE_TOP_ON, !(await import("../src/lib/core-quiet")).CORE_QUIET && (await import("../src/lib/traffic-gate")).ADS_ON);
+  assert.equal(PHONE_TOP_ON, false, "the top banner ad is gone for good (owner, 2026-12-21)");
   assert.equal(PHONE_TOP_H, 116);
   assert.equal(topPage("/"), "home");
   assert.equal(topPage("/card/some-box"), "card");
