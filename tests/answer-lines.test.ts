@@ -1,0 +1,108 @@
+// The first line under a release's heading (lib/answer-lines.ts, components/AnswerLine.tsx; owner, 2026-12-22, AEO). Free ChatGPT
+// answers from the title and about 200 characters from the heading on, so the price, the store, the day and our name stand there, and
+// only real ones.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import * as React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { AnswerLine } from "@/components/AnswerLine";
+import { byMarket, preordersAnswer, setAnswer, withoutSet, type AnswerProduct, type SetInput } from "@/lib/answer-lines";
+import { partsText } from "@/lib/answer-parts";
+import { withGame } from "@/lib/preorders";
+import { CURRENCY, type Market, type Offer, type Product } from "@/lib/site-types";
+import { SITE } from "@/site.config";
+
+(globalThis as Record<string, unknown>).React = React; // the components' JSX, under tsx's classic runtime
+const DAY = "21 December 2026";
+const US = SITE.name;
+const SET = "Hyperia City";
+const G = withGame(SET);
+const o = (source: string, cents: number, market: Market = "US", extra: Partial<Offer> = {}): Offer => ({ source, market, currency: CURRENCY[market], cents, inStock: true, url: "", title: "", ...extra });
+const names: Record<string, string> = { a: "Shop A ", b: "Shop B", co: "Wilson Trading Card Co.", tcgplayer: "TCGplayer", ebay: "eBay" };
+const storeName = (x: Offer) => names[x.source] ?? x.source;
+const p = (sealedType: string, offers: Offer[], name = `${SET} ${sealedType}`, refCents: number | null = 9999): AnswerProduct => ({ name, sealedType, refCents, offers });
+const set = (products: AnswerProduct[], extra: Partial<SetInput> = {}): SetInput => ({ set: SET, upcoming: false, products, day: DAY, storeName, ...extra });
+const line = (i: SetInput, market: Market = "US") => partsText(setAnswer(i, market));
+/** Paid and marketplace rows, a stale one, a sold-out one and a pre-order: none may ever set a released set's price. */
+const NEVER = [o("tcgplayer", 100), o("ebay", 90), o("amazon", 80), o("b", 70, "US", { stale: true }), o("b", 60, "US", { inStock: false }), o("b", 50, "US", { preorder: true })];
+
+test("a set opens with its booster box and the next thing people ask for, each with its store, and who checked on which day", () => {
+  const products = [p("Booster Pack", [o("a", 499)]), p("Starter Deck", [o("a", 1599), o("b", 1499)], `${SET} Starter Deck (Amber & Ruby)`), p("Booster Box", [...NEVER, o("a", 12999), o("b", 11999)]), p("Booster Box", [o("a", 9900)], `${SET} Collector Booster Box`)];
+  assert.equal(line(set(products)), `Cheapest ${G} prices in the US, checked by ${US} on 21 December 2026: Booster Box $119.99 at Shop B, Starter Deck (Amber & Ruby) $14.99 at Shop B.`);
+  // A check day we could not read is never guessed.
+  assert.match(line(set(products, { day: null })), / today: Booster Box /);
+});
+
+test("each market reads its own stores in its own currency, and one with none says where it can be had", () => {
+  const products = [p("Booster Box", [o("a", 11999), o("b", 11900, "UK"), o("b", 5000, "AU", { currency: "USD" })])];
+  const lines = byMarket((m) => setAnswer(set(products), m));
+  assert.equal(partsText(lines.UK!), `Cheapest ${G} prices in the UK, checked by ${US} on 21 December 2026: Booster Box £119.00 at Shop B.`);
+  // An Australian row priced in US dollars is not an Australian price, and a reader abroad is told whose dollars they are.
+  assert.equal(partsText(lines.AU!), `${US} found no Australian store with ${G} in stock on 21 December 2026. In the US: Booster Box US$119.99 at Shop A. TCGplayer's market price: Booster Box US$99.99.`);
+  assert.equal(line(set([p("Booster Box", [], undefined, null)]), "SG"), `${US} found no Singapore store with ${G} in stock on 21 December 2026.`);
+  assert.equal(line(set([p("Booster Box", NEVER)])), `${US} found no US store with ${G} in stock on 21 December 2026. TCGplayer's market price: Booster Box $99.99.`);
+});
+
+test("before release every row is a pre-order, whether or not the store says so", () => {
+  const box = p("Booster Box", [o("a", 14999), o("b", 14376, "US", { preorder: true })]);
+  assert.equal(line(set([box], { upcoming: true })), `Cheapest ${G} pre-orders in the US, checked by ${US} on 21 December 2026: Booster Box $143.76 at Shop B.`);
+  assert.match(line(set([p("Booster Box", [])], { upcoming: true })), /found no US store with .* open for pre-order on /);
+});
+
+test("the pre-order hub names the soonest release a store here takes orders for", () => {
+  const release = (name: string, offers: Offer[]): SetInput => set([p("Booster Box", offers, `${name} Booster Box`)], { set: name, upcoming: true });
+  const list = [release("First Out", []), release("Second Out", [o("a", 15000)]), release("Third Out", [o("a", 9000), o("b", 11000, "UK")])];
+  assert.match(partsText(preordersAnswer(list, "US")), /Second Out pre-orders in the US, .*\$150\.00 at Shop A\.$/);
+  assert.match(partsText(preordersAnswer(list, "UK")), /Third Out pre-orders in the UK, .*£110\.00 at Shop B\.$/);
+  assert.match(partsText(preordersAnswer(list, "SG")), /^\S.* found no Singapore store with .*First Out open for pre-order/);
+  assert.deepEqual(preordersAnswer([], "US"), []);
+});
+
+test("a boxed game that is its own set is named once, and loose extras are never the answer", () => {
+  const quest = "Illumineer's Quest: Palace Heist";
+  assert.equal(line(set([p("Other", [o("a", 2699)], quest)], { set: quest })), `Cheapest ${withGame(quest)} prices in the US, checked by ${US} on 21 December 2026: $26.99 at Shop A.`);
+  // A promo card filed as "Other" and "Case File Cards" filed as cases: neither is a booster box case.
+  const loose = [p("Other", [o("a", 100)], "Promo Card"), p("Case", [o("a", 200)], `${SET} Case File Cards`), p("Case", [o("a", 48000)], `${SET} Booster Box Case`)];
+  assert.match(line(set(loose)), /: Booster Box Case \$480\.00 at Shop A\.$/);
+});
+
+test("a store whose own name ends in a full stop ends the sentence with it", () => {
+  assert.match(line(set([p("Booster Box", [o("co", 11999)])])), /at Wilson Trading Card Co\.$/);
+  assert.match(line(set([p("Booster Box", [o("co", 11999)], undefined, 9999)]), "SG"), /at Wilson Trading Card Co\. TCGplayer's market price/);
+  assert.match(line(set([p("Booster Box", [o("co", 11999)]), p("Booster Pack", [o("a", 499)])])), /at Wilson Trading Card Co\., Booster Pack \$4\.99 at Shop A\.$/);
+});
+
+test("a product keeps its full name when its set's name is not a clean start", () => {
+  assert.equal(withoutSet("Hyperia City Gift Box - Beast", SET), "Gift Box - Beast");
+  assert.equal(withoutSet("Azurite Sea Stitch Set", SET), "Azurite Sea Stitch Set");
+  assert.equal(withoutSet("Hyperia Cityscape Box", SET), "Hyperia Cityscape Box");
+  assert.equal(withoutSet(SET, SET), "");
+});
+
+test("a set's booster box is the plain one, never the Collector box that costs seven times as much", async () => {
+  const { boosterBox } = await import("@/lib/hubs");
+  const box = (id: number, name: string, sealedType = "Booster Box") => ({ id, name, sealedType }) as unknown as Product;
+  const inkdark = [box(1, "Into the Inkdark Collector Booster Display"), box(2, "Into the Inkdark Booster Box"), box(3, "Into the Inkdark Case", "Case")];
+  assert.equal(boosterBox(inkdark)?.id, 2);
+  assert.equal(boosterBox([inkdark[2]]), undefined);
+});
+
+test("the line is plain text in the HTML, the US one first, and the longest of the six keeps its height", () => {
+  const lines = byMarket((m) => setAnswer(set([p("Booster Box", [o("a", 11999), o("b", 11900, "UK")])]), m));
+  const html = renderToStaticMarkup(React.createElement(AnswerLine, { lines, tail: "Out 5 February 2027." }));
+  assert.match(html, /data-answer=""/);
+  assert.match(html, /<strong class="tabular text-ink">\$119\.99<\/strong> at Shop A\. Out 5 February 2027\.<\/span><\/p>$/);
+  assert.doesNotMatch(html, /£119/);
+  assert.match(html, /data-hold="[^"]* found no [^"]* Out 5 February 2027\."/);
+  assert.equal(renderToStaticMarkup(React.createElement(AnswerLine, { lines: {} })), "");
+});
+
+test("nothing but the share button stands between the heading and the line", () => {
+  for (const page of ["preorders/page", "preorders/[slug]/page", "sets/[slug]/page"]) {
+    const src = readFileSync(`src/app/${page}.tsx`, "utf8");
+    const between = src.slice(src.indexOf("</h1>") + 5, src.indexOf("<AnswerLine"));
+    assert.ok(src.includes("</h1>") && between.length > 0, `${page} has both`);
+    assert.doesNotMatch(between.replace(/\{\/\*[\s\S]*?\*\/\}/g, ""), /<(p|h2|ul|dl|section|Link)\b/, page);
+  }
+});

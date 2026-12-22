@@ -9,6 +9,7 @@ import { culledSetSlug } from "@/lib/culled";
 import { SITE } from "@/site.config";
 import { relatedPicks } from "@/lib/related-picks";
 import { byValue, summaryOf, products, historyOf, meta, priceOf, productBySlug, productsInSet, refCents, setById, storeCountOf, storeLowsOf, historyThrough } from "@/lib/data";
+import { isPreorder } from "@/lib/preorders";
 import { imageAt } from "@/lib/image";
 import { money, pct } from "@/lib/format";
 import { buyerRead } from "@/lib/buyer-read";
@@ -119,7 +120,10 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   const usOffers = inStock.filter((o) => o.currency === "USD");
   // GEO (Bill, 18 Dec 2026: "set up for GEO properly"): the page's questions, answered from the same US store rows as the answer
   // line (eBay and Amazon are never "the cheapest"), shown under the page and sent as FAQPage. No US store row, no questions.
-  const usStores = usOffers.filter((o) => o.market === "US" && o.source !== "ebay" && o.source !== "amazon").sort((x, y) => x.cents - y.cents);
+  // Before release every row is a pre-order, and is called one; after it, a pre-order row is not in stock.
+  const upcoming = !!set && isPreorder(set);
+  const usStores = usOffers.filter((o) => o.market === "US" && (upcoming || !o.preorder) && o.source !== "ebay" && o.source !== "amazon").sort((x, y) => x.cents - y.cents);
+  const priceKind = upcoming ? "pre-order" : "in-stock";
   const usSellers = new Set(usStores.map((o) => o.source)).size;
   const checkedDay = m?.updatedAt ? new Date(m.updatedAt).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : null;
   const fullName = `${name}${p.number ? ` ${p.number}` : ""}`;
@@ -127,10 +131,10 @@ export default function CardPage({ params }: { params: { slug: string } }) {
     ? [
         {
           q: `Where is ${fullName} cheapest right now?`,
-          a: `Cheapest in-stock price in the US${checkedDay ? ` (checked ${checkedDay})` : ""}: ${money(usStores[0].cents)} at ${sourceNameServer(usStores[0])}${usSellers > 1 ? `, ${usSellers} sellers in stock` : ""}.`,
+          a: `Cheapest ${priceKind} price in the US${checkedDay ? ` (checked ${checkedDay})` : ""}: ${money(usStores[0].cents)} at ${sourceNameServer(usStores[0])}${usSellers > 1 ? `, ${usSellers} sellers ${upcoming ? "taking orders" : "in stock"}` : ""}.`,
         },
         ...(usStores.length > 1
-          ? [{ q: `How much do US stores charge for ${fullName}?`, a: `From ${money(usStores[0].cents)} to ${money(usStores[usStores.length - 1].cents)} across ${usStores.length} in-stock listings at the stores we track.` }]
+          ? [{ q: `How much do US stores charge for ${fullName}?`, a: `From ${money(usStores[0].cents)} to ${money(usStores[usStores.length - 1].cents)} across ${usStores.length} ${priceKind} listings at the stores we track.` }]
           : []),
         { q: "Do these prices include shipping?", a: "No. Each price is the store's own item price; shipping is added at the store's checkout. eBay and Amazon rows are labelled ads and are never counted as the cheapest." },
       ]
@@ -226,12 +230,13 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <p className="text-sm">7d <span className={(e.change7d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={(e.change30d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></p>
               <p className="text-sm text-muted">{inStock.length} in-stock listing{inStock.length === 1 ? "" : "s"} worldwide</p>
             </div>
-            {/* One quotable sentence for answer engines (AEO review, 2026-12-18): the cheapest in-stock US listing that is not
-                eBay or Amazon (a marketplace is never "the cheapest"), the day of the last check and how many sellers have it. */}
+            {/* One quotable sentence for answer engines (AEO review, 2026-12-18): who checked and when come first, because free ChatGPT keeps
+                about 200 characters from the heading on (2026-12-22); then the cheapest US listing that is not eBay or Amazon (a
+                marketplace is never "the cheapest") and how many sellers have it. */}
             {usStores[0] && (
               <p data-answer="" className="mt-2 text-sm text-muted">
-                Cheapest in-stock price for {fullName} in the US{checkedDay ? ` (checked ${checkedDay})` : ""}:{" "}
-                <strong className="text-ink">{money(usStores[0].cents)}</strong> at {sourceNameServer(usStores[0])}{usSellers > 1 ? `, ${usSellers} sellers in stock` : ""}.
+                Checked by {SITE.name}{checkedDay ? ` on ${checkedDay}` : ""}: the cheapest {priceKind} price for {fullName} in the US is{" "}
+                <strong className="text-ink">{money(usStores[0].cents)}</strong> at {sourceNameServer(usStores[0])}{usSellers > 1 ? `, ${usSellers} sellers ${upcoming ? "taking orders" : "in stock"}` : ""}.
               </p>
             )}
             <CardTopBuy offers={e.offers} productId={p.id} ebayQuery={`${SITE.ebay.query} ${name} ${p.number ?? ""}`.trim()} checkedAt={m?.updatedAt ?? null} />

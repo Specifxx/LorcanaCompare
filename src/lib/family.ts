@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { SITE } from "@/site.config";
 import { deals, priceOf } from "./data";
-import { preorderSetList, sealedInSet } from "./hubs";
+import { boosterBox, preorderSetList, sealedInSet } from "./hubs";
 import { isPreorder, preorderPath } from "./preorders";
 import { splitDeals } from "./black-friday";
 import { kitOffers, kitStoreNames, kits, kitsOn } from "./kits";
@@ -67,7 +67,8 @@ function cardItems(): FamilyItem[] {
   const pre: FamilyItem[] = [];
   for (const s of preorderSetList()) {
     if (!isPreorder(s)) continue;
-    const box = sealedInSet(s.id).find((p) => p.sealedType === "Booster Box") ?? sealedInSet(s.id)[0];
+    const sealed = sealedInSet(s.id);
+    const box = boosterBox(sealed) ?? sealed[0];
     if (!box) continue;
     const best = priceOf(box.id)
       .offers.filter((o) => notMarketplace(o.source) && o.currency === "USD" && (o.inStock || o.preorder))

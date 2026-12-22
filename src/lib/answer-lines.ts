@@ -1,0 +1,128 @@
+// The first line under a release's heading: today's answer in one sentence (owner, 2026-12-22, AEO: "we need to focus"). Free ChatGPT
+// answers from its own index, which keeps a page's address, its title and about 200 characters from the heading on, and nine in ten of
+// those answers open no page at all. So whatever stands here is what an assistant knows of the page. It was "23 sealed products, the
+// cheapest store first"; now it is what is cheapest, where, on which day, and who checked. The set and pre-order lines of TCG Prices
+// (tcgcompare #487); /sealed/<type> and /sets keep their own (lib/type-list.ts).
+//
+// Every number is one the page already shows. A store is a store: never TCGplayer, eBay or Amazon. A price is in its market's own
+// currency, never converted. Our name stands in the line because the title does not carry it: an answer can only credit a name it was
+// given. Pure (tests/answer-lines.test.ts); drawn, in the visitor's own market, by components/AnswerLine.tsx.
+import { SITE } from "@/site.config";
+import type { MarketLines, Part } from "@/lib/answer-parts";
+import { money } from "@/lib/format";
+import { withGame } from "@/lib/preorders";
+import { CURRENCY, MARKETS, type Market, type Offer } from "@/lib/site-types";
+
+const PLACE: Record<Market, { place: string; adjective: string }> = {
+  US: { place: "the US", adjective: "US" },
+  UK: { place: "the UK", adjective: "UK" },
+  CA: { place: "Canada", adjective: "Canadian" },
+  AU: { place: "Australia", adjective: "Australian" },
+  EU: { place: "Europe", adjective: "European" },
+  SG: { place: "Singapore", adjective: "Singapore" },
+};
+const NOT_A_STORE = new Set(["ebay", "tcgplayer", "amazon"]);
+const onDay = (day: string | null): Part[] => (day ? [" on ", { date: day }] : [" today"]);
+
+export interface AnswerProduct {
+  /** The product's short name, as its tile shows it. */
+  name: string;
+  sealedType: string | null;
+  /** TCGplayer's market price, US cents. */
+  refCents: number | null;
+  offers: readonly Offer[];
+}
+export interface SetInput {
+  set: string;
+  upcoming: boolean;
+  products: readonly AnswerProduct[];
+  /** "22 December 2026", the day the prices were read (lib/type-list.ts checkedDay); null is never guessed. */
+  day: string | null;
+  storeName: (o: Offer) => string;
+}
+
+/** What people ask for first; a type not named here comes after them. */
+const ASKED_FOR = ["Booster Box", "Illumineer's Trove", "Starter Deck", "Structure Deck", "Deck", "Special Edition", "Tin", "Booster Pack", "Starter Deck Display", "Collection", "Prerelease", "Sleeved Pack", "Case"];
+const rank = (type: string): number => ASKED_FOR.indexOf(type) + 1 || ASKED_FOR.length + 1;
+/** The product people mean by a type: the booster box and pack, not the Collector one or the art bundle filed beside it. */
+const PLAIN = /^booster (?:box|display|pack)$/i;
+
+interface Row { type: string; label: string; cents: number; store: string }
+
+/** One row per type, what people ask for first: the plain product when the set has it open, else the cheapest. */
+export function askedFirst<T extends Pick<Row, "type" | "label" | "cents">>(rows: readonly T[], n = 2): T[] {
+  const best = [...new Set(rows.map((x) => x.type))].map((type) => {
+    const of = rows.filter((x) => x.type === type);
+    const plain = of.filter((x) => PLAIN.test(x.label));
+    return [...(plain.length ? plain : of)].sort((a, b) => a.cents - b.cents)[0];
+  });
+  return best.sort((a, b) => rank(a.type) - rank(b.type) || a.cents - b.cents).slice(0, n);
+}
+
+/** A product's name without its set: "Hyperia City Gift Box - Beast" in Hyperia City -> "Gift Box - Beast"; "" when it is the set itself. */
+export function withoutSet(name: string, set: string): string {
+  if (name.toLowerCase() === set.toLowerCase()) return "";
+  const rest = name.toLowerCase().startsWith(set.toLowerCase()) ? name.slice(set.length) : "";
+  const label = rest.replace(/^[\s:–—-]+/, "").trim();
+  return label && /^[\s:–—-]/.test(rest) ? label : name;
+}
+
+/** What the set sells, each with the words that name it inside a line about the set. Loose extras (a promo card filed as "Other", the
+ *  "Case File Cards" filed as cases) are left out; a boxed game that is its own set is not. */
+function products(i: SetInput) {
+  const sold = i.products.flatMap((p) => {
+    const own = withoutSet(p.name, i.set) === "";
+    return !p.sealedType || (p.sealedType === "Other" && !own) || (p.sealedType === "Case" && !/\bcase$/i.test(p.name)) ? [] : [{ ...p, type: p.sealedType, own }];
+  });
+  return sold.map((p) => {
+    const short = withoutSet(p.name, i.set);
+    // A name the set's cannot be taken from ("Starter Deck: The Heist - Beta") gives way to its type, unless the set has two of it.
+    return { ...p, label: short === p.name && sold.filter((x) => x.type === p.type).length === 1 ? p.type : short };
+  });
+}
+
+/** The market's cheapest open store for each product, what people ask for first. Before release every row is a pre-order; after it, one is not in stock. */
+function cheapest(i: SetInput, market: Market, n?: number): Row[] {
+  const open = (o: Offer) => o.market === market && o.currency === CURRENCY[market] && o.inStock && !o.stale && o.cents > 0 && (i.upcoming || !o.preorder) && !NOT_A_STORE.has(o.source);
+  return askedFirst(
+    products(i).flatMap((p): Row[] => {
+      const o = p.offers.filter(open).sort((a, b) => a.cents - b.cents)[0];
+      return o ? [{ type: p.type, label: p.label, cents: o.cents, store: i.storeName(o).trim() }] : [];
+    }),
+    n,
+  );
+}
+/** "$119.99" to an American; everyone else is told whose dollars they are. */
+const price = (cents: number, of: Market, reader: Market): Part => ({ price: `${of === "US" && reader !== "US" ? "US" : ""}${money(cents, CURRENCY[of])}` });
+const say = (r: Row, of: Market, reader: Market): Part[] => [r.label ? `${r.label} ` : "", price(r.cents, of, reader), ` at ${r.store}`];
+/** The full stop after a store, unless its own name ends in one ("Wilson Trading Card Co."). */
+const stop = (r: Row): string => (r.store.endsWith(".") ? "" : ".");
+
+/** /sets/<set> and /preorders/<set>: the cheapest booster box and the next thing people ask for, each with the store that has it. */
+export function setAnswer(i: SetInput, market: Market): Part[] {
+  const m = PLACE[market];
+  const phrase = withGame(i.set);
+  const top = cheapest(i, market);
+  if (top.length) return [`Cheapest ${phrase} ${i.upcoming ? "pre-orders" : "prices"} in ${m.place}, checked by ${SITE.name}`, ...onDay(i.day), ": ", ...top.flatMap((r, k) => [k ? ", " : "", ...say(r, market, market)]), stop(top[top.length - 1])];
+  // Nobody here has it: say so, then where it can be had, then what TCGplayer's sellers get for it.
+  const other = MARKETS.filter((x) => x !== market).flatMap((x) => cheapest(i, x, 1).map((r) => ({ r, x })))[0];
+  const ref = askedFirst(products(i).flatMap((p) => (p.refCents ? [{ type: p.type, label: p.label, cents: p.refCents }] : [])), 1)[0];
+  return [
+    `${SITE.name} found no ${m.adjective} store with ${phrase} ${i.upcoming ? "open for pre-order" : "in stock"}`,
+    ...onDay(i.day),
+    ".",
+    ...(other ? [` In ${PLACE[other.x].place}: `, ...say(other.r, other.x, market), stop(other.r)] : []),
+    ...(ref ? [` TCGplayer's market price: ${ref.label ? `${ref.label} ` : ""}`, price(ref.cents, "US", market), "."] : []),
+  ];
+}
+
+/** /preorders: the next release a store in this market takes orders for, else the next one. Soonest first, as the page lists them. */
+export function preordersAnswer(releases: readonly SetInput[], market: Market): Part[] {
+  const next = releases.find((r) => cheapest(r, market, 1).length) ?? releases[0];
+  return next ? setAnswer(next, market) : [];
+}
+
+/** One line per market, for components/AnswerLine.tsx to pick from. A market with nothing to say is left out. */
+export function byMarket(line: (market: Market) => Part[]): MarketLines {
+  return Object.fromEntries(MARKETS.map((m) => [m, line(m)] as const).filter(([, parts]) => parts.length > 0));
+}

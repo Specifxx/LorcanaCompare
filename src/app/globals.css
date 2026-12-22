@@ -1792,3 +1792,11 @@ table .btn-primary, table .btn-tcg {
 
 /* Boxes and cases programme (lib/bx-boot.ts): the 20% holdout never sees a bx-only block. */
 html:not([data-bx="on"]) .bx-only { display: none !important; }
+
+/* The line under a page's heading is swapped for the visitor's own market once the page runs (components/AnswerLine.tsx). The longest
+   of the lines keeps its place, so nothing below ever moves: it is drawn by CSS, invisible, so no reader finds the line twice. */
+@layer components {
+  .answer-line { display: grid; }
+  .answer-line > span, .answer-line::before { grid-area: 1 / 1; }
+  .answer-line::before { content: attr(data-hold); visibility: hidden; }
+}

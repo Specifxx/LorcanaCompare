@@ -59,14 +59,14 @@ export function preorderSets(all: SetInfo[], sealed: (s: SetInfo) => { products:
 export const preorderPath = (s: Pick<SetInfo, "slug">) => `/preorders/${s.slug}`;
 
 /** The set's name with the game in front unless it already says it. */
-function named(setName: string): string {
+export function withGame(setName: string): string {
   const g = SITE.gameShort;
   return setName.toLowerCase().includes(g.toLowerCase()) ? setName : `${g} ${setName}`;
 }
 
 /** Title ladder for seo-title.ts fitTitle: "booster box" and "pre-order" are the words people search before a release. */
 export function preorderTitleCandidates(setName: string, pre: boolean): string[] {
-  const n = named(setName);
+  const n = withGame(setName);
   return pre
     ? [`${n} Pre-Order Prices: Booster Box Compared`, `${n} Booster Box Pre-Order Prices`, `${setName} Booster Box Pre-Order Prices`, `${setName} Pre-Order Prices`, `${setName} Pre-Orders`]
     : [`${n} Booster Box Prices: Every Store Compared`, `${n} Booster Box Prices`, `${setName} Booster Box Prices`, `${setName} Prices`];

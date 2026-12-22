@@ -3515,3 +3515,22 @@ in-stock price shown in a country (Canada's Winterspell box: C$149.99 for the Fr
   last word at a European shop. A title that says English wins over the address, because shops copy a listing and retitle it.
 - Left out on purpose: "fra" (Magic's Reality Fracture), "it" ("… Can You Make It") and a "de" inside a phrase (Spanish "starter deck
   … de the first chapter"). The rule only refuses. It applies from the next import; TCG Prices reads the clean rows after that.
+
+## 2026-12-22: The first line under a release's heading is the answer
+
+Owner: "Im starting to realise how important AEO is so we need to focus". Free ChatGPT answers mostly from OpenAI's own index, which
+keeps a page's address, its title and about 200 characters from the heading on, and opens no page in about nine answers in ten. Those
+200 characters were "23 sealed products, the cheapest store first." on a set and "Every Lorcana store we track…" on a release.
+
+- `lib/answer-lines.ts` writes one sentence for `/sets/<set>`, `/preorders/<set>` and `/preorders`: the booster box and the next thing
+  people ask for, each with its price and store, the country, the day the prices were read, and our name (the titles do not carry it,
+  and an answer can only credit a name it was given). `components/AnswerLine.tsx` puts it straight after the heading, in the visitor's
+  own market; the longest of the six lines holds the height, so the switch moves nothing.
+- Only prices the page already shows: never TCGplayer, eBay or Amazon as the store, never converted, never a stale or sold-out row, and
+  a pre-order only before release. With no store in a market it says so, then where it can be had and TCGplayer's market price.
+- The product page's line now opens with who checked and when, and calls a pre-order a pre-order: five upcoming products said
+  "in-stock price" for a box that is not out until February. The set and pre-order questions answer with the same line.
+- "Booster box" now means the plain one everywhere (`boosterBox` in `lib/hubs.ts`): Into the Inkdark's page, card and family feed took the
+  Collector box filed beside it and said US$1,283 for a box that sells at US$190.
+- Titles, headings, links and robots are unchanged (Google's freeze to 25 December). Read about 5 January: ChatGPT visitors for each
+  page it opens, against 22 December. `tests/answer-lines.test.ts`.
