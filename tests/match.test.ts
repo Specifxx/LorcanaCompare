@@ -85,6 +85,27 @@ test("a title that ends in a language code is that language's print (read on the
   for (const t of ["Lorcana Hyperia City Booster Box EN / DE", "Lorcana Hyperia City Booster Box - ENG - DE", "Caja de sobres de"]) assert.equal(isForeign(t), false, t);
 });
 
+test("a language code alone between two dashes is that language's print (shop titles read 2026-12-22)", async () => {
+  const { isForeign } = await import("@/lib/import/match");
+  for (const t of [
+    "Lorcana TCG:  CN - Into The Inklands - Set 03 Booster Box", // daimonjitcg SG, S$40: shown as Singapore's cheapest English box
+    "Lorcana TCG:  CN - Ursula's Return - Set 04 Booster Box",
+    "LORCANA - SHIMMERING SKIES - STARTER DECK - FR - CIEL SCINTILLANT EMERALD / STEEL", // lesomerset CA
+    "LORCANA - LE RETOUR D'URSULA - BOOSTER BOX DISPLAY - 24 PAQUETS - FR - URSULA'S RETURN",
+    "Into The Inkdark - Booster Box - ITA - PREORDINE", // manatrust EU
+  ])
+    assert.ok(isForeign(t), t);
+  // The same shop's English box, a set named by its number, and a word that only starts like a code.
+  for (const t of [
+    "Into The Inkdark - Booster Box - ENG - PREORDINE",
+    "Into The Inkdark - Booster Box - ENG - ITA - PREORDINE",
+    "Lorcana TCG: Into The Inklands - Set 03 - Booster Box",
+    "Disney Lorcana - Into the Inklands - DEMO - Booster Box",
+    "Lorcana - Ursula's Return - Booster Box",
+  ])
+    assert.equal(isForeign(t), false, t);
+});
+
 test("sealed: box vs case vs collector display", () => {
   assert.equal(matchSealed("Disney Lorcana: Hyperia City - Booster Box", idx)?.product.id, 20);
   assert.equal(matchSealed("Disney Lorcana: Hyperia City Booster Box Case (4 boxes)", idx)?.product.id, 21);

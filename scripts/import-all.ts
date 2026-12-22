@@ -31,7 +31,8 @@ import {
   useSetEditions,
   type EbayState,
 } from "@/lib/import/ebay";
-import { ebayReferenceUsd, ebayTrusted, tcgplayerOfferCents } from "@/lib/import/sanity";
+import { displayUnits, ebayReferenceUsd, ebayTrusted, pricedAsOneUnit, tcgplayerOfferCents } from "@/lib/import/sanity";
+import { cardNames, strayListing } from "@/lib/import/stray";
 import { appendPoint, dayNumber, pctChange, readSetHistory, writeSetHistory } from "@/lib/import/history";
 import { readSetLows, recordLows, storeLowsByMarket, writeSetLows } from "@/lib/import/store-lows";
 import { fetchJson } from "@/lib/import/http";
@@ -94,6 +95,8 @@ async function main() {
   // 2. Stores
   const idx = buildIndex(products, sets, SITE.numberStyle, { rarityMustAgree: SITE.rarityMustAgree, rarityAliases: SITE.rarityAliases, setEditions: SITE.setEditions, setNameMustAgree: SITE.setNameMustAgree });
   useSetEditions(sets);
+  const cards = cardNames(loaded.cardNames, SITE.game, sets.map((s) => s.name));
+  const units = displayUnits(products);
   const storeOffers = new Map<number, Offer[]>();
   const storeStatus: Record<string, StoreStatus> = {};
   const addOffer = (id: number, o: Offer) => {
@@ -111,6 +114,7 @@ async function main() {
           throw new Error(`store charges ${cur}, but is configured for ${store.market} (${CURRENCY[store.market]}) — fix its market in src/content/stores.ts`);
         const items = await fetchStore(store);
         let matched = 0;
+        let strays = 0;
         // A few titles the matcher refused, printed for a store that matches
         // little, so the next matching fix starts from real titles (log only).
         const missed: string[] = [];
@@ -126,6 +130,11 @@ async function main() {
             if (missed.length < MISSED_SAMPLE) missed.push(it.title);
             continue;
           }
+          // The product's name on something else: one of its cards, its sleeves, one pack on the box's page (stray.ts).
+          if (m.product.kind === "sealed" && strayListing(it.title, it.variantTitle, m.product.name, cards)) {
+            strays++;
+            continue;
+          }
           matched++;
           // Price sanity: a store price under a quarter or over four times the
           // TCGplayer reference is far likelier a bad match (or a damaged /
@@ -133,6 +142,12 @@ async function main() {
           const ref = referenceCents(tcg[m.product.id]);
           const usd = it.cents / (fx[CURRENCY[store.market]] ?? 1);
           if (ref != null && ref >= 300 && (usd < ref * 0.25 || usd > ref * 4)) continue;
+          // A "Starter Deck Display" at the price of one deck is one deck.
+          const decks = units.get(m.product.id);
+          if (decks && pricedAsOneUnit(usd, ref, decks.map((id) => referenceCents(tcg[id])))) {
+            strays++;
+            continue;
+          }
           const offer: Offer = {
             source: store.key,
             market: store.market,
@@ -151,7 +166,7 @@ async function main() {
         }
         for (const [k, o] of best) addOffer(Number(k.split("|")[0]), o);
         storeStatus[store.key] = { ok: true, products: items.length, matched, at: now.toISOString() };
-        console.log(`[store] ${store.key}: ${items.length} listings, ${matched} matched, ${best.size} offers`);
+        console.log(`[store] ${store.key}: ${items.length} listings, ${matched} matched, ${best.size} offers${strays ? `, ${strays} left out (another item under a product's name)` : ""}`);
         if (items.length >= 40 && matched / items.length < 0.2 && missed.length)
           console.log(`[store] ${store.key} unmatched sample: ${missed.map((t) => JSON.stringify(t)).join(" · ")}`);
       } catch (e) {

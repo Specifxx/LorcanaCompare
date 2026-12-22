@@ -83,6 +83,8 @@ export async function loadTcgcsv(now = new Date(), demandSlugs: ReadonlySet<stri
   tcg: Record<number, Record<string, TcgPrice>>;
   /** Cards the catalogue floor left out, and their set: their old URLs 301 to the set (lib/culled.ts). */
   culled: { slug: string; setId: number }[];
+  /** Every single card's name, the ones with no page too: a listing that opens with one is that card (stray.ts). */
+  cardNames: string[];
 }> {
   // One TCGplayer category, or one per game on a multi-game site (SITE.lines).
   const cats: { cat: number; line?: string }[] = SITE.lines?.length
@@ -162,22 +164,23 @@ export async function loadTcgcsv(now = new Date(), demandSlugs: ReadonlySet<stri
   borrowImages(products);
   uniqueGtins(products);
   if (SITE.slugStyle === "name-number") settleSlugs(products, sets);
+  const cardNames = products.filter((p) => p.kind === "card").map((p) => p.name);
   // Sealed only (SITE.sealedOnly, 2026-12-18): every card leaves AFTER every slug is settled, so a sealed product keeps
   // the slug it had beside the cards, and every card goes to `culled` so its old URL 301s to its set (lib/culled.ts).
   if (SITE.sealedOnly) {
     const kept = products.filter((p) => p.kind === "sealed");
     for (const s of sets) s.productCount = kept.filter((p) => p.setId === s.id).length;
     const culled = products.filter((p) => p.kind !== "sealed").map((p) => ({ slug: p.slug, setId: p.setId }));
-    return { sets, products: kept, tcg, culled };
+    return { sets, products: kept, tcg, culled, cardNames };
   }
   if (SITE.catalogMinCardCents) {
     const kept = applyCatalogFloor(products, sets, tcg, SITE.catalogMinCardCents, now, demandSlugs);
     for (const s of sets) s.productCount = kept.filter((p) => p.setId === s.id).length;
     const keptIds = new Set(kept.map((p) => p.id));
     const culled = products.filter((p) => !keptIds.has(p.id)).map((p) => ({ slug: p.slug, setId: p.setId }));
-    return { sets, products: kept, tcg, culled };
+    return { sets, products: kept, tcg, culled, cardNames };
   }
-  return { sets, products, tcg, culled: [] };
+  return { sets, products, tcg, culled: [], cardNames };
 }
 
 /** A set's URL slug: its name, and on a multi-game site the game's slug
