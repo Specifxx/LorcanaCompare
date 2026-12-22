@@ -13,7 +13,7 @@ export const post: Post = {
 <p>Into the Inkdark is the Lorcana product our visitors compare most this week, two months before it ships. On TCGplayer's market price today the booster box is <b>{{price:723336}}</b>, the Collector Booster display <b>{{price:723333}}</b> and the Illumineer's Trove <b>{{price:723343}}</b>. Below: the cheapest store taking pre-orders for each, and how to choose between them.</p>
 
 <h2>Into the Inkdark pre-order prices today</h2>
-<p>TCGplayer's market price and the cheapest store listing we found for each product, rebuilt from every day's prices. Switch the market at the top of the page for stores in your own country and currency. TCGplayer lists the set for 5 February 2027; a pre-order is a store's promise to ship on release.</p>
+<p>TCGplayer's market price and the cheapest store listing we found for each product, rebuilt from every day's prices. Switch the market at the top of the page for stores in your own country and currency. Prerelease is 5 February 2027 and the general release is 12 February; a pre-order is a store's promise to ship on release.</p>
 {{sealed:24890}}
 <p>Open {{card:723336}} or {{card:723333}} for every store, cheapest first.</p>
 
@@ -38,6 +38,6 @@ export const post: Post = {
   faq: [
     { q: "How much is an Into the Inkdark booster box?", a: "TCGplayer's market price today is {{price:723336}}. The table on this page shows the cheapest store taking pre-orders, in your own currency." },
     { q: "How much is the Into the Inkdark Collector Booster display?", a: "{{price:723333}} on TCGplayer's market price today, for a 12-pack display." },
-    { q: "When does Into the Inkdark come out?", a: "Ravensburger has said Q1 2027; TCGplayer lists 5 February 2027." },
+    { q: "When does Into the Inkdark come out?", a: "12 February 2027 everywhere, with prerelease on 5 February 2027, by the official Disney Lorcana product page." },
   ],
 };

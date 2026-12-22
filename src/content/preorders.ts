@@ -14,9 +14,10 @@ export const PREORDER_COPY: PreorderCopy = {
   sets: {
     "into-the-inkdark": {
       intro:
-        "Every store listing <b>Into the Inkdark</b> (Set 15), the first Disney Lorcana set with Collector Boosters and the 23-copy Illustrious rarity, compared cheapest first in your currency. TCGplayer lists it for 5 February 2027.",
+        "Every store listing <b>Into the Inkdark</b> (Set 15), the first Disney Lorcana set with Collector Boosters and the 23-copy Illustrious rarity, compared cheapest first in your currency. Prerelease is 5 February 2027 and it is out everywhere on 12 February.",
       facts: [
-        { label: "Expected release", value: "5 Feb 2027 (TCGplayer listing)" },
+        { label: "General release", value: "12 February 2027" },
+        { label: "Prerelease", value: "5 February 2027" },
         { label: "Set", value: "Set 15" },
         { label: "New product", value: "Collector Booster displays" },
         { label: "New rarity", value: "Illustrious, 23 copies each" },
