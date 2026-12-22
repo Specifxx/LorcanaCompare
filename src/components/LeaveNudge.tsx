@@ -41,7 +41,15 @@ const onScreen = (el: Element) => {
 const blocked = () =>
   [...document.querySelectorAll("[data-rate-card], [data-return-nudge], dialog[open], [role=dialog], [aria-modal=true]")].some(onScreen);
 
+// OFF (owner, 2026-12-22: "I want all the intrusive stuff removed", after visitor feedback on pop-ups). This card
+// appears uninvited over the page, so it is gone; set true only with the owner's yes.
+export const LEAVE_CARD_ON: boolean = false;
+
 export function LeaveNudge() {
+  return LEAVE_CARD_ON ? <LeaveNudgeOn /> : null;
+}
+
+function LeaveNudgeOn() {
   useEffect(() => applyAdLook(), []);
   const [view, setView] = useState<View | null>(null);
 
