@@ -3577,3 +3577,11 @@ these changes"), rather than waiting for the next scheduled build. This entry is
 
 A second release of what merged after the first one. The owner asked for urgent release of the 22 December work ("When all pending tasks are done do an urgent deploys of all
 these changes"), rather than waiting for the next scheduled build. This entry is the second release; no code changes with it.
+
+## 2026-12-22: A title that ends in a language code is that language's print
+
+TCG Prices' check of the same day found prints named only at the end of the title ("Armory Deck: Boltyn - ITA", "... Twin Suns Deck DE",
+"... display 24 boosters - FR JCC") as the lowest price in Europe. Here the shops of that kind were caught by their web address
+(`foreignHandle`); a shop with a neutral address was not. `isForeign` now reads a code in capitals that ends the title, after a dash or bare.
+A title that says English as well is left alone. Only refuses: none of our 376 product names, and three of 158,644 shop titles of the
+sister sites, all Spanish prints. `tests/match.test.ts`.

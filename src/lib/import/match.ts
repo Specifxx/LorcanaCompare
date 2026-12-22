@@ -328,7 +328,14 @@ const FOREIGN_TAG = /[([]\s*(?:fr|de|it|es|pt|jp|cn|kr|ita|vf)\s*[)\]]/i;
 const FOREIGN_NAMED =
   /\b(?:japanse?|japansk\w*|japon(?:ais|aise|es|esa)|japanisch\w*|giapponese|koreanisch\w*|coreen(?:ne)?|corean[oa]|chinoise?|chinesisch\w*|chinees|cinese|chino|francaise|francese|allemande?|tedesco)\b|japon[êé]s|japón|cor[ée]en|française/i;
 const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
-export const isForeign = (title: string) => FOREIGN.test(title) || FOREIGN_TAG.test(title) || FOREIGN_NAMED.test(title) || CJK.test(title);
+// A language code that ENDS a shop's title, in capitals, after a dash or bare (2026-12-22, each read on the shop's own page): "Armory Deck:
+// Boltyn - ITA", "Flesh and Blood - Deck Chapitre 1 - Kayo - FR", "Riftbound Origins - display 24 boosters - FR JCC" (JCC is French for TCG),
+// "... Twin Suns Deck DE". A title that says English as well ("EN / DE") is two languages, and a bare "IT" is a word ("CAN YOU MAKE IT").
+const FOREIGN_END = /\s(?:[-–—|/]\s*)?(?:FR|VF|DE|DEU|GER|ITA|ES|ESP|PT|JP|JPN|CN|CHS|CHT|KR)(?:\s+(?:JCC|TCG|TCC|GCC))?\s*$|\s[-–—|]\s*IT\s*$/;
+const ENGLISH_TOO = /\bENG?\b|\b(?:[Ee]nglish|ENGLISH|[Ee]nglisch|[Aa]nglais|[Ii]nglese|[Ii]ngl[eé]s|[Ee]ngels)\b/;
+const endsForeign = (title: string) => FOREIGN_END.test(title) && !ENGLISH_TOO.test(title);
+export const isForeign = (title: string) =>
+  FOREIGN.test(title) || FOREIGN_TAG.test(title) || FOREIGN_NAMED.test(title) || CJK.test(title) || endsForeign(title);
 
 /** The listing's own URL slug ("...-gd06-jpn"): a store that keeps the
  *  language only in the handle is still a foreign product. Read for the

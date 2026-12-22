@@ -75,6 +75,16 @@ test("a language named only in brackets, in the shop's own words or in its web a
     assert.equal(foreignHandle(at(h), "Lorcana", m) || isForeign(handleOf(at(h))), false, h);
 });
 
+test("a title that ends in a language code is that language's print (read on the shops' own pages, 2026-12-22)", async () => {
+  const { isForeign } = await import("@/lib/import/match");
+  for (const t of ["Lorcana - Attack of the Vine! Booster Box - Booster Displays DE", "Hyperia City Booster Box - ITA", "Lorcana Hyperia City - display 24 boosters - FR JCC", "Hyperia City Booster Box - IT"])
+    assert.ok(isForeign(t), t);
+  assert.equal(matchSealed("Lorcana Hyperia City Booster Box DE", idx), null);
+  // The English one beside it, two languages, and a small-letter "de" are not.
+  assert.equal(matchSealed("Lorcana Hyperia City Booster Box EN", idx)?.product.id, 20);
+  for (const t of ["Lorcana Hyperia City Booster Box EN / DE", "Lorcana Hyperia City Booster Box - ENG - DE", "Caja de sobres de"]) assert.equal(isForeign(t), false, t);
+});
+
 test("sealed: box vs case vs collector display", () => {
   assert.equal(matchSealed("Disney Lorcana: Hyperia City - Booster Box", idx)?.product.id, 20);
   assert.equal(matchSealed("Disney Lorcana: Hyperia City Booster Box Case (4 boxes)", idx)?.product.id, 21);
