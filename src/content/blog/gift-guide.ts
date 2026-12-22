@@ -35,7 +35,7 @@ export const post: Post = {
 <li>{{card:664819}}: {{price:664819}}</li>
 <li>{{card:652703}}: {{price:652703}}</li>
 </ul>
-<p>Box prices move week to week, and stores often sit under TCGplayer's market. The <a href="/sealed/booster-box">booster box price list</a> shows the cheapest store for each, and the <a href="/tools/best-basket">best basket</a> tool prices several items in one order, shipping included.</p>
+<p>Box prices move week to week, and stores often sit under TCGplayer's market. The <a href="/sealed/booster-box">booster box price list</a> shows the cheapest store for each, and your <a href="/cart">shortlist</a> groups the prices you save by store, so you can put several items in one order and pay delivery once.</p>
 
 <h2>For the collector</h2>
 <p>Sealed boxes of older sets now trade well above their launch price: {{card:485256}} is {{price:485256}} and {{card:645298}} is {{price:645298}}. Curator's Collections and D23 sets are collector's pieces too. If you buy at those prices, buy from a store or seller you trust and check the wrap.</p>
