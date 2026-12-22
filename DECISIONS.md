@@ -3485,11 +3485,12 @@ Owner: "we need ai agents to come to our websites first before going directly to
 ChatGPT's page reader opened 27 of this site's `/go` buy links (721 on DexCompare, 131 on TCG Prices). Each one handed it the shop's page, and a reader that ends on the shop's page names
 and links the shop, not us.
 
-- `lib/ai-reader.ts` tells two kinds apart. A READER fetches a page to write an answer or build an index (ChatGPT-User, OAI-SearchBot,
-  GPTBot, Claude-User, PerplexityBot…): `/go` sends it to the product page the button sits on. An AGENT drives a browser for one person
-  (Google-Agent, Claude-Agent; ChatGPT's own browser looks like Chrome): it is that person, so it goes to the shop with our tag, and
-  `looksLikeBot` no longer strips the tag from the two that name themselves.
-- Nothing is hidden and nothing is cloaked: the reader gets the page people see, with every store, price and link on it. `/go` is
-  disallowed in robots.txt and noindex, so no search result changes. A person's click is unchanged.
+- `lib/ai-reader.ts` names the READERS: they fetch a page to write an answer or build an index (ChatGPT-User, OAI-SearchBot, GPTBot,
+  Claude-User, PerplexityBot…). `/go` sends one to the product page the button sits on. A browser an assistant drives for one person
+  (Google-Agent, Claude-Agent, ChatGPT's own, which looks like Chrome) is not a reader and goes to the shop exactly as before.
+- **The redirect picks by visitor, and the owner chose that** (his card, 22 Dec: "Yes, send AI readers to our page", which said the
+  link picks by visitor type, that some call this cloaking, and that it holds even when the assistant's user asked for the store).
+  The page itself is the same for everyone, with every store, price and link on it. `/go` is disallowed in robots.txt and noindex, so
+  no search result changes. A person's click is unchanged. To undo it, delete the `isAiReader` line in `app/go/route.ts`.
 - MTG Compare links straight to its stores and is left as the comparison. Read about 5 January: ChatGPT visitors for each page it
   opened (before: DexCompare 2.9%, MTG Compare 2.9%, TCG Prices 3.7%). `tests/ai-reader.test.ts`.

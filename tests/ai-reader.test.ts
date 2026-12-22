@@ -1,10 +1,9 @@
-// AI assistants and the buy link (lib/ai-reader.ts, src/app/go/route.ts; owner, 2026-12-22): a reader that names itself lands on our
-// product page, a person and a browser an assistant drives for a person go to the shop through our link, every other bot goes on untagged.
+// AI assistants and the buy link (lib/ai-reader.ts, src/app/go/route.ts; owner's card, 2026-12-22): a reader that names itself lands on
+// our product page. Everyone else goes to the shop exactly as before: a person through our link, any other bot untagged.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { GET, HEAD } from "../src/app/go/route";
-import { isAiAgent, isAiReader } from "../src/lib/ai-reader";
-import { looksLikeBot } from "../src/lib/bot-click";
+import { isAiReader } from "../src/lib/ai-reader";
 import { products } from "../src/lib/data";
 
 const READERS = [
@@ -36,9 +35,6 @@ test("assistants' readers are known by their own name; no person's browser is", 
   for (const r of READERS) assert.equal(isAiReader(ua(r)), true, r);
   for (const p of [...PEOPLE, AGENT]) assert.equal(isAiReader(ua(p)), false, p);
   assert.equal(isAiReader(new Headers()), false);
-  assert.equal(isAiAgent(ua(AGENT)), true);
-  assert.equal(looksLikeBot(ua(AGENT)), false, "a browser driven for a person is that person");
-  for (const x of [...PEOPLE, ...READERS]) assert.equal(isAiAgent(ua(x)), false, x);
 });
 
 test("a reader that opens a buy link lands on our product page, uncached and noindex", async () => {
@@ -60,13 +56,15 @@ test("a buy link that names no product, or one we no longer list, sends a reader
   }
 });
 
-test("a person, and a browser an assistant drives for a person, go to the shop through our campaign; another bot goes on untagged", async () => {
-  for (const p of [...PEOPLE, AGENT]) {
+test("a person goes to the shop through our campaign; a browser an assistant drives and any other bot go to the shop as before, untagged", async () => {
+  for (const p of PEOPLE) {
     const res = await GET(new Request(link(`&p=${product.id}`), { headers: ua(p) }));
     const to = new URL(res.headers.get("location")!);
     assert.equal(to.hostname, "www.ebay.com", p);
     assert.equal(to.searchParams.get("campid"), "5339155912", p);
   }
-  const bot = await GET(new Request(link(`&p=${product.id}`), { headers: ua("Mozilla/5.0 (compatible; AhrefsBot/7.0)") }));
-  assert.equal(bot.headers.get("location"), EBAY);
+  for (const b of [AGENT, "Mozilla/5.0 (compatible; AhrefsBot/7.0)"]) {
+    const res = await GET(new Request(link(`&p=${product.id}`), { headers: ua(b) }));
+    assert.equal(res.headers.get("location"), EBAY, b);
+  }
 });

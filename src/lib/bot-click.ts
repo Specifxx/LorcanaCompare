@@ -6,16 +6,13 @@
 // are real people too; since 2026-11-22 they keep a tagged link and only skip the SERVER-side click log (suspectClick). The
 // browser's own buy_click event still counts them. History: a crawler opened ~28,000 links 10-13 Nov and came back with full
 // browser headers on 14 Nov (DECISIONS.md, "Bot clicks on TCGplayer"); those clicks now reach the networks tagged, by design.
-// A browser an AI assistant drives for one person (Google-Agent, Claude-Agent) clicks for that person: never a bot here (2026-12-22).
-import { isAiAgent } from "./ai-reader";
-
 const BOT_UA =
   /bot\b|bot\/|crawl|spider|slurp|scrape|headless|phantom|puppeteer|playwright|selenium|python|curl|wget|httpx|okhttp|axios|node-fetch|undici|go-http|java\/|libwww|aiohttp|scrapy|feedfetcher|facebookexternalhit|bytespider|gptbot|claudebot|ccbot|perplexity|amazonbot|petalbot|semrush|ahrefs|mj12|dotbot/i;
 
 /** A self-declared crawler or script. The ONLY reason a link is sent untagged. Pure and edge-safe. */
 export function looksLikeBot(headers: Headers): boolean {
   const ua = headers.get("user-agent") ?? "";
-  return !ua || (BOT_UA.test(ua.replace(/cubot/gi, "")) && !isAiAgent(headers));
+  return !ua || BOT_UA.test(ua.replace(/cubot/gi, ""));
 }
 
 /** Probably not a click on our page (or a declared bot). Used only to leave a click out of the server-side log, never to untag. */
