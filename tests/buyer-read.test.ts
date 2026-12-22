@@ -97,3 +97,9 @@ test("sold-out stores beside pre-orders read as English (\"2 more list it\", nev
   const src = (require("node:fs") as typeof import("node:fs")).readFileSync("src/lib/buyer-read.ts", "utf8");
   assert.doesNotMatch(src, /plural\([^)]*"more"\)/);
 });
+
+test("a store whose pre-orders have closed is sold out, and an open pre-order outranks the same store's sold-out row", () => {
+  const row = (source: string, cents: number, inStock: boolean, preorder: boolean) => ({ source, market: "US", currency: "USD", cents, inStock, preorder });
+  const r = buyerRead(base({ offers: [row("a", 8000, true, true), row("b", 7000, false, true), row("c", 6000, false, false), row("c", 9000, true, true)] })).join(" ");
+  assert.match(r, /2 stores are taking pre-orders and 1 more lists it as sold out/);
+});

@@ -1,5 +1,6 @@
 import { SetOption } from "@/components/SetOption";
 import { shippedOffers } from "@/lib/store-shipping";
+import { listingWords, markupOffers, productOffers } from "@/lib/stock-words";
 import { setOptions } from "@/lib/set-option";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
@@ -63,7 +64,10 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   const title = fitTitle(cardTitleCandidates(name, p.number, set?.name ?? null, p.kind === "sealed", ref ? money(ref) : null)).absolute;
   // The description leads with the cheapest in-stock store price, US first, then TCGplayer's market (2026-11-24, page
   // scorecard Job D; lib/seo-title.ts cardDescriptionCandidates). Stores only in the lead, never eBay or TCGplayer.
-  const storeOffers = priceOf(p.id).offers.filter((o) => o.inStock && !o.preorder && o.cents > 0 && !["ebay", "tcgplayer", "amazon"].includes(o.source));
+  // With nothing in stock the stores' pre-orders lead, called pre-orders: a box 26 stores take pre-orders for is not "sold out" (2026-12-22).
+  const openOffers = priceOf(p.id).offers.filter((o) => o.inStock && o.cents > 0 && !["ebay", "tcgplayer", "amazon"].includes(o.source));
+  const inStockOffers = openOffers.filter((o) => !o.preorder);
+  const storeOffers = inStockOffers.length ? inStockOffers : openOffers;
   const cheapestIn = (mk: Market) => storeOffers.filter((o) => o.market === mk).sort((a, b) => a.cents - b.cents)[0];
   const leadOffer = MARKETS.map(cheapestIn).find(Boolean) ?? null;
   const description = fitDescription(
@@ -75,7 +79,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
       sealed: p.kind === "sealed",
       ref: ref ? money(ref) : null,
       lead: leadOffer
-        ? { price: money(leadOffer.cents, leadOffer.currency), market: leadOffer.market, inStockStores: new Set(storeOffers.filter((o) => o.market === leadOffer.market).map((o) => o.source)).size }
+        ? { price: money(leadOffer.cents, leadOffer.currency), market: leadOffer.market, inStockStores: new Set(storeOffers.filter((o) => o.market === leadOffer.market).map((o) => o.source)).size, preorder: !!leadOffer.preorder }
         : null,
       stores: storeCountOf(p.id),
     }),
@@ -103,7 +107,9 @@ export default function CardPage({ params }: { params: { slug: string } }) {
     notFound();
   }
   const set = setById(p.setId);
-  const e = priceOf(p.id);
+  const upcoming = !!set && isPreorder(set);
+  const priced = priceOf(p.id);
+  const e = { ...priced, offers: productOffers(priced.offers, upcoming) };
   const ref = refCents(p.id);
   const best = priceRows(e.offers, "US").cheapest;
   const m = meta();
@@ -119,12 +125,10 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   // The same set's case (lib/case-link.ts, 2026-12-17): a box, trove or bundle page links its case when one is priced or in stock.
   const sameSetCase = p.kind === "sealed" ? caseFor(p, productsInSet(p.setId), (id) => (refCents(id) ?? 0) > 0 || summaryOf(id).inStockSources > 0) : null;
   const caseCents = sameSetCase ? refCents(sameSetCase.id) : null;
-  const inStock = e.offers.filter((o) => o.inStock);
-  const usOffers = inStock.filter((o) => o.currency === "USD");
+  const { offers: usOffers, availability } = markupOffers(e.offers);
   // GEO (Bill, 18 Dec 2026: "set up for GEO properly"): the page's questions, answered from the same US store rows as the answer
   // line (eBay and Amazon are never "the cheapest"), shown under the page and sent as FAQPage. No US store row, no questions.
   // Before release every row is a pre-order, and is called one; after it, a pre-order row is not in stock.
-  const upcoming = !!set && isPreorder(set);
   const usStores = usOffers.filter((o) => o.market === "US" && (upcoming || !o.preorder) && o.source !== "ebay" && o.source !== "amazon").sort((x, y) => x.cents - y.cents);
   const priceKind = upcoming ? "pre-order" : "in-stock";
   const usSellers = new Set(usStores.map((o) => o.source)).size;
@@ -190,7 +194,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               lowPrice: (Math.min(...usOffers.map((o) => o.cents)) / 100).toFixed(2),
               highPrice: (Math.max(...usOffers.map((o) => o.cents)) / 100).toFixed(2),
               offerCount: usOffers.length,
-              availability: "https://schema.org/InStock",
+              availability,
               priceValidUntil: priceValidUntil(),
             },
           }}
@@ -237,7 +241,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
                   <p><span className="pp-price tabular font-display text-3xl font-bold text-ink">{money(ref)}</span> <span className="text-sm text-muted">TCGplayer market</span></p>
                 )}
                 <p className="text-sm">7d <span className={(e.change7d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={(e.change30d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></p>
-                <p className="text-sm text-muted">{inStock.length} in-stock listing{inStock.length === 1 ? "" : "s"} worldwide</p>
+                <p className="text-sm text-muted">{listingWords(e.offers)}</p>
               </div>
             </div>
             <CardTopBuy offers={e.offers} productId={p.id} ebayQuery={`${SITE.ebay.query} ${name} ${p.number ?? ""}`.trim()} checkedAt={m?.updatedAt ?? null} />

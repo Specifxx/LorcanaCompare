@@ -71,6 +71,14 @@ test("card description names the market when only another market has stock, and 
   assert.match(d, /Stardust Trails, Rare/);
 });
 
+test("a product nobody has yet leads with its pre-orders, and is never called sold out or in stock", () => {
+  const d = fitDescription(
+    cardDescriptionCandidates({ name: "Next Set Booster Box", number: null, setName: "Next Set", rarity: null, sealed: true, ref: "$188.84", lead: { price: "$143.76", market: "US", inStockStores: 4, preorder: true }, stores: 48 }),
+  );
+  assert.ok(d.startsWith("Next Set Booster Box pre-orders from $143.76 in the US, open at 4 stores; TCGplayer market $188.84."), d);
+  assert.doesNotMatch(d, /sold out|in stock/i);
+});
+
 test("card description without stock gives the TCGplayer reference, without any price says so", () => {
   const sold = fitDescription(cardDescriptionCandidates({ name: "[EVX09] Special Booster Bundle 01", number: null, setName: "Promotional Cards", rarity: null, sealed: true, ref: "$468.33", lead: null, stores: 0 }));
   assert.ok(sold.startsWith("[EVX09] Special Booster Bundle 01 price: TCGplayer market $468.33."), sold);

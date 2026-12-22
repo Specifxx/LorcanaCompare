@@ -59,7 +59,7 @@ export function CardTopBuy({ offers, productId, ebayQuery, amazon = null, checke
           <div className="eyebrow">Cheapest in {MARKET_LABEL[market]}</div>
           <div className="text-lg font-bold tabular-nums text-fg">{money(totalCents(best), best.currency)}</div>
           <div className="truncate text-xs text-muted">at {sourceName(best)} · {money(best.cents, best.currency)} item{postage(best)}</div>
-          <StockAge at={best.checkedAt ?? checkedAt} />
+          <StockAge at={best.checkedAt ?? checkedAt} preorder={best.preorder} />
         </div>
         <a href={goHref(best, productId, "card_top")} rel="sponsored nofollow noopener" target="_blank" className={`${buyClass(best)} min-h-11 shrink-0`}>
           Buy →

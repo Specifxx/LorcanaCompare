@@ -3629,3 +3629,21 @@ on one while the page above it named the other.
 - **The phone's second line** names the cheaper of eBay and TCGplayer. On 20 US products it named eBay over a cheaper TCGplayer price, or nothing.
 - The Details column no longer repeats the total that the price column shows.
 - The same rule runs on YGO Compare (#394), Gundam Compare and Cyberpunk Compare. `tests/price-rows.test.ts`.
+
+## 2026-12-22: A pre-order is not "in stock"
+
+Into the Inkdark's product pages said "28 in-stock listings worldwide" and "In stock as of today" beside a Pre-order tag, six weeks before the set is out, and told Google `InStock`. On a phone
+the tag is hidden, so nothing said it was a pre-order.
+The rule is TCG Prices' and YGO Compare's (#398), `lib/stock-words.ts`: stores that have it and stores that only take pre-orders are counted apart.
+
+- **A set that isn't out can't be in stock**: `priceOf` marks every store row of it as a pre-order, whether the shop's own feed says so or not, and the product page, the quick view and the
+  pre-order page do the same with the marketplaces' rows.
+- Price table and quick view: "19 stores in stock · 2 stores taking pre-orders"; a pre-order row reads "Pre-order · checked 5 hours ago".
+- 39 products already out have a pre-order row too, for a restock: they now say "134 in-stock listings and 3 pre-order listings worldwide".
+- The Product markup says `PreOrder` when nothing ships yet, and a cheaper pre-order never sets the price of an `InStock` range.
+- A set page before release says "Cheapest pre-order in United States"; after it, a pre-order row says so.
+- The meta description of a product that only has pre-orders said "Sold out at the 48 stores we track" or "in stock at 1 store". It leads with them now: "pre-orders from $143.76 in the US,
+  open at 4 stores". A product that anyone has in stock keeps its description. Titles are unchanged (title freeze to 25 Dec).
+- "Is it worth it?" counted a shop whose pre-orders have closed as taking them (Into the Inkdark's booster box said "40 stores are taking pre-orders"; 26 are). A closed pre-order is sold out (`openness`, `lib/buyer-read.ts`).
+- Which price is lowest, the rows' order and the alerts are unchanged. `tests/stock-words.test.ts`,
+  `tests/seo-title.test.ts`, `tests/buyer-read.test.ts`.

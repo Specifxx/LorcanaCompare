@@ -13,6 +13,7 @@ import type { Series } from "./series";
 import type { HotInput } from "./hot100";
 import { SITE } from "@/site.config";
 import { dataRoot } from "./live-data";
+import { isPreorder } from "./preorders";
 
 function read<T>(rel: string, fallback: T): T {
   try {
@@ -72,7 +73,11 @@ export function priceOf(id: number): PriceEntry {
     shardsRoot = dataRoot();
   }
   if (!shards.has(p.setId)) shards.set(p.setId, readSetPrices(p.setId));
-  return shards.get(p.setId)![id] ?? EMPTY;
+  const e = shards.get(p.setId)![id] ?? EMPTY;
+  // A product whose set is not out yet cannot be "in stock": every store selling it is taking pre-orders, whether its feed says so or not.
+  const set = setById(p.setId);
+  if (!set || !isPreorder(set) || !e.offers.some((o) => o.inStock && !o.preorder && o.source !== "tcgplayer" && o.source !== "ebay")) return e;
+  return { ...e, offers: e.offers.map((o) => (o.inStock && o.source !== "tcgplayer" && o.source !== "ebay" ? { ...o, preorder: true } : o)) };
 }
 
 export interface Summary {
