@@ -28,10 +28,11 @@ import {
   listingMatches,
   planEbayRefresh,
   searchLowest,
+  useListingNames,
   useSetEditions,
   type EbayState,
 } from "@/lib/import/ebay";
-import { displayUnits, ebayReferenceUsd, ebayTrusted, pricedAsOneUnit, tcgplayerOfferCents } from "@/lib/import/sanity";
+import { displayUnits, ebayBandOf, ebayReferenceUsd, ebayTrusted, pricedAsOneUnit, tcgplayerOfferCents } from "@/lib/import/sanity";
 import { cardNames, strayListing } from "@/lib/import/stray";
 import { appendPoint, dayNumber, pctChange, readSetHistory, writeSetHistory } from "@/lib/import/history";
 import { readSetLows, recordLows, storeLowsByMarket, writeSetLows } from "@/lib/import/store-lows";
@@ -211,7 +212,11 @@ async function main() {
   if (closed.length) console.log(`[store] written as sold out (no online orders, or nothing posted): ${closed.join(", ")}`);
 
   // 3. eBay
+  // The names an eBay title is read against (lib/import/ebay-title.ts): the products and sets in today's catalogue.
+  useListingNames(products, sets);
   const refUsd = new Map(products.map((p) => [p.id, referenceCents(tcg[p.id])]));
+  // What the product's own shops allow an eBay price to be (lib/import/sanity.ts ebayBand).
+  const ebayBandFor = (id: number, market: Market) => ebayBandOf(storeOffers.get(id), market, refUsd.get(id), fx[CURRENCY[market]] ?? 1);
   const ebayState = readJson<EbayState>(path.join(STATE, "ebay.json"), {});
   const usage = readJson<{ day: string; calls: number }>(path.join(STATE, "ebay-usage.json"), { day: "", calls: 0 });
   const dayKey = now.toISOString().slice(0, 10);
@@ -252,7 +257,7 @@ async function main() {
           const ref = refUsd.get(c.product.id) ?? null;
           try {
             usage.calls++;
-            const offer = await searchLowest(token, c.product, c.market, ref, fx[CURRENCY[c.market]] ?? 1);
+            const offer = await searchLowest(token, c.product, c.market, ref, fx[CURRENCY[c.market]] ?? 1, ebayBandFor(c.product.id, c.market));
             // Owner, 2026-12-02: a search that finds nothing keeps the last price, stamped with the day it was last
             // verified, rather than an empty row. The listing may have ended; the row says how old its price is.
             const prev = ebayState[c.product.id]?.[c.market];
@@ -309,6 +314,9 @@ async function main() {
       // last-checked time, never the best price, instead of an empty row.
       const stale = now.getTime() - new Date(e.at).getTime() >= EBAY_MAX_AGE_H * 3_600_000;
       if (!ebayTrusted(e.offer.cents / (fx[e.offer.currency] ?? 1), ebayRef)) continue;
+      const band = ebayBandFor(p.id, market);
+      const delivered = e.offer.cents + (e.offer.shippingCents ?? 0);
+      if (delivered < band.min || delivered > band.max) continue;
       offers.push({ ...e.offer, market, ...(stale ? { inStock: false, stale: true, checkedAt: e.at } : {}) });
     }
     const tcgLow = Object.values(t).map((x) => x.low).filter((x): x is number => x != null);

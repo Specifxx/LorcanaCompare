@@ -70,6 +70,11 @@ plan is `planEbayRefresh` in `src/lib/import/ebay.ts`, pinned by
 always runs first). Do not raise `SITE.ebay.dailyBudget` without moving
 another site's down by the same amount; the three must total 4,500 or less.
 
+**An eBay title is read whole (2026-12-23, `src/lib/import/ebay-title.ts`):** no part of the product, no opened, damaged or second copy,
+no other year, edition, product or set, read from the catalogue's own names; how sellers write is `SITE.ebay.titles`. The price is held to
+what five or more shops ask (`ebayBand`). Rules may only refuse. After changing one run `npx tsx scripts/ebay-title-audit.ts --pairs` and
+read what it prints by eye; every new title format gets a real title in `tests/ebay-title.test.ts`. Never go back to counting words.
+
 ## Amazon's price on sealed pages (owner, 2026-11-05)
 
 `scripts/amazon-asins.ts` (daily refresh) finds each sealed product's ASIN on each market's own Amazon, kept only when
