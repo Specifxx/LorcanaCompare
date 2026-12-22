@@ -34,6 +34,8 @@ interface Head {
 interface Data {
   id: number;
   offers: Offer[];
+  /** where measured shipping was quoted to (absent in a response the CDN kept from before) */
+  shipTo?: Partial<Record<Market, string[]>>;
   fx: Record<string, number>;
   /** The daily price series; absent in a response the CDN kept from before. */
   history?: Series;
@@ -222,7 +224,7 @@ export function QuickView() {
             ) : data ? (
               <>
                 {/* No ad box above the rows (owner, 2026-12-05): eBay and TCGplayer are ordinary rows at the top of the price table. */}
-                <PriceTable offers={data.offers} fx={data.fx} productId={data.id} page="quickview" maxRows={10} amazon={data.amazon} tableId={null} fetchTcg={data.fetchTcg ?? null} image={data.img} cartTitle={data.name} checkedAt={data.checkedAt ?? null} />
+                <PriceTable offers={data.offers} shipTo={data.shipTo} fx={data.fx} productId={data.id} page="quickview" maxRows={10} amazon={data.amazon} tableId={null} fetchTcg={data.fetchTcg ?? null} image={data.img} cartTitle={data.name} checkedAt={data.checkedAt ?? null} />
               </>
             ) : (
               <p className="rounded-xl border border-ink-700/60 p-4 text-sm text-muted">Prices did not load. The full page has every price.</p>

@@ -45,10 +45,25 @@ export const PAID_ALTERNATIVE_BAND = 1.5;
 
 const isPaidSource = (o: Offer) => o.source === "ebay" || o.source === "tcgplayer";
 
-/** The delivered total: item + postage where the postage is known, else the item price. */
+/** The delivered total: item + postage where the postage is known, else the item price (shown with "shipping unknown"). */
 export const totalCents = (o: Offer) => o.cents + (o.shippingCents ?? 0);
 
-const byPrice = (a: Offer, b: Offer) => totalCents(a) - totalCents(b);
+/** How the table ranks: "total" = item + known shipping (the default), "price" = item price alone (the visitor's choice). */
+export type ShipMode = "price" | "total";
+
+/**
+ * "total": the rows whose shipping is known by item + shipping, then the rows whose shipping is unknown by item price (Reddit feedback,
+ * 2026-12-21: an unknown shipping cost is never ranked as if it were free; until then a $95 store with unknown postage ranked ahead of
+ * a $105 one shipped free). "price": item price.
+ */
+const byTotal = (a: Offer, b: Offer) => {
+  const ka = a.shippingCents != null;
+  const kb = b.shippingCents != null;
+  if (ka && kb) return totalCents(a) - totalCents(b);
+  if (ka !== kb) return ka ? -1 : 1;
+  return a.cents - b.cents;
+};
+const byItem = (a: Offer, b: Offer) => a.cents - b.cents;
 
 /**
  * Amazon is never "the cheapest" or "Best price" (its price is licensed for 24 hours and is not in this data). An eBay listing IS the cheapest
@@ -65,7 +80,8 @@ export function cheapestOf(inStock: Offer[]): Offer | null {
   return store;
 }
 
-export function priceRows(offers: Offer[], market: Market): PriceRows {
+export function priceRows(offers: Offer[], market: Market, mode: ShipMode = "total"): PriceRows {
+  const byPrice = mode === "price" ? byItem : byTotal;
   const local = offers.filter((o) => o.market === market);
   const inStock = local.filter((o) => o.inStock).sort(byPrice);
   // Stale marketplace rows are neither live nor out of stock: they keep showing with their last price and last-checked time.
