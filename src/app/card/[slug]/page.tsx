@@ -232,7 +232,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <AnswerLine lines={byMarket((mk) => productAnswer(answer, mk))} className="order-2 mt-2 text-sm text-muted" />
               <div className="order-1 mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
                 {best ? (
-                  <p><span className="pp-price tabular font-display text-3xl font-bold text-ink">{money(totalCents(best))}</span> <span className="text-sm text-muted">cheapest at {sourceNameServer(best)}</span>{ref ? <span className="ml-2 text-sm text-muted">· TCGplayer market {money(ref)}</span> : null}</p>
+                  <p><span className="pp-price tabular font-display text-3xl font-bold text-ink">{money(totalCents(best))}</span> <span className="text-sm text-muted">cheapest at {sourceNameServer(best)}{best.shippingCents == null ? " before shipping" : ""}</span>{ref ? <span className="ml-2 text-sm text-muted">· TCGplayer market {money(ref)}</span> : null}</p>
                 ) : (
                   <p><span className="pp-price tabular font-display text-3xl font-bold text-ink">{money(ref)}</span> <span className="text-sm text-muted">TCGplayer market</span></p>
                 )}
