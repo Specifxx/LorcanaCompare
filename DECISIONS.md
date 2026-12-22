@@ -3673,3 +3673,14 @@ Reddit, Discord, X and WhatsApp show this picture with a link to the home page a
 - One fixed file, not drawn on request (owner, 2026-10-14). `docs/share-image/` in the tcgcompare repo draws it for all seven sites on this engine; its README says how to draw it again when these boxes are no longer the newest.
 - No price on it. The store count is rounded down: 427 stores have a product in stock today and it says "over 400".
 - `tests/home-picture.test.ts`: both files are the same picture, at the declared size, under the 600 KB WhatsApp shows.
+
+## 2026-12-22: The price charts forget the prices that were never this product's
+
+The chart's "Low" still remembered what today's fixes took out: a S$70 Chinese box as Singapore's low for a S$192 Archazia's Island box, a card as the Great Hunny Rescue's C$21.38, French and Italian boxes, shops that post no orders.
+With the right price back it read as a rise that never happened.
+
+- **Every day since 15 November was worked out again from that day's own saved prices** (`data/public/prices` in git), without the listings today's rules refuse and without the thirteen shops that post nothing, whose
+  past prices TCG Prices, DexCompare and MTG Compare dropped the same day. 1,671 product-days in 68 charts, each one read. A day changed only where the record still said the wrong price.
+- A past listing that no shop has today was judged by its address: "-cn", "-fr", "-ita", "-de" or "japones" at its end, 78 in all, each one read.
+- **Nothing is filled in.** Every new price is one a shop showed that day; where no other shop had the product in stock the line has a gap. Thirteen charts had never held a right price and show TCGplayer's line alone.
+- `data/` belongs to the import and is never edited by hand. This was a script, run once, merged while no import was going. The next import carries on from the corrected record. To take it back, revert the pull request.
