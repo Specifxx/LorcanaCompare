@@ -12,7 +12,7 @@ export const post: Post = {
 <p><b>Into the Inkdark</b> is Disney Lorcana's 15th main set and its first villain-themed one. It is also the biggest change to how Lorcana is sold since launch: it brings <b>Collector Boosters</b> and a new top rarity, <b>Illustrious</b>.</p>
 
 <h2>When does Into the Inkdark release?</h2>
-<p>Ravensburger has announced a Q1 2027 release. TCGplayer has already listed the set with a <b>5 February 2027</b> date and an estimated ship date of 12 February 2027 on its pre-sale products — the best date to plan around until the official one is confirmed. US pre-orders at most stores typically open six to eight weeks before release; European stores already list Collector Booster displays.</p>
+<p>Prerelease is <b>5 February 2027</b> and the set releases everywhere on <b>12 February 2027</b>, by the <a href="https://www.disneylorcana.com/en-US/product/into-the-inkdark" rel="nofollow">official Disney Lorcana product page</a>. TCGplayer lists the set under the 5 February date. US pre-orders at most stores typically open six to eight weeks before release; European stores already list Collector Booster displays.</p>
 
 <h2>What is a Collector Booster?</h2>
 <p>Collector Boosters are a premium pack sold in 12-pack displays. Every card in a Collector Booster is a premium foil — 12 per pack — rather than the one foil of a standard booster. Standard booster boxes, Illumineer's Troves and starter decks still exist alongside them.</p>
@@ -28,7 +28,7 @@ export const post: Post = {
 <p>For Lorcana's recent sets, pre-order boxes from local stores at or near MSRP have usually been cheaper than the open market in release week, then sold below MSRP a month or two later. With Collector Boosters a brand-new product, the first allocation is likely to be tight. If you want a display at retail, a pre-order is the safest way to get one.</p>
 `,
   faq: [
-    { q: "What is the Into the Inkdark release date?", a: "Ravensburger has said Q1 2027; TCGplayer lists 5 February 2027 with an estimated ship date of 12 February 2027." },
+    { q: "What is the Into the Inkdark release date?", a: "12 February 2027 everywhere, with prerelease on 5 February 2027, by the official Disney Lorcana product page." },
     { q: "How many Illustrious cards exist?", a: "23 numbered copies of each Illustrious card worldwide, found only in Collector Boosters." },
     { q: "Is Into the Inkdark legal in Core?", a: "Yes. New sets are legal in Core Constructed, which currently allows Fabled (Set 9) onward." },
   ],
