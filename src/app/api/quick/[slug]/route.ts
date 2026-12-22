@@ -4,6 +4,7 @@
 // "pop-up windows in conjunction with your Site promoting Products closely associated with the materials on your
 // Site"), but never Amazon's price: that stays on the card page (24-hour licence). A function response kept by Vercel's CDN for six hours,
 // like the pages (DECISIONS.md "Vercel cost"); the data only changes with a release.
+import { shippedOffers } from "@/lib/store-shipping";
 import { NextResponse } from "next/server";
 import { historyOf, meta, priceOf, productBySlug, setById, storeLowsOf, historyThrough } from "@/lib/data";
 import { imageAt } from "@/lib/image";
@@ -28,7 +29,8 @@ export function GET(_req: Request, { params }: { params: { slug: string } }) {
   return NextResponse.json(
     {
       id: p.id,
-      offers: priceOf(p.id).offers,
+      // Store rows carry their measured shipping (lib/store-shipping.ts), as on the card page.
+      ...shippedOffers(priceOf(p.id).offers),
       fx: meta()?.fx ?? { USD: 1 },
       // When the prices were last checked (Meta.updatedAt): the quick view's rows show "In stock as of …" from it (BUG-08).
       checkedAt: meta()?.updatedAt ?? null,

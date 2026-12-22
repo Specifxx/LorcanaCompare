@@ -1,4 +1,5 @@
 import { SetOption } from "@/components/SetOption";
+import { shippedOffers } from "@/lib/store-shipping";
 import { setOptions } from "@/lib/set-option";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
@@ -255,7 +256,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <h2 className="font-display text-xl font-bold">Compare prices</h2>
               <CheckedAgo at={m?.updatedAt} />
             </div>
-<PriceTable offers={e.offers} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} fetchTcg={fetchTcg} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checkedAt={m?.updatedAt ?? null} />
+<PriceTable {...shippedOffers(e.offers)} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} fetchTcg={fetchTcg} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checkedAt={m?.updatedAt ?? null} />
               {options.length > 0 && <SetOption options={options} />}
               {sameSetCase && (
                 <Link href={`/card/${sameSetCase.slug}`} prefetch={false} data-case-link=""

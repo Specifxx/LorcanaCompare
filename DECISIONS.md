@@ -3449,3 +3449,16 @@ products. The header keeps the market switcher and the search.
 After the pop-ups (2026-12-20) and the top banner (2026-12-21), a live check of every site still found cards that open on their own
 over the page. Off here behind a hard `false`: the return and leave nudge cards (`RETURN_CARD_ON`, `LEAVE_CARD_ON`). What stays: ads inside the page (price-table rows, in-page rows and
 strips), the bottom nav, the product page's buy bar, and alerts or sign-in a visitor asks for. Turn any back on only with the owner.
+
+`alert_created` from=launch. tests/launch.test.ts.
+
+## 2026-12-21: Measured shipping on the sealed price rows; unknown shipping is never free
+
+Reddit feedback (owner, 2026-12-21: "$95 + $20 shipping must rank behind $105 shipped"; "label unknown shipping, keep it out of
+cheapest-delivered claims"). `priceRows` summed `cents + (shippingCents ?? 0)`, so a store with unknown shipping ranked as if it shipped
+free. Now (as TCG Prices, tcgcompare 2026-12-21): known delivered totals first, then unknown-shipping rows by item price; a
+"Price + shipping" / "Item price" switch (`lib/ship-mode.ts`, default total) re-sorts the store rows; paid rows stay pinned on top.
+The sealed page and its quick view add the sister sites' measured checkout quote for one item at the row's price
+(`lib/store-shipping.ts` over `data/shipping/borrowed.json`, already refreshed for Best Basket): a free-over threshold only when the
+box reaches it, ranges across addresses, under 30 days old, never on eBay, TCGplayer or Amazon, never a guess. JSON-LD, the alert feed,
+tiles and kit pages are unchanged (kit delivery stays a note, never the order). `tests/store-shipping.test.ts`.
