@@ -3550,6 +3550,10 @@ keeps a page's address, its title and about 200 characters from the heading on, 
   or recorded, and the pages stay due. What was sent is `data/state/indexnow.json`. The ops check "Bing ping" is amber after three days
   without an accepted ping. `tests/indexnow.test.ts`.
 
+## 2026-12-22: The quick view's first screen shows a whole shop button
+
+Measured on the live site on 22 Dec (iPhone SE 375x553, iPhone 390x664, tablet, laptop 1366x657) after the "View deal at" button left the quick views: on a phone the first screen of the panel had no whole shop button. Here the big photo, the name and the eBay ad tiles stood above the price rows (on a laptop too). Now on a phone the photo is a thumbnail beside the name and Share, the rows come next and the eBay tiles follow them; from md the tiles stand under the photo, two across, so the rows start at the top of the right column. The paid eBay and TCGplayer rows still lead the table, no button and no ad was added, and the full-page button at the foot is slimmer on phones. Below 360px the row's cells are tighter and the arrow is dropped so the button is not cut at 320px. Measured on a local run at 320, 375, 390, 768 and 1366px: a whole buy button on every one.
+
 ## 2026-12-22: Released the same day, on the owner's yes
 
 The owner asked for one urgent release of everything merged on 22 December ("When all pending tasks are done do an urgent deploys of all
