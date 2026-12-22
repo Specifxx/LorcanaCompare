@@ -188,8 +188,8 @@ export function cardDescriptionCandidates(o: {
   sealed: boolean;
   /** TCGplayer market price, formatted ("$22.69"). */
   ref: string | null;
-  /** The cheapest in-stock store price and its market, formatted. */
-  lead: { price: string; market: string; inStockStores: number } | null;
+  /** The cheapest in-stock store price and its market, formatted; `preorder` when no store has it yet and this is the cheapest pre-order. */
+  lead: { price: string; market: string; inStockStores: number; preorder?: boolean } | null;
   stores: number;
 }): string[] {
   const g = SITE.gameShort;
@@ -204,7 +204,9 @@ export function cardDescriptionCandidates(o: {
   const ref = o.ref ? `TCGplayer market ${o.ref}` : null;
   const out: string[] = [];
   if (o.lead) {
-    const lead = `${head} from ${o.lead.price} ${IN_MARKET[o.lead.market] ?? `in ${o.lead.market}`}, in stock at ${n(o.lead.inStockStores, "store")}`;
+    const place = IN_MARKET[o.lead.market] ?? `in ${o.lead.market}`;
+    const at = n(o.lead.inStockStores, "store");
+    const lead = o.lead.preorder ? `${head} pre-orders from ${o.lead.price} ${place}, open at ${at}` : `${head} from ${o.lead.price} ${place}, in stock at ${at}`;
     const refPart = ref ? `; ${ref}` : "";
     out.push(
       `${lead}${refPart}. ${about}, compared across ${n(o.stores, "store")} with price history.`,

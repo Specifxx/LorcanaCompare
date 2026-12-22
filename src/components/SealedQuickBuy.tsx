@@ -26,14 +26,14 @@ export interface QuickBuyItem {
  * `paidFirst` (card pages, owner 2026-12-17: boxes and cases, TCGplayer and eBay rows first): the button is TCGplayer's when it has
  * the product in stock, and the cheapest local store is named beside it when that is cheaper. Without it: the cheapest local store.
  */
-export function SealedQuickBuy({ items, title, from = "set_quickbuy", paidFirst = false }: { items: QuickBuyItem[]; title: string; from?: string; paidFirst?: boolean }) {
+export function SealedQuickBuy({ items, title, upcoming = false, from = "set_quickbuy", paidFirst = false }: { items: QuickBuyItem[]; title: string; /** the set isn't out: every price is a pre-order */ upcoming?: boolean; from?: string; paidFirst?: boolean }) {
   const { market } = useMarket();
   if (!items.length) return null;
   return (
     <section className="card-surface overflow-hidden" data-quickbuy>
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink-800 bg-ink-850 px-4 py-2.5">
         <h2 className="text-base font-bold">{title}</h2>
-        <span className="text-xs text-muted">Cheapest in stock in {MARKET_LABEL[market]} · change market at the top</span>
+        <span className="text-xs text-muted">{upcoming ? "Cheapest pre-order" : "Cheapest in stock"} in {MARKET_LABEL[market]} · change market at the top</span>
       </div>
       <ul className="divide-y divide-ink-800">
         {items.map((p) => {
@@ -48,7 +48,7 @@ export function SealedQuickBuy({ items, title, from = "set_quickbuy", paidFirst 
               <div className="min-w-0 flex-1">
                 <Link href={`/card/${p.slug}`} className="line-clamp-1 text-sm font-semibold hover:underline">{p.name}</Link>
                 <p className="text-xs text-muted">
-                  {o ? <><b className="text-base text-fg tabular-nums">{money(o.cents, o.currency)}</b> at {sourceName(o)}</> : "No live price in your market yet"}
+                  {o ? <><b className="text-base text-fg tabular-nums">{money(o.cents, o.currency)}</b> at {sourceName(o)}{o.preorder && !upcoming ? " · pre-order" : ""}</> : "No live price in your market yet"}
                   {cheaper && <> · from {money(cheaper.cents, cheaper.currency)} at {sourceName(cheaper)}</>}
                   {" · "}
                   <Link href={`/card/${p.slug}`} className="link">compare {p.stores} store{p.stores === 1 ? "" : "s"}</Link>

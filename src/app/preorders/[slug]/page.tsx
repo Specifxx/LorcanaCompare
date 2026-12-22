@@ -13,6 +13,7 @@ import { fitTitle } from "@/lib/seo-title";
 import { postsAbout } from "@/lib/posts";
 import { PREORDER_COPY } from "@/content/preorders";
 import { PriceTable } from "@/components/PriceTable";
+import { productOffers } from "@/lib/stock-words";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { TileGrid } from "@/components/ProductTile";
@@ -145,7 +146,7 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
                   <Link className="hover:underline" href={`/card/${p.slug}`}>{shortName(p.name)}</Link>{" "}
                   {refCents(p.id) ? <span className="text-sm font-normal text-muted">TCGplayer {money(refCents(p.id))}</span> : null}
                 </h3>
-                <div className="mt-2"><PriceTable offers={e.offers} fx={fx} productId={p.id} page="preorders" compact /></div>
+                <div className="mt-2"><PriceTable offers={productOffers(e.offers, pre)} fx={fx} productId={p.id} page="preorders" compact /></div>
                 <Link className="mt-2 inline-block text-sm link" href={`/card/${p.slug}`}>Every price and the price history →</Link>
               </div>
             </div>

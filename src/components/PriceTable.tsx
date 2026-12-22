@@ -16,6 +16,7 @@ import { FETCH_PINNED, goHref, subId, tagged } from "@/lib/affiliate";
 import { CartAddButton } from "./cart/CartAddButton";
 import { priceRows, totalCents, type ShipMode } from "@/lib/price-rows";
 import { setShipMode, useShipMode } from "@/lib/ship-mode";
+import { storeCounts } from "@/lib/stock-words";
 import { cheapestDelivered, deliveryNote, type KitShippingData } from "@/lib/kit-shipping";
 import type { FetchRows } from "@/lib/fetchtcg";
 import { useMarket } from "./ClientPrefs";
@@ -78,14 +79,16 @@ export function StaleAge({ at }: { at: string | null | undefined }) {
   );
 }
 
- /** "In stock as of 5 hours ago" (BUG-08, 2026-12-02): relative in the browser, because the page around it is cached for hours. */
-export function StockAge({ at }: { at: string | null | undefined }) {
+ /** "In stock as of 5 hours ago" (BUG-08, 2026-12-02): relative in the browser, because the page around it is cached for hours. A pre-order is not in
+ *  stock and says so. `tagged`: the row carries a Pre-order tag from sm up, so the word is only written on a phone, where the tag has no room. */
+export function StockAge({ at, preorder, tagged }: { at: string | null | undefined; preorder?: boolean; tagged?: boolean }) {
   const [text, setText] = useState<string | null>(null);
   useEffect(() => setText(ago(at)), [at]);
   if (!at) return null;
+  const words = preorder ? "Pre-order · checked" : "In stock as of";
   return (
     <span className="block text-xs text-muted" title={new Date(at).toUTCString()} suppressHydrationWarning>
-      In stock as of {text ?? new Date(at).toISOString().slice(0, 10)}
+      {preorder && tagged ? <><span className="sm:hidden">{words}</span><span className="max-sm:hidden">Checked</span></> : words} {text ?? new Date(at).toISOString().slice(0, 10)}
     </span>
   );
 }
@@ -113,12 +116,13 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
   const conv = (o: Offer) => (o.currency === cur ? null : Math.round((shownCents(o) / (fx[o.currency] ?? 1)) * (fx[cur] ?? 1)));
   // DexCompare's conversion layout (its buy-click rate is the family's highest, ~44%): the market the prices are for is stated and
   // switchable right above the rows, the best price is the one loud button, every other row says "View deal".
-  const storesIn = new Set(inStock.filter((o) => o.source !== "tcgplayer" && o.source !== "ebay").map((o) => o.source)).size;
+  const { available: storesIn, preorders: storesPre } = storeCounts(inStock);
   const picker = (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line bg-raised px-3 py-2 text-xs text-muted" data-market-bar>
       <span>
         Prices for <Flag code={market} /> <b className="text-ink">{MARKET_LABEL[market]}</b>
         {storesIn > 0 && <> · {storesIn} store{storesIn === 1 ? "" : "s"} in stock</>}
+        {storesPre > 0 && <> · {storesPre} store{storesPre === 1 ? "" : "s"} taking pre-orders</>}
         {mode === "price" ? " · Sorted by item price" : measured ? " · Sorted by total where shipping is known" : " · Sorted by price, shipping at checkout"}
       </span>
       {measured && !compact && !maxRows && <ShipModeSwitch mode={mode} />}
@@ -282,7 +286,7 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
                   <td className="px-2 py-2.5 min-[360px]:px-3">
                     <span className="font-medium text-ink [overflow-wrap:anywhere]">{sourceName(o)}</span>
                     {o.source === "tcgplayer" ? <TcgSaleChip className="ml-2" /> : null}{" "}
-                    {o.stale ? <StaleAge at={o.checkedAt ?? checkedAt} /> : o.inStock ? <StockAge at={o.checkedAt ?? checkedAt} /> : <span className="block text-xs text-muted sm:hidden">Out of stock</span>}
+                    {o.stale ? <StaleAge at={o.checkedAt ?? checkedAt} /> : o.inStock ? <StockAge at={o.checkedAt ?? checkedAt} preorder={o.preorder} tagged /> : <span className="block text-xs text-muted sm:hidden">Out of stock</span>}
                     <StoreVote url={o.url} name={sourceName(o)} className="ml-2 text-muted" />
                     {/* Phones: the cart list's add button as a line under the store, where the row has no width to spare. */}
                     {o.inStock && (
