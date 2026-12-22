@@ -6,6 +6,7 @@
 import { NextResponse } from "next/server";
 import { SITE } from "@/site.config";
 import { subId, tagged } from "@/lib/affiliate";
+import { isAiReader } from "@/lib/ai-reader";
 import { looksLikeBot, stripAffiliateParams } from "@/lib/bot-click";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +19,16 @@ const ALLOWED = [
   ...[...SITE.stores, ...(SITE.kits?.stores ?? [])].map((s) => new RegExp(`(^|\\.)${new URL(s.base).hostname.replace(/^www\./, "").replace(/\./g, "\\.")}$`, "i")),
 ];
 
-export function GET(req: Request) {
+/** Our own page a buy link sits on: the product's, else the home page. */
+async function toOurPage(pid: number | null, base: string): Promise<Response> {
+  const product = pid ? (await import("@/lib/data")).productById(pid) : null;
+  const res = NextResponse.redirect(new URL(product ? `/card/${product.slug}` : "/", base), 302);
+  res.headers.set("X-Robots-Tag", "noindex, nofollow");
+  res.headers.set("Cache-Control", "private, no-store");
+  return res;
+}
+
+export async function GET(req: Request) {
   const u = new URL(req.url);
   const dest = u.searchParams.get("u") ?? "";
   let host = "";
@@ -27,6 +37,9 @@ export function GET(req: Request) {
   } catch {}
   if (!host || !ALLOWED.some((r) => r.test(host)) || !/^https:\/\//.test(dest)) return NextResponse.redirect(new URL("/", req.url));
   const pid = Number(u.searchParams.get("p")) || null;
+  // An AI assistant's reader (ChatGPT-User and the rest, lib/ai-reader.ts) goes to the product page this button sits on, not to the
+  // shop: a reader that ends on the shop's page can only cite the shop (DECISIONS.md, 2026-12-22). The catalogue is loaded for it alone.
+  if (isAiReader(req.headers)) return toOurPage(pid, req.url);
   const page = (u.searchParams.get("from") ?? "").slice(0, 40) || null;
   const market = (u.searchParams.get("m") ?? "").slice(0, 4) || null;
   // ad=<mark>: the visit came from a paid ad (lib/paid-visit.ts); the marker sits before the page so the
@@ -48,6 +61,6 @@ export function GET(req: Request) {
 // tagged, so it cannot reach an affiliate network as our click.
 export function HEAD(req: Request) {
   const headers = new Headers(req.headers);
-  headers.set("user-agent", "HEAD-probe bot");
+  if (!isAiReader(headers)) headers.set("user-agent", "HEAD-probe bot");
   return GET(new Request(req.url, { method: "GET", headers }));
 }
