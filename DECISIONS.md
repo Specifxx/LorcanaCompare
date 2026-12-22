@@ -3449,3 +3449,19 @@ products. The header keeps the market switcher and the search.
 After the pop-ups (2026-12-20) and the top banner (2026-12-21), a live check of every site still found cards that open on their own
 over the page. Off here behind a hard `false`: the return and leave nudge cards (`RETURN_CARD_ON`, `LEAVE_CARD_ON`). What stays: ads inside the page (price-table rows, in-page rows and
 strips), the bottom nav, the product page's buy bar, and alerts or sign-in a visitor asks for. Turn any back on only with the owner.
+
+## 2026-12-22 — A page or sitemap that refreshes never answers HTTP 500; type and set lists in release order
+
+Bill: a full SEO and AEO audit, shipped now; page visitors are the first priority. A crawl of every live site found two things here.
+
+- **HTTP 500 on refresh.** `ensureLiveData()` read the live manifest with `fetch(..., { cache: "no-store" })`. When a statically
+  prerendered page or a sitemap regenerated, Next threw "Page changed from static to dynamic at runtime", so the first request (often
+  Googlebot or Bingbot) got a 500 and the page kept its old prices. It now uses node's own http client, which Next does not patch.
+  `tests/live-data-static.test.ts` fails if a `fetch(` comes back into `lib/live-data.ts`.
+- **`/sealed/<type>`** opens with a dated answer line (how many, the cheapest US store in stock by name) and lists every product
+  oldest set first with TCGplayer's market price and the cheapest US store; above the tiles for up to 20 products, under them for more.
+  Its questions (count, where to buy, worth the most) are answered from the same rows and sent as FAQPage. eBay, Amazon and
+  TCGplayer are never "the cheapest store". A count is claimed only for a type with one product per set. An MSRP needs a named
+  source in `src/content/type-notes.ts`. Titles are unchanged.
+- **`/sets`** still described card lists and showed "0 cards" and an empty set value after the move to sealed only. It now shows each
+  set's booster box price, the cheapest US store with it in stock and the number of sealed products, and links every type list.
