@@ -3450,6 +3450,13 @@ After the pop-ups (2026-12-20) and the top banner (2026-12-21), a live check of 
 over the page. Off here behind a hard `false`: the return and leave nudge cards (`RETURN_CARD_ON`, `LEAVE_CARD_ON`). What stays: ads inside the page (price-table rows, in-page rows and
 strips), the bottom nav, the product page's buy bar, and alerts or sign-in a visitor asks for. Turn any back on only with the owner.
 
+## 2026-12-22: Crawl audit: pages Google can read whole, and reach
+
+Bill: "I want fully optimised for crawling", and visitors first. From a crawl of the network's sites as phone and desktop Google.
+
+- **/embed works and has a way in.** Its example looked for a single card, and the site is sealed only, so it linked /embed/card/CARD-SLUG (a 404). It now shows a real sealed product, and /about links the page.
+- **The seasonal pages have a way in.** /boxing-day, /january-sales and /lunar-new-year were in the sitemap with no followed link to them. The Deal Finder links whichever is in season (`salesInSeason`), as one quiet text line.
+
 ## 2026-12-22 — A page or sitemap that refreshes never answers HTTP 500; type and set lists in release order
 
 Bill: a full SEO and AEO audit, shipped now; page visitors are the first priority. A crawl of every live site found two things here.

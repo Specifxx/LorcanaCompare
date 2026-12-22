@@ -22,8 +22,9 @@ export function generateMetadata(): Metadata {
 }
 
 export default function EmbedPage() {
-  // A real card a US store stocks, so a pasted, unedited snippet shows a working badge.
-  const example = byValue(products().filter((p) => p.kind === "card")).find((p) => badgeOffer(summaryOf(p.id).best, "US"));
+  // A real product a US store stocks, so a pasted, unedited snippet shows a working badge (sealed only since 2026-12-18: looking for
+  // a card found none, and the page linked /embed/card/CARD-SLUG, a 404).
+  const example = byValue(products()).find((p) => badgeOffer(summaryOf(p.id).best, "US"));
   const slug = example?.slug ?? "CARD-SLUG";
   const name = example ? shortName(example.name) : "CARD NAME";
   const snippet = embedSnippet(SITE_URL, SITE.name, slug, name, `${SITE.gameShort} card price`);
