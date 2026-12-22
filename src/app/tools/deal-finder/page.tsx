@@ -1,6 +1,8 @@
 import { fitDescription } from "@/lib/seo-title";
 import type { Metadata } from "next";
 import { SITE } from "@/site.config";
+import Link from "@/components/Link";
+import { CORE_SALES, salesInSeason } from "@/lib/sale-seasons";
 import { dealRows } from "@/lib/tools";
 import { shortName } from "@/lib/names";
 import { DealFinder } from "./DealFinder";
@@ -23,6 +25,12 @@ export default function Page() {
       <h1 className="font-display text-3xl font-black">{SITE.gameShort} Deal Finder</h1>
       <ShareButton path="/tools/deal-finder" name={`${SITE.gameShort} Deal Finder`} medium="tool" text={`${rows.length} listings in stock below TCGplayer market today, on ${SITE.name}`} className="mt-3" />
       <p className="mt-2 text-muted">{rows.length} in-stock listings 8–60% below TCGplayer market right now. Prices converted to US$ for the comparison; the store charges its own currency.</p>
+      {/* The seasonal sale pages in season: this page is their way in (crawl audit, 2026-12-22: only the sitemap led to them). */}
+      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        {salesInSeason(CORE_SALES, new Date().toISOString().slice(0, 10)).map((s) => (
+          <Link key={s.slug} href={`/${s.slug}`} className="link">{s.linkLabel}</Link>
+        ))}
+      </p>
       <DealFinder rows={rows} />
     </div>
   );

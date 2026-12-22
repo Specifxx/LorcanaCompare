@@ -22,7 +22,7 @@ export default function About() {
       <h2>What it costs to run</h2>
       <p>{ABOUT.cost}</p>
       <h2>Contact</h2>
-      <p>Spotted a wrong price, or run a store that sells {SITE.gameShort}? <a href="/contact">Get in touch</a> or email <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a>.</p>
+      <p>Spotted a wrong price, or run a store that sells {SITE.gameShort}? <a href="/contact">Get in touch</a> or email <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a>. Writing about a product? Put its live price on your page with our <a href="/embed">free price widgets</a>.</p>
     </StaticPage>
   );
 }
