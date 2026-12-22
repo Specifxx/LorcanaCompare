@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "lorcana",
- "generatedAt": "2026-12-21T15:31:35.537Z",
+ "generatedAt": "2026-12-22T14:11:10.036Z",
  "links": {
   "US": {
    "deals": "https://www.lorcanacompare.com/black-friday",
@@ -19,7 +19,7 @@
    "currency": "USD",
    "store": "Minted TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723336_200w.jpg",
-   "refCents": 18964,
+   "refCents": 18884,
    "refLabel": "TCGplayer market price",
    "savingPct": 24
   },
@@ -99,10 +99,10 @@
    "region": "US",
    "title": "Into the Inkdark Booster Box",
    "url": "https://www.lorcanacompare.com/preorders/into-the-inkdark",
-   "cents": 41988,
+   "cents": 13999,
    "currency": "USD",
-   "store": "Minted TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/723333_200w.jpg",
+   "store": "Brick & Board Games and Cards",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/723336_200w.jpg",
    "releaseDate": "2027-02-05"
   }
  ]
