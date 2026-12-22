@@ -16,8 +16,18 @@ export interface PriceRows {
   inStock: Offer[];
   refs: Offer[];
   outOfStock: Offer[];
-  /** The market's cheapest in-stock offer, or null. Never a reference row. */
+  /** The market's cheapest in-stock offer, or null: the row the table tags "Best price". Never a reference row. */
   cheapest: Offer | null;
+  /**
+   * What the tag adds when the two ways of comparing give two rows: "delivered" when the table ranks by item + shipping, "before shipping"
+   * when the visitor ranks by item price. null when one row wins both ways, which is most products.
+   */
+  bestNote: "delivered" | "before shipping" | null;
+  /**
+   * The row the page's headline, first line and phone buy block name, when it asks less than `cheapest` before shipping and nothing on the
+   * list asks less still: the table marks it "Lowest item price", so the price above the table can be found in it. "total" only.
+   */
+  lowestItem: Offer | null;
   /**
    * When `cheapest` is a store (whose link pays nothing), the market's cheapest
    * in-stock eBay or TCGplayer offer if it is within PAID_ALTERNATIVE_BAND of
@@ -63,7 +73,15 @@ const byTotal = (a: Offer, b: Offer) => {
   if (ka !== kb) return ka ? -1 : 1;
   return a.cents - b.cents;
 };
+const itemCents = (o: Offer) => o.cents;
 const byItem = (a: Offer, b: Offer) => a.cents - b.cents;
+
+/**
+ * The price a row is listed at everywhere outside the table (headline, first line, phone buy block, description): a store's item price, an
+ * eBay listing with its own postage. Shipping measured at a store's checkout (lib/store-shipping.ts) is only ever in the table.
+ */
+const listedCents = (o: Offer) => (o.shippingMeasuredAt ? o.cents : totalCents(o));
+const byListed = (a: Offer, b: Offer) => listedCents(a) - listedCents(b);
 
 /**
  * Amazon is never "the cheapest" or "Best price" (its price is licensed for 24 hours and is not in this data). An eBay listing IS the cheapest
@@ -72,26 +90,41 @@ const byItem = (a: Offer, b: Offer) => a.cents - b.cents;
  */
 export const neverCheapest = (o: Offer) => o.source === "amazon";
 export const EBAY_MAX_UNDER_STORES = 0.75;
-export function cheapestOf(inStock: Offer[]): Offer | null {
-  const candidates = inStock.filter((o) => !neverCheapest(o));
-  const store = candidates.find((o) => o.source !== "ebay") ?? null;
+
+/**
+ * `ranked` is in the order being compared and `value` is the price that order reads. eBay's floor is the lowest ITEM price a store asks,
+ * not the price of the store that leads: the only store whose shipping we know can be a dear one, and eBay is not a wrong product for
+ * asking less than that.
+ */
+export function cheapestOf(ranked: Offer[], value: (o: Offer) => number = totalCents): Offer | null {
+  const candidates = ranked.filter((o) => !neverCheapest(o));
+  const stores = candidates.filter((o) => o.source !== "ebay");
+  const store = stores[0] ?? null;
   const ebay = candidates.find((o) => o.source === "ebay") ?? null;
-  if (store && ebay && totalCents(ebay) < totalCents(store) && totalCents(ebay) >= totalCents(store) * EBAY_MAX_UNDER_STORES) return ebay;
+  if (store && ebay && value(ebay) < value(store) && value(ebay) >= Math.min(...stores.map((o) => o.cents)) * EBAY_MAX_UNDER_STORES) return ebay;
   return store;
 }
 
 export function priceRows(offers: Offer[], market: Market, mode: ShipMode = "total"): PriceRows {
   const byPrice = mode === "price" ? byItem : byTotal;
   const local = offers.filter((o) => o.market === market);
-  const inStock = local.filter((o) => o.inStock).sort(byPrice);
+  const open = local.filter((o) => o.inStock);
+  const inStock = [...open].sort(byPrice);
   // Stale marketplace rows are neither live nor out of stock: they keep showing with their last price and last-checked time.
   const stale = local.filter((o) => o.stale && (o.source === "ebay" || o.source === "tcgplayer")).sort(byPrice);
   const outOfStock = local.filter((o) => !o.inStock && !o.stale).sort(byPrice);
   const refs = market === "US" ? [] : offers.filter((o) => o.market === "US" && (o.source === "tcgplayer" || o.source === "ebay")).sort(byPrice);
-  const cheapest = cheapestOf(inStock);
+  // One row is usually the cheapest both ways. Where it is not, the tag says which way it won and the table marks the headline's row.
+  // Each sort starts from the order the offers came in, so two rows at one price are told apart the same way here and in the headline.
+  const delivered = cheapestOf([...open].sort(byTotal));
+  const listed = cheapestOf([...open].sort(byListed), listedCents);
+  const cheapest = mode === "price" ? cheapestOf([...open].sort(byItem), itemCents) : delivered;
+  const bestNote = mode === "price" ? (cheapest !== delivered ? ("before shipping" as const) : null) : listed !== delivered ? ("delivered" as const) : null;
+  const lowestItem = mode === "total" && listed && listed !== delivered && inStock.every((o) => neverCheapest(o) || o.cents >= listed.cents) ? listed : null;
   let paidAlternative: PriceRows["paidAlternative"] = null;
   if (cheapest && !isPaidSource(cheapest)) {
-    const alt = inStock.find(isPaidSource);
+    // The cheaper of the two by delivered total: an eBay listing, whose postage is known, is not named over a cheaper TCGplayer price.
+    const alt = inStock.filter(isPaidSource).sort((a, b) => totalCents(a) - totalCents(b))[0];
     if (alt && totalCents(alt) >= totalCents(cheapest) && totalCents(alt) <= totalCents(cheapest) * PAID_ALTERNATIVE_BAND) {
       paidAlternative = { offer: alt, pctMore: totalCents(cheapest) > 0 ? Math.round(((totalCents(alt) - totalCents(cheapest)) / totalCents(cheapest)) * 100) : 0 };
     }
@@ -103,7 +136,7 @@ export function priceRows(offers: Offer[], market: Market, mode: ShipMode = "tot
   // then every other live row by delivered total (the cheapest store first), then out of stock. "Best price" is the cheapest row's tag.
   const staleOnly = stale.filter((o) => !live.includes(o));
   const display = [...pinned, ...staleOnly, ...live.filter((o) => !pinned.includes(o)), ...outOfStock];
-  return { inStock, refs, outOfStock, stale, cheapest, paidAlternative, display, pinned };
+  return { inStock, refs, outOfStock, stale, cheapest, bestNote, lowestItem, paidAlternative, display, pinned };
 }
 
 /**

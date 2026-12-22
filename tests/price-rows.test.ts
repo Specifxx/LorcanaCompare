@@ -73,3 +73,52 @@ test("stale rows are the only marketplace rows: the table still has them, with n
   assert.deepEqual(r.display.map((x) => x.source), ["ebay"]);
   assert.equal(r.cheapest, null);
 });
+
+const ship = (source: string, cents: number, shippingCents: number | null, measured = true): Offer => ({ ...o(source, "US", cents), shippingCents, ...(measured && shippingCents != null ? { shippingMeasuredAt: "2026-12-14" } : {}) });
+
+test("the tag and the page's headline agree: one row both ways is just 'Best price' (2026-12-22)", () => {
+  const r = priceRows([ship("a", 4000, 500), ship("b", 4400, 0), ship("c", 4600, null)], "US");
+  assert.equal(r.cheapest?.source, "b", "$44.00 free beats $40.00 + $5.00");
+  assert.equal(r.bestNote, "delivered");
+  assert.equal(r.lowestItem?.source, "a", "the $40.00 the headline names is marked in the table");
+  const one = priceRows([ship("a", 4000, 200), ship("b", 4400, 0), ship("c", 4600, null)], "US");
+  assert.equal(one.cheapest?.source, "a");
+  assert.equal(one.bestNote, null);
+  assert.equal(one.lowestItem, null);
+});
+
+test("a cheaper shop whose shipping is unknown: the known total is 'Best price delivered', the shop is 'Lowest item price'", () => {
+  const r = priceRows([ship("a", 3999, null), ship("b", 4200, 464), o("tcgplayer", "US", 4500)], "US");
+  assert.equal(r.cheapest?.source, "b");
+  assert.equal(r.bestNote, "delivered");
+  assert.equal(r.lowestItem?.source, "a");
+  const byItem = priceRows([ship("a", 3999, null), ship("b", 4200, 464), o("tcgplayer", "US", 4500)], "US", "price");
+  assert.equal(byItem.cheapest?.source, "a");
+  assert.equal(byItem.bestNote, "before shipping");
+  assert.equal(byItem.lowestItem, null, "the tag is already on it");
+});
+
+test("no shop's shipping is known: nothing is said about delivery", () => {
+  const r = priceRows([ship("a", 3999, null), ship("b", 4200, null), o("tcgplayer", "US", 4500)], "US");
+  assert.equal(r.cheapest?.source, "a");
+  assert.equal(r.bestNote, null);
+  assert.equal(r.lowestItem, null);
+});
+
+test("eBay is not refused for asking less than a dear shop, only for asking far less than every shop", () => {
+  const ebay = (cents: number, post: number): Offer => ({ ...o("ebay", "US", cents), shippingCents: post });
+  // One shop has a known total ($14.99) and it is a dear one; another asks $6.98 before unknown shipping. eBay's $8.50 delivered is real.
+  const r = priceRows([ship("dear", 1499, 0), ship("cheap", 698, null), ebay(500, 350)], "US");
+  assert.equal(r.cheapest?.source, "ebay");
+  assert.equal(r.bestNote, "delivered");
+  assert.equal(r.lowestItem, null, "eBay's own item price is lower than the shop's");
+  const wrong = priceRows([ship("dear", 1499, 0), ship("cheap", 698, null), ebay(300, 100)], "US");
+  assert.equal(wrong.cheapest?.source, "dear", "$4.00 delivered is under 75% of the lowest shop price: a wrong product, not a deal");
+});
+
+test("the phone's second line names the cheaper of eBay and TCGplayer, whichever's postage is known", () => {
+  const ebay: Offer = { ...o("ebay", "US", 2000), shippingCents: 595 };
+  const r = priceRows([o("store1", "US", 2400), o("tcgplayer", "US", 2495), ebay], "US");
+  assert.equal(r.cheapest?.source, "store1");
+  assert.equal(r.paidAlternative?.offer.source, "tcgplayer", "$24.95 on TCGplayer, not $25.95 on eBay");
+});

@@ -14,7 +14,7 @@ import { ago, money } from "@/lib/format";
 import { Flag } from "./Flag";
 import { FETCH_PINNED, goHref, subId, tagged } from "@/lib/affiliate";
 import { CartAddButton } from "./cart/CartAddButton";
-import { priceRows, totalCents } from "@/lib/price-rows";
+import { priceRows, totalCents, type ShipMode } from "@/lib/price-rows";
 import { setShipMode, useShipMode } from "@/lib/ship-mode";
 import { cheapestDelivered, deliveryNote, type KitShippingData } from "@/lib/kit-shipping";
 import type { FetchRows } from "@/lib/fetchtcg";
@@ -102,13 +102,15 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
   // on their tagged links).
   // "Price + shipping" (default) or "Item price" (Reddit feedback, 2026-12-21; lib/ship-mode.ts): the paid rows stay pinned on top in both.
   const mode = useShipMode();
-  const { inStock, refs, outOfStock, stale, cheapest, display, pinned } = priceRows(offers, market, mode);
+  const { inStock, refs, outOfStock, stale, cheapest, bestNote, lowestItem, display, pinned } = priceRows(offers, market, mode);
   const measured = offers.some((o) => o.market === market && o.shippingMeasuredAt);
+  // The price a row shows: what the visitor chose to compare by.
+  const shownCents = (o: Offer) => (mode === "price" ? o.cents : totalCents(o));
   const rows = display;
   // A cheapest row that pays nothing gets a plain tag, not the loud highlight (lib/best-price.ts, owner 2026-11-18).
   const treatment = bestTreatment(cheapest, rows);
   const cur = CURRENCY[market];
-  const conv = (o: Offer) => (o.currency === cur ? null : Math.round((totalCents(o) / (fx[o.currency] ?? 1)) * (fx[cur] ?? 1)));
+  const conv = (o: Offer) => (o.currency === cur ? null : Math.round((shownCents(o) / (fx[o.currency] ?? 1)) * (fx[cur] ?? 1)));
   // DexCompare's conversion layout (its buy-click rate is the family's highest, ~44%): the market the prices are for is stated and
   // switchable right above the rows, the best price is the one loud button, every other row says "View deal".
   const storesIn = new Set(inStock.filter((o) => o.source !== "tcgplayer" && o.source !== "ebay").map((o) => o.source)).size;
@@ -217,8 +219,8 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
           </td>
           <td className="px-3 py-2.5 text-right font-semibold tabular-nums">
             {money(r.priceCents, "AUD")}
-            {cheapest && cheapest.currency === "AUD" && totalCents(cheapest) > 0 && r.priceCents > totalCents(cheapest) && (
-              <span className="block text-xs font-normal text-muted">+{Math.round(((r.priceCents - totalCents(cheapest)) / totalCents(cheapest)) * 100)}% vs cheapest</span>
+            {cheapest && cheapest.currency === "AUD" && shownCents(cheapest) > 0 && r.priceCents > shownCents(cheapest) && (
+              <span className="block text-xs font-normal text-muted">+{Math.round(((r.priceCents - shownCents(cheapest)) / shownCents(cheapest)) * 100)}% vs cheapest</span>
             )}
           </td>
           <td className="px-3 py-2.5 text-right">
@@ -287,7 +289,8 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
                       <span className={compact ? "block" : "block sm:hidden"}><CartAddButton href={tagged(o.url, subId(o.market, `${page}_cart`, productId), { checkout: true })} productUrl={o.url} storeName={sourceName(o)} title={product ?? cartTitle ?? o.title} detail={o.printing && o.printing !== "Normal" ? o.printing : null} priceCents={o.cents} currency={o.currency} image={image} inline className="text-xs" /></span>
                     )}
                     {o.source === "ebay" && <span className="ad-pill ml-2">Ad</span>}
-                    {best && <BestPriceTag treatment={treatment} />}
+                    {best && <BestPriceTag treatment={treatment} note={bestNote} />}
+                    {o === lowestItem && <span className="block text-xs text-muted" data-lowest-item="">Lowest item price</span>}
                     {noteOf(o) && <span className="block text-xs font-normal text-muted" data-delivery-note>{noteOf(o)}</span>}
                   </td>
                   <td className="hidden px-3 py-2.5 text-xs text-muted sm:table-cell">
@@ -297,17 +300,16 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
                     {!o.inStock && !o.stale && <span className="tag mr-1">Out of stock</span>}
                     {o.source === "tcgplayer" && <span>Lowest listing</span>}
                     {o.shippingCents != null && <span title={o.shippingMeasuredAt ? `One item at this price, measured at the store's own checkout${shipTo?.[market]?.length ? ` to ${shipTo[market]!.join(", ")}` : ""} on ${o.shippingMeasuredAt}. Before tax; the store's checkout is final.` : undefined}>{shipWords(o)}</span>}
-                    {o.shippingCents != null && (o.shippingMaxCents ?? o.shippingCents) > 0 && <span className="ml-1 font-semibold text-ink">· {shipSpan(o) ? "from" : "≈"} {money(o.cents + o.shippingCents, o.currency)} total</span>}
+                    {/* the price column gives the total itself unless the visitor compares by item price */}
+                    {mode === "price" && o.shippingCents != null && (o.shippingMaxCents ?? o.shippingCents) > 0 && <span className="ml-1 font-semibold text-ink">· {shipSpan(o) ? "from" : "≈"} {money(totalCents(o), o.currency)} total</span>}
                   </td>
                   <td className="px-2 py-2.5 text-right font-semibold tabular-nums sm:px-3">
                     {mode === "total" && shipSpan(o) && <span className="text-xs font-normal text-muted">from </span>}
-                    {money(mode === "price" ? o.cents : totalCents(o), o.currency)}
-                    <span className="block text-xs font-normal text-muted">
-                      {o.shippingCents != null ? `${money(o.cents, o.currency)} item${(o.shippingMaxCents ?? o.shippingCents) > 0 ? ` + ${shipWords(o).replace(/^\+/, "")}` : " · free shipping"}` : `${money(o.cents, o.currency)} · shipping unknown`}
-                    </span>
+                    {money(shownCents(o), o.currency)}
+                    <span className="block text-xs font-normal text-muted">{shipLine(o, mode)}</span>
                     {c != null && <span className="block text-xs font-normal text-muted">{o.source === "tcgplayer" ? "" : "≈ "}{money(c, cur)}</span>}
-                    {pinned.includes(o) && cheapest && o !== cheapest && o.currency === cheapest.currency && totalCents(cheapest) > 0 && totalCents(o) > totalCents(cheapest) && (
-                      <span className="block text-xs font-normal text-muted">+{Math.round(((totalCents(o) - totalCents(cheapest)) / totalCents(cheapest)) * 100)}% vs cheapest</span>
+                    {pinned.includes(o) && cheapest && o !== cheapest && o.currency === cheapest.currency && shownCents(cheapest) > 0 && shownCents(o) > shownCents(cheapest) && (
+                      <span className="block text-xs font-normal text-muted">+{Math.round(((shownCents(o) - shownCents(cheapest)) / shownCents(cheapest)) * 100)}% vs cheapest</span>
                     )}
                   </td>
                   <td className="py-2.5 pl-1 pr-2 min-[360px]:px-3 text-right">
@@ -378,8 +380,16 @@ function shipWords(o: Offer): string {
   return min === 0 ? `Free–${money(max, o.currency)} shipping` : `+${money(min, o.currency)}–${money(max, o.currency)} shipping`;
 }
 
+/** The small line under a row's price: what the figure above it holds. With the total above it names the item price; with the item price above it, only the shipping. */
+function shipLine(o: Offer, mode: ShipMode): string {
+  if (o.shippingCents == null) return "shipping unknown";
+  const paid = (o.shippingMaxCents ?? o.shippingCents) > 0;
+  if (mode === "price") return paid ? shipWords(o) : "free shipping";
+  return `${money(o.cents, o.currency)} item${paid ? ` + ${shipWords(o).replace(/^\+/, "")}` : " · free shipping"}`;
+}
+
 /** "Price + shipping" / "Item price": how the stores under the pinned rows rank. */
-function ShipModeSwitch({ mode }: { mode: "price" | "total" }) {
+function ShipModeSwitch({ mode }: { mode: ShipMode }) {
   const opt = (m: "price" | "total", label: string) => (
     <button
       type="button"
