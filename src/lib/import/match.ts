@@ -320,9 +320,15 @@ export interface MatchResult {
 // "JPN" was missing until 2026-11-08 (Gundam Compare: a store's "... [GD06]
 // JPN" box at a third of the price sat on the English box's page). Japanese,
 // Chinese and Korean script count too.
-const FOREIGN = /\b(japanese|japan|jpn|jap|jp|chinese|simplified|traditional|chn|french|fran[cç]ais|german|deutsch|italian|italiano|spanish|espa[nñ]ol|korean|kor|portuguese|thai|indonesian|\(fr\)|\(de\)|\(it\)|\(jp\)|\(cn\)|\(kr\))\b/i;
+const FOREIGN = /\b(japanese|japan|jpn|jap|jp|chinese|simplified|traditional|chn|french|fran[cç]ais|german|deutsch|italian|italiano|spanish|espa[nñ]ol|korean|kor|portuguese|thai|indonesian)\b/i;
+// "(FR)" and "[DE]" sat inside FOREIGN's \b…\b until 2026-12-22, where a bracket after a space never matched:
+// "Booster Box (FR)" read as English. A bracketed language tag is read on its own; "(EN/DE)" is two languages.
+const FOREIGN_TAG = /[([]\s*(?:fr|de|it|es|pt|jp|cn|kr|ita|vf)\s*[)\]]/i;
+// The same languages named in a shop's own language: "japonais", "Japanisch", "version française" (TCG Prices' list).
+const FOREIGN_NAMED =
+  /\b(?:japanse?|japansk\w*|japon(?:ais|aise|es|esa)|japanisch\w*|giapponese|koreanisch\w*|coreen(?:ne)?|corean[oa]|chinoise?|chinesisch\w*|chinees|cinese|chino|francaise|francese|allemande?|tedesco)\b|japon[êé]s|japón|cor[ée]en|française/i;
 const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
-export const isForeign = (title: string) => FOREIGN.test(title) || CJK.test(title);
+export const isForeign = (title: string) => FOREIGN.test(title) || FOREIGN_TAG.test(title) || FOREIGN_NAMED.test(title) || CJK.test(title);
 
 /** The listing's own URL slug ("...-gd06-jpn"): a store that keeps the
  *  language only in the handle is still a foreign product. Read for the
@@ -332,6 +338,22 @@ export const handleOf = (url: string) => {
   const m = url.match(/\/products\/([^/?#]+)/);
   return m ? decodeURIComponent(m[1]).replace(/-/g, " ") : "";
 };
+
+// A title that says English in a shop's own language ("Englisch", "Inglés", "Anglais", "(EN)", "- EN").
+const SAYS_ENGLISH = /\b(?:english|englisch|ingles|anglais|inglese|engels|engelsk|eng)\b|ingl[ée]s|[([]\s*en\s*[)\]/|]|\s-?\s*en\s*$/i;
+// "fra" is left out on purpose: it is Magic's code for Reality Fracture. So is "it" ("… Can You Make It").
+const HANDLE_LANG = /\b(?:cn|chs|cht|fr|vf|ita|deu)\b/i;
+
+/** The shop's web address carries only a language CODE, and its title names no language (2026-12-22): "Hyperia City
+ *  Booster Box" at …/hyperia-city-booster-box-fr is the French box, "…-regular-booster-box-cn" the Chinese one. 94 of
+ *  10,036 store rows sat on an English product's page that way, 39 of them as the lowest price in a country. A title
+ *  that says English outranks an address copied from the shop's other-language listing ("…-starter-deck-ita-copia").
+ *  A last word "de" counts only at a European shop: elsewhere it is a cut-off "deck". Refuses only. */
+export function foreignHandle(url: string, title: string, market: string): boolean {
+  if (SAYS_ENGLISH.test(title)) return false;
+  const h = handleOf(url).replace(/[_+.]+/g, " ");
+  return HANDLE_LANG.test(h) || (market === "EU" && /\sde(?:\s\d)?\s*$/i.test(h));
+}
 
 // A store listing for a used, damaged or graded copy is not the card's
 // near-mint price ("... - Used Super Rare card", "... PSA 9").

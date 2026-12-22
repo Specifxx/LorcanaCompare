@@ -3501,3 +3501,17 @@ and links the shop, not us.
   no search result changes. A person's click is unchanged. To undo it, delete the `isAiReader` line in `app/go/route.ts`.
 - MTG Compare links straight to its stores and is left as the comparison. Read about 5 January: ChatGPT visitors for each page it
   opened (before: DexCompare 2.9%, MTG Compare 2.9%, TCG Prices 3.7%). `tests/ai-reader.test.ts`.
+
+## 2026-12-22: A box in another language is refused when only its web address says so
+
+Printing every set's cheapest price in each country showed Singapore boxes at S$70 against a US$113 to 174 market: Chinese boxes whose
+only clue was the last word of the shop's own address (`…-azurite-sea-regular-booster-box-cn`). Read the same way, 94 of 10,036 store
+rows were French, Italian, Chinese, German or Japanese editions on the English product's page, and 39 of them were the lowest
+in-stock price shown in a country (Canada's Winterspell box: C$149.99 for the French one, C$275 for the cheapest English one).
+
+- Titles: "(FR)" and "[DE]" never matched, because the tag sat inside `\b…\b` (Gundam Compare and TCG Prices fixed theirs on 29 Nov);
+  "japonais", "Japanisch" and "version française" are read too (`FOREIGN_TAG`, `FOREIGN_NAMED`).
+- Addresses: `foreignHandle(url, title, market)` refuses the codes cn, chs, cht, fr, vf, ita and deu as a word, and "de" only as the
+  last word at a European shop. A title that says English wins over the address, because shops copy a listing and retitle it.
+- Left out on purpose: "fra" (Magic's Reality Fracture), "it" ("… Can You Make It") and a "de" inside a phrase (Spanish "starter deck
+  … de the first chapter"). The rule only refuses. It applies from the next import; TCG Prices reads the clean rows after that.

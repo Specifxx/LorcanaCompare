@@ -39,6 +39,42 @@ test("foreign-language product is never matched", () => {
   assert.equal(matchSealed("Lorcana - Hyperia City - Japanese Booster Box (16 Packs)", idx), null);
 });
 
+test("a language named only in brackets, in the shop's own words or in its web address is still another edition (live, 2026-12-22)", async () => {
+  const { foreignHandle, handleOf, isForeign } = await import("@/lib/import/match");
+  // Titles.
+  assert.equal(matchSealed("Lorcana - Hyperia City - Booster Box (FR)", idx), null);
+  assert.equal(matchSealed("Hyperia City Booster Box [DE]", idx), null);
+  assert.equal(matchSealed("Lorcana Hyperia City Booster Box japonais", idx), null);
+  assert.equal(matchSealed("Lorcana Hyperia City Booster Box Japanisch", idx), null);
+  assert.equal(matchSealed("Lorcana Hyperia City Booster Box (EN/DE)", idx)?.product.id, 20);
+  assert.equal(matchSealed("Lorcana Hyperia City Booster Box (EN)", idx)?.product.id, 20);
+  const at = (h: string) => `https://shop.example/products/${h}?variant=1`;
+  // Addresses that say it in words.
+  assert.ok(isForeign(handleOf(at("disney-lorcana-into-the-inklands-japones-booster-box"))));
+  assert.ok(isForeign(handleOf(at("disney-lorcana-set-14-hyperia-city-booster-box-version-francaise"))));
+  // Addresses that carry only a code, each on an English product's page on 22 December 2026.
+  for (const [h, m] of [
+    ["ships-end-of-may-azurite-sea-regular-booster-box-cn", "SG"],
+    ["lorcana-tcg-cn-into-the-inklands-set-03-booster-pack", "SG"],
+    ["disney-lorcana-winterspell-booster-box-fr", "CA"],
+    ["lorcana-le-retour-dursula-booster-box-display-24-paquets-fr-ursulas-return", "CA"],
+    ["wilds-unknown-booster-box-ita-preordine", "EU"],
+    ["lorcana-attack-of-the-vine-booster-box-booster-displays-de", "EU"],
+  ] as const)
+    assert.ok(foreignHandle(at(h), "Lorcana Booster Box", m), h);
+  // An address copied from the Italian listing, retitled for the English deck.
+  assert.equal(foreignHandle(at("disney-lorcana-into-the-inklands-starter-deck-ruby-sapphire-ita-copia"), "Lorcana Rise of the Floodborn Starter Deck Amber/Sapphire ENG", "EU"), false);
+  // Spanish "de", a cut-off "deck", and card names are not German or French.
+  for (const [h, m] of [
+    ["disney-lorcana-starter-deck-amber-amethyst-de-the-first-chapter", "EU"],
+    ["paquetes-de-refuerzo-24-unidades-reign-of-jafar-ingles", "EU"],
+    ["aladdin-cruele-de-vil-foils-first-chapter-lorcana-ruby-emerald-starter-deck", "US"],
+    ["lorcana-ruby-emerald-starter-de", "US"],
+    ["disney-lorcana-hyperia-city-booster-box-eng", "EU"],
+  ] as const)
+    assert.equal(foreignHandle(at(h), "Lorcana", m) || isForeign(handleOf(at(h))), false, h);
+});
+
 test("sealed: box vs case vs collector display", () => {
   assert.equal(matchSealed("Disney Lorcana: Hyperia City - Booster Box", idx)?.product.id, 20);
   assert.equal(matchSealed("Disney Lorcana: Hyperia City Booster Box Case (4 boxes)", idx)?.product.id, 21);
