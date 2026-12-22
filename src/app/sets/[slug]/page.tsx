@@ -8,7 +8,10 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
 import { byValue, priceOf, productsInSet, refCents, setBySlug, sets, summaryOf } from "@/lib/data";
-import { preorderSetList, rarityHref, sealedInSet } from "@/lib/hubs";
+import { AnswerLine } from "@/components/AnswerLine";
+import { byMarket, setAnswer } from "@/lib/answer-lines";
+import { partsText } from "@/lib/answer-parts";
+import { boosterBox, preorderSetList, rarityHref, sealedInSet, setAnswerInput } from "@/lib/hubs";
 import { isPreorder, preorderPath } from "@/lib/preorders";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { money, pct } from "@/lib/format";
@@ -95,7 +98,8 @@ export default function SetPage({ params }: { params: { slug: string } }) {
   const readout = readoutOf(s.name, cards);
   // The set's own dated facts and questions (src/content/sets.ts), then the booster box's, answered from today's data.
   const copy = setCopy(s);
-  const faq = setFaq(s.name, copy?.faq ?? [], sealed.find((p) => p.sealedType === "Booster Box") ?? null);
+  const answer = setAnswerInput(s);
+  const faq = setFaq(s.name, copy?.faq ?? [], boosterBox(sealed) ?? null, partsText(setAnswer(answer, "US")));
   // "<set> prices at a glance", from the set's own products (lib/buyer-read.ts setRead, 2026-11-23 SEO quality pass):
   // stores only (never eBay, TCGplayer or Amazon), each market's cheapest in its own currency.
   const glance = setRead({
@@ -132,7 +136,11 @@ export default function SetPage({ params }: { params: { slug: string } }) {
         <p className="text-xs uppercase tracking-wide text-brand-400">{s.upcoming ? "Upcoming" : "Released"} {s.releasedOn}</p>
         <h1 className="list-h1 font-display text-3xl font-black">{s.upcoming && cards.length > 0 ? <>{s.name} spoilers: every card revealed so far</> : SITE.sealedOnly ? <>{s.name} booster box &amp; sealed prices</> : <>{s.name} card list &amp; prices</>}</h1>
         <ShareButton path={`/sets/${s.slug}`} name={`${s.name} prices`} medium="set" text={`${s.name}: every price compared on ${SITE.name}`} className="mt-3" />
-        <p className="mt-2 text-muted">{SITE.sealedOnly ? `${sealed.length} sealed product${sealed.length === 1 ? "" : "s"}, the cheapest store first.` : `${cards.length} cards · one of each is worth ${money(value)} at TCGplayer market · ${sealed.length} sealed products.`}</p>
+        {SITE.sealedOnly ? (
+          <AnswerLine lines={byMarket((mk) => setAnswer(answer, mk))} tail={`${answer.products.length} sealed product${answer.products.length === 1 ? "" : "s"} compared.`} />
+        ) : (
+          <p className="mt-2 text-muted">{cards.length} cards · one of each is worth {money(value)} at TCGplayer market · {sealed.length} sealed products.</p>
+        )}
         {preorderSetList().some((x) => x.id === s.id) && (
           <p className="mt-2"><Link className="link font-semibold" href={preorderPath(s)}>{isPreorder(s) ? `${s.name} pre-order prices at every store →` : `${s.name} booster box prices at every store →`}</Link></p>
         )}
@@ -222,14 +230,14 @@ export default function SetPage({ params }: { params: { slug: string } }) {
 }
 
 type QA = { q: string; a: string };
-/** The set's own questions (src/content/sets.ts), then its booster box's, answered from today's data. */
-function setFaq(name: string, own: QA[], box: Product | null): QA[] {
+/** The set's own questions (src/content/sets.ts), then its booster box's, answered from today's data: `answer` is the page's first line, for the US. */
+function setFaq(name: string, own: QA[], box: Product | null, answer: string): QA[] {
   const out = [...own];
   const listed = box ? summaryOf(box.id).listedSources : 0;
   if (box && listed > 0) {
     out.push({
       q: `Where is the cheapest ${name} booster box?`,
-      a: `It depends on your market and changes daily. ${listed} store${listed === 1 ? " lists" : "s list"} the booster box today; its page compares them in your currency, in-stock first, next to TCGplayer and eBay. Prices are item prices before shipping.`,
+      a: `${answer} It changes daily and by country: ${listed} store${listed === 1 ? " lists" : "s list"} the booster box today, and its page compares them in your currency, in-stock first, next to TCGplayer and eBay. Prices are item prices before shipping.`,
     });
   }
   return out;

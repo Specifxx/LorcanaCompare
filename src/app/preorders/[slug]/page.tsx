@@ -4,7 +4,10 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { SITE } from "@/site.config";
 import { canon, abs } from "@/lib/site";
 import { byValue, meta, priceOf, productsInSet, refCents, setBySlug } from "@/lib/data";
-import { preorderSetList, sealedInSet } from "@/lib/hubs";
+import { AnswerLine } from "@/components/AnswerLine";
+import { byMarket, setAnswer } from "@/lib/answer-lines";
+import { partsText } from "@/lib/answer-parts";
+import { boosterBox, preorderSetList, sealedInSet, setAnswerInput } from "@/lib/hubs";
 import { daysUntil, isPreorder, longDate, preorderPath, preorderTitleCandidates } from "@/lib/preorders";
 import { fitTitle } from "@/lib/seo-title";
 import { postsAbout } from "@/lib/posts";
@@ -37,15 +40,15 @@ function release(slug: string): SetInfo {
   return s;
 }
 
-/** The FAQ: the release's own copy, else questions answered from its data. */
-function faqFor(s: SetInfo, pre: boolean): QA[] {
+/** The FAQ: the release's own copy, else questions answered from its data. `answer` is the page's first line, for the US. */
+function faqFor(s: SetInfo, pre: boolean, answer: string, hasBox: boolean): QA[] {
   const own = PREORDER_COPY.sets[s.slug]?.faq ?? [];
   const asked = new Set(own.map((f) => f.q.toLowerCase()));
   const auto: QA[] = [
     pre
       ? { q: `When does ${s.name} release?`, a: s.releasedOn ? `${longDate(s.releasedOn)}, the date TCGplayer lists for the set. Stores sometimes ship a few days either side; each store's listing has its own date.` : "No date is confirmed yet. This page adds each store as soon as its listing appears." }
-      : { q: `When did ${s.name} release?`, a: `${longDate(s.releasedOn)}. Its full card list with prices is on the ${s.name} set page.` },
-    { q: `Where is the cheapest ${s.name} booster box?`, a: `It depends on your market and changes daily. The table on this page lists every store we track with a ${s.name} listing in your currency, cheapest in-stock first, next to TCGplayer and eBay. Prices are item prices before shipping.` },
+      : { q: `When did ${s.name} release?`, a: `${longDate(s.releasedOn)}. Every sealed product's price is on the ${s.name} set page.` },
+    { q: hasBox ? `Where is the cheapest ${s.name} booster box?` : `Where is ${s.name} cheapest?`, a: `${answer} It changes daily and by country: the table on this page lists every store we track in your currency, cheapest first, next to TCGplayer and eBay. Prices are item prices before shipping.` },
     { q: "Are these prices final?", a: "No. A store can change a pre-order price before release as allocations firm up, and we refresh every store once a day. Check the price and the store's pre-order terms at checkout." },
   ];
   return [...own, ...auto.filter((f) => !asked.has(f.q.toLowerCase()))];
@@ -73,12 +76,13 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
   const days = daysUntil(s.releasedOn);
   const others = preorderSetList().filter((x) => x.id !== s.id);
   const guides = postsAbout([s.name, s.code]).slice(0, 4);
-  const faq = faqFor(s, pre);
   // How many stores list any of the set's sealed products, and the booster box's TCGplayer price: the summary line.
   const stores = new Set(sealed.flatMap((p) => priceOf(p.id).offers.filter((o) => o.source !== "tcgplayer" && o.source !== "ebay").map((o) => o.source))).size;
-  const box = sealed.find((p) => p.sealedType === "Booster Box");
+  const box = boosterBox(sealed);
   const boxRef = box ? refCents(box.id) : null;
   const path = preorderPath(s);
+  const answer = setAnswerInput(s);
+  const faq = faqFor(s, pre, partsText(setAnswer(answer, "US")), !!box);
   // Launch fortnight (owner, 2026-12-21; lib/launch.ts): the launch alert until LAUNCH_WINDOW_DAYS after release, the board once out.
   const launchMsrp = LAUNCH_BOX_MSRP[s.slug] ?? {};
   const launchRows = !pre && inLaunchWindow(s) ? launchBoardRows(sealed.map((p) => ({ slug: p.slug, name: shortName(p.name), offers: priceOf(p.id).offers, box: p.sealedType === "Booster Box" }))) : null;
@@ -102,13 +106,9 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
           {pre ? `Pre-order · releases ${longDate(s.releasedOn)}${days != null ? (days === 0 ? " · out today" : ` · ${days} day${days === 1 ? "" : "s"} to go`) : ""}` : `Out now · released ${longDate(s.releasedOn)}`}
         </p>
         <h1 className="font-display text-3xl font-black md:text-4xl">{pre ? `${s.name} pre-order prices` : `${s.name} booster box prices`}</h1>
-        {copy?.intro ? (
-          <p className="mt-3 max-w-3xl text-muted" dangerouslySetInnerHTML={{ __html: copy.intro }} />
-        ) : (
-          <p className="mt-3 max-w-3xl text-muted">
-            Every {SITE.gameShort} store we track with a {s.name} listing, {pre ? "taking pre-orders" : "in stock"} in your currency, cheapest first, next to TCGplayer and eBay. Refreshed daily.
-          </p>
-        )}
+        {/* A release with written copy has its dates in the paragraph below (a prerelease and a general release can differ). */}
+        <AnswerLine lines={byMarket((mk) => setAnswer(answer, mk))} tail={copy?.intro || !s.releasedOn ? undefined : `${pre ? "Out" : "Released"} ${longDate(s.releasedOn)}.`} />
+        {copy?.intro && <p className="mt-3 max-w-3xl text-muted" dangerouslySetInnerHTML={{ __html: copy.intro }} />}
         <p className="mt-3 text-sm text-muted">
           {sealed.length > 0 && <>{sealed.length} sealed product{sealed.length === 1 ? "" : "s"} · {stores} store{stores === 1 ? "" : "s"} listing {pre ? "pre-orders" : "it"}</>}
           {boxRef ? <> · booster box on TCGplayer {money(boxRef)}</> : null}
