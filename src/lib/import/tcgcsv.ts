@@ -64,7 +64,8 @@ export function sealedTypeOf(name: string): string {
   if (/trove/.test(n)) return "Illumineer's Trove";
   if (/starter (deck|set)|starter decks/.test(n)) return "Starter Deck";
   if (/prerelease/.test(n)) return "Prerelease";
-  if (/booster (box|display)|collector booster display/.test(n)) return "Booster Box";
+  // "Extra Booster Heroines Edition Box": boosters by the box, in a seller's words.
+  if (/booster (box|display)|collector booster display|\bbooster\b(?!.*\bpacks?\b).*\bbox$/.test(n)) return "Booster Box";
   if (/sleeved booster/.test(n)) return "Sleeved Pack";
   if (/booster pack|\bpack\b/.test(n)) return "Booster Pack";
   if (/gift|collection|bundle|set of|tin/.test(n)) return "Collection";

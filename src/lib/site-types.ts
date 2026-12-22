@@ -78,6 +78,21 @@ export interface DirectReferral {
   code: string;
 }
 
+/** How a game's sellers write its titles, read by the eBay title rules (lib/import/ebay-title.ts, 2026-12-23). */
+export interface SellerWords {
+  /** Other spellings of the game's own name ("yugioh"), taken off a title before its words are read. */
+  also?: string[];
+  /** Names of a whole block of sets that stand beside a set's own name, so naming one is not naming another set. */
+  series?: string[];
+  /** The short names sellers use, spelled out ("SE" is "Special Edition"). */
+  short?: Record<string, string>;
+  /** Words that make another product of the same set when this product's name does not say them; spellings of one kind are
+   *  split by "|" ("Mega Pack|Mega Booster Pack"). */
+  kinds?: string[];
+  /** Words of TCGplayer's names that sellers leave out without meaning another product. */
+  optional?: string[];
+}
+
 export interface SiteConfig {
   key: string;
   name: string;
@@ -141,6 +156,12 @@ export interface SiteConfig {
     /** Share of dailyBudget per eBay site (US, UK, AU, CA), summing to 1 or less. Default US 0.75, UK and AU
      *  0.125 each, no Canada. The US is always planned and run first, whatever share it is given. */
     marketShares?: Partial<Record<Market, number>>;
+    /** How sellers write this game's titles, for the eBay title rules (lib/import/ebay-title.ts). */
+    titles?: SellerWords;
+    /** The publisher sells the same boxes in another language under the same names and codes, and a title rarely says which: eBay
+     *  is then asked only for listings their seller filed as English (lib/import/ebay.ts searchParams). Leave it out where the
+     *  names differ by language: there an empty field is a seller who skipped it. DECISIONS.md 2026-12-23. */
+    englishOnly?: boolean;
   };
   /** "fraction" 42/204 (Lorcana), "code" GD02-048 (Gundam), "plain" 001 / B001
    *  (Cyberpunk TCG: three digits, an optional letter, nothing else), "ygo" LOB-EN005
