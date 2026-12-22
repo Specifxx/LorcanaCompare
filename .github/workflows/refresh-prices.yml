@@ -23,6 +23,7 @@ concurrency:
 
 permissions:
   contents: write
+  statuses: read
 
 jobs:
   import:
@@ -105,9 +106,28 @@ jobs:
         env:
           SITE_URL: https://lorcanacompare.com
         run: bash scripts/publish-live-data.sh
-      - name: IndexNow
+      # Bing and the engines that read its index hear about a page once the day's release is live, never before (scripts/wait-release.sh,
+      # 2026-12-22): pinged sooner, a new page was still a 404 and new words were not there yet. Never fatal.
+      - name: Wait until the release is live
+        id: live
         if: success()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: bash scripts/wait-release.sh
+      - name: IndexNow
+        if: success() && steps.live.outcome == 'success'
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
           NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
         run: npx tsx scripts/indexnow-submit.ts || true
+      # What was sent, so tomorrow only what changed goes. No release marker: it must never build the site.
+      - name: Commit IndexNow state
+        if: success()
+        run: |
+          [ -f data/state/indexnow.json ] || exit 0
+          git add data/state/indexnow.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "data: IndexNow record"
+          git push origin HEAD:main || (git pull --rebase origin main && git push origin HEAD:main) || true

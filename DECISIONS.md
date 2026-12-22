@@ -3534,3 +3534,18 @@ keeps a page's address, its title and about 200 characters from the heading on, 
   Collector box filed beside it and said US$1,283 for a box that sells at US$190.
 - Titles, headings, links and robots are unchanged (Google's freeze to 25 December). Read about 5 January: ChatGPT visitors for each
   page it opens, against 22 December. `tests/answer-lines.test.ts`.
+
+## 2026-12-22: Bing hears about a page when it is live, and again when it says something new
+
+- Copilot, Yahoo and most of DuckDuckGo answer from Bing's index, and IndexNow is how a site tells Bing that a page changed (owner, 22
+  December: "what about yahoo and bing"). Google does not take it. Same change as TCG Prices (tcgcompare #494), which has the reasons.
+- What was wrong here. About the same 38 addresses went every day, changed or not, `/cards` (a noindex search page) and `/tools/rising` (a
+  redirect) among them, while 14 of the 20 set pages, the pre-order page, the eight `/sealed/<type>` pages and most products were never
+  sent. It also ran before the day's release, so new words were not on the page yet.
+- Now (`scripts/indexnow-submit.ts`) the list is the sitemap: 234 pages. Set, pre-order and type pages go again when their first line
+  names another price or shop or is worded anew (its day left out), guides when edited, the home page and the lists of the day's prices
+  once a day, products when their cheapest US store price moves 5%, and every product once when the sentence they all carry is worded
+  anew.
+- `scripts/wait-release.sh` holds the ping until Vercel says this run's own commit is live (at most 25 minutes). Not live: nothing is sent
+  or recorded, and the pages stay due. What was sent is `data/state/indexnow.json`. The ops check "Bing ping" is amber after three days
+  without an accepted ping. `tests/indexnow.test.ts`.
