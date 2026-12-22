@@ -11,13 +11,14 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import sitemap from "@/app/sitemap";
-import { setAnswer } from "@/lib/answer-lines";
+import { productAnswer, setAnswer } from "@/lib/answer-lines";
 import { partsText } from "@/lib/answer-parts";
 import { meta, products, sets, summaryOf } from "@/lib/data";
 import { sealedHubs, setAnswerInput } from "@/lib/hubs";
 import { posts } from "@/lib/posts";
 import { preorderPath, todayIso } from "@/lib/preorders";
 import { SITE_URL } from "@/lib/site";
+import type { Offer } from "@/lib/site-types";
 import { cheapestUsStore, typeAnswer, typeRows } from "@/lib/type-list";
 
 export const MOVE_PCT = 5;
@@ -44,10 +45,10 @@ export function pick(pages: readonly Page[], sent: Record<string, Sent>): string
   return pages.filter((p) => changed(sent[p.url], p.is)).sort((a, b) => weight(b.is) - weight(a.is)).slice(0, MAX_URLS).map((p) => p.url);
 }
 
-/** The sentence every product page carries, as its source writes it: when it reads differently, all of them do. */
+/** The sentence every product page carries, written for one made-up product: when it reads differently, all of them do. */
 export function productWords(): string {
-  const src = fs.readFileSync(path.join(process.cwd(), "src/app/card/[slug]/page.tsx"), "utf8");
-  return fingerprint(src.match(/<p data-answer=""[\s\S]*?<\/p>/)![0]);
+  const offer = { source: "store", market: "US", currency: "USD", cents: 100, inStock: true } as Offer;
+  return fingerprint(partsText(productAnswer({ name: "Product", upcoming: false, refCents: null, offers: [offer], day: null, storeName: () => "Store" }, "US")));
 }
 
 /** The home page and the lists that show each day's prices. A sale page out of season is not in the sitemap, so not sent. */

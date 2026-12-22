@@ -20,12 +20,13 @@ function named(p: Product): Pick<WantedBox, "name" | "label"> {
   return { name: label === short ? withGame(short) : `${withGame(set)} ${label}`.trim(), label };
 }
 
-/** The home page and /sealed. Twelve boxes, so a market where the first ones are sold out still has one. */
-export function homeLine(): MarketLines {
+/** The home page and /sealed, `before` being each one's heading and whatever stands between it and this line. Twelve boxes, so a market
+ *  where the first ones are sold out still has one. */
+export function homeLine(before: string): MarketLines {
   const boxes = products().filter((p) => p.kind === "sealed" && p.sealedType === "Booster Box" && worthFeaturing(p.id) && !setById(p.setId)?.upcoming);
   const wanted = rankProducts(boxes).slice(0, 12).map((p): WantedBox => ({ ...named(p), offers: priceOf(p.id).offers }));
   const day = checkedDay();
-  return byMarket((m) => wantedAnswer(wanted, m, day, sourceNameServer));
+  return byMarket((m) => wantedAnswer(wanted, m, day, sourceNameServer, before));
 }
 
 /** The middle of a few stores moves with one wrong listing; of five or more it does not. */

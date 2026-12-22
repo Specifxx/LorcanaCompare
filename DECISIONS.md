@@ -3600,3 +3600,18 @@ answer closes nobody. Seven of our shops are on them today (Twin Moons, Columbus
 Larry's Game Store, Red Raccoon Games): 113 in-stock rows on 60 products, the cheapest on five, such as the First Chapter Gift Set at $90.
 The other card sites got the same rule today. Undo: the `sellOutClosedShops` line in `scripts/import-all.ts`.
 `tests/closed-shops.test.ts`.
+
+## 2026-12-22: The first line fits in what an assistant keeps, and agrees with the price table
+
+ChatGPT's own index keeps about 200 characters of a page, counted from the heading. On 310 of 376 product pages the day came later than that, because the price row and the
+product's long name stood before it, and on 2 of 20 set pages the price did. None is left.
+
+- **Product pages** (`productAnswer`, `lib/answer-lines.ts`): the day, the price and the store come first and the name after them. "Checked by Lorcana
+  Compare on 22 December 2026: $119.99 at Games and Stuff is the cheapest in-stock price in US stores for Hyperia City Booster Box. 46 stores have it in stock." In the HTML the
+  line follows the heading; on the page it keeps its place under the price row (`order`). The same words for every reader.
+- **TCGplayer is a marketplace in it, never a store.** The old line could name it as the seller. A store's price answers, with TCGplayer's beside it where
+  that is lower (75 products); where no US store has the product (255) TCGplayer's price answers and the line says so.
+- **Set and pre-order pages** leave the set's name to the heading where saying it twice would push the first price out. With no US store in stock, an
+  American reads TCGplayer's market price first, because it is a US price.
+- **The home page and /sealed** give up "checked by Lorcana Compare", then "Lorcana", where the sentence would not fit with the store's name (`wantedAnswer`).
+- Titles, headings and descriptions are unchanged (title freeze to 25 Dec). `tests/answer-lines.test.ts`.

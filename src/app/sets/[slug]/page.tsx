@@ -98,6 +98,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
   const readout = readoutOf(s.name, cards);
   // The set's own dated facts and questions (src/content/sets.ts), then the booster box's, answered from today's data.
   const copy = setCopy(s);
+  const heading = s.upcoming && cards.length > 0 ? `${s.name} spoilers: every card revealed so far` : SITE.sealedOnly ? `${s.name} booster box & sealed prices` : `${s.name} card list & prices`;
   const answer = setAnswerInput(s);
   const faq = setFaq(s.name, copy?.faq ?? [], boosterBox(sealed) ?? null, partsText(setAnswer(answer, "US")));
   // "<set> prices at a glance", from the set's own products (lib/buyer-read.ts setRead, 2026-11-23 SEO quality pass):
@@ -134,10 +135,10 @@ export default function SetPage({ params }: { params: { slug: string } }) {
       <Breadcrumbs items={[{ name: "Sets", href: "/sets" }, { name: s.name }]} />
       <header>
         <p className="text-xs uppercase tracking-wide text-brand-400">{s.upcoming ? "Upcoming" : "Released"} {s.releasedOn}</p>
-        <h1 className="list-h1 font-display text-3xl font-black">{s.upcoming && cards.length > 0 ? <>{s.name} spoilers: every card revealed so far</> : SITE.sealedOnly ? <>{s.name} booster box &amp; sealed prices</> : <>{s.name} card list &amp; prices</>}</h1>
+        <h1 className="list-h1 font-display text-3xl font-black">{heading}</h1>
         <ShareButton path={`/sets/${s.slug}`} name={`${s.name} prices`} medium="set" text={`${s.name}: every price compared on ${SITE.name}`} className="mt-3" />
         {SITE.sealedOnly ? (
-          <AnswerLine lines={byMarket((mk) => setAnswer(answer, mk))} tail={`${answer.products.length} sealed product${answer.products.length === 1 ? "" : "s"} compared.`} />
+          <AnswerLine lines={byMarket((mk) => setAnswer(answer, mk, heading))} tail={`${answer.products.length} sealed product${answer.products.length === 1 ? "" : "s"} compared.`} />
         ) : (
           <p className="mt-2 text-muted">{cards.length} cards · one of each is worth {money(value)} at TCGplayer market · {sealed.length} sealed products.</p>
         )}

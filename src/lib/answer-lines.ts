@@ -8,7 +8,7 @@
 // currency, never converted. Our name stands in the line because the title does not carry it: an answer can only credit a name it was
 // given. Pure (tests/answer-lines.test.ts); drawn, in the visitor's own market, by components/AnswerLine.tsx.
 import { SITE } from "@/site.config";
-import type { MarketLines, Part } from "@/lib/answer-parts";
+import { partsText, type MarketLines, type Part } from "@/lib/answer-parts";
 import { money } from "@/lib/format";
 import { withGame } from "@/lib/preorders";
 import { CURRENCY, MARKETS, type Market, type Offer } from "@/lib/site-types";
@@ -84,13 +84,14 @@ function products(i: SetInput) {
 /** A row a visitor can take today at a store in their market. Before release every row is a pre-order; after it, one is not in stock. */
 const openIn = (market: Market, upcoming: boolean) => (o: Offer): boolean =>
   o.market === market && o.currency === CURRENCY[market] && o.inStock && !o.stale && o.cents > 0 && (upcoming || !o.preorder) && !NOT_A_STORE.has(o.source);
+/** Cheapest first; two stores at one price stand in the page's own order. */
+const openRows = (offers: readonly Offer[], market: Market, upcoming: boolean): Offer[] => offers.filter(openIn(market, upcoming)).sort((a, b) => a.cents - b.cents);
 
 /** The market's cheapest open store for each product, what people ask for first. */
 function cheapest(i: SetInput, market: Market, n?: number): Row[] {
-  const open = openIn(market, i.upcoming);
   return askedFirst(
     products(i).flatMap((p): Row[] => {
-      const o = p.offers.filter(open).sort((a, b) => a.cents - b.cents)[0];
+      const o = openRows(p.offers, market, i.upcoming)[0];
       return o ? [{ type: p.type, label: p.label, cents: o.cents, store: i.storeName(o).trim() }] : [];
     }),
     n,
@@ -102,20 +103,36 @@ const say = (r: Row, of: Market, reader: Market): Part[] => [r.label ? `${r.labe
 /** The full stop after a store, unless its own name ends in one ("Wilson Trading Card Co."). */
 const stop = (r: Row): string => (r.store.endsWith(".") ? "" : ".");
 
-/** /sets/<set> and /preorders/<set>: the cheapest booster box and the next thing people ask for, each with the store that has it. */
-export function setAnswer(i: SetInput, market: Market): Part[] {
+/** What an assistant's index keeps of a page, counted from its heading (the note at the top). */
+const KEPT = 200;
+/** A line under `heading` names its set again, to be quotable alone. Where the name said twice pushes the first price past what an index
+ *  keeps, `bare` starts the line instead: the heading right above has said it. */
+function underHeading(heading: string, named: string, bare: string, rest: Part[]): Part[] {
+  const toPrice = rest.slice(0, rest.findIndex((x) => typeof x !== "string" && "price" in x) + 1);
+  return [`${heading} ${named}${partsText(toPrice)}`.length <= KEPT ? named : bare, ...rest];
+}
+
+/** /sets/<set> and /preorders/<set>: the cheapest booster box and the next thing people ask for, each with the store that has it. `heading`
+ *  is the one the line stands under; where it stands alone (the page's questions) there is none, and the set is always named. */
+export function setAnswer(i: SetInput, market: Market, heading = ""): Part[] {
   const m = PLACE[market];
   const phrase = withGame(i.set);
+  const what = i.upcoming ? "pre-orders" : "prices";
+  const state = i.upcoming ? "open for pre-order" : "in stock";
+  const start = (named: string, bare: string, rest: Part[]) => (heading ? underHeading(heading, named, bare, rest) : [named, ...rest]);
   const top = cheapest(i, market);
-  if (top.length) return [`Cheapest ${phrase} ${i.upcoming ? "pre-orders" : "prices"} in ${m.place}, checked by ${SITE.name}`, ...onDay(i.day), ": ", ...top.flatMap((r, k) => [k ? ", " : "", ...say(r, market, market)]), stop(top[top.length - 1])];
-  // Nobody here has it: say so, then where it can be had, then what TCGplayer's sellers get for it.
+  if (top.length) return start(`Cheapest ${phrase} ${what}`, `Cheapest ${what}`, [` in ${m.adjective} stores, checked by ${SITE.name}`, ...onDay(i.day), ": ", ...top.flatMap((r, k) => [k ? ", " : "", ...say(r, market, market)]), stop(top[top.length - 1])]);
+  // No store here has it. To an American TCGplayer's price answers first, because it is a US price; everyone else reads who has it.
   const other = MARKETS.filter((x) => x !== market).flatMap((x) => cheapest(i, x, 1).map((r) => ({ r, x })))[0];
   const ref = askedFirst(products(i).flatMap((p) => (p.refCents ? [{ type: p.type, label: p.label, cents: p.refCents }] : [])), 1)[0];
+  const abroad: Part[] = other ? [` In ${PLACE[other.x].place}: `, ...say(other.r, other.x, market), stop(other.r)] : [];
+  const sold = "TCGplayer's market price";
+  if (ref && market === "US") return start(`${sold} for ${phrase}`, sold, [...onDay(i.day), `: ${ref.label ? `${ref.label} ` : ""}`, price(ref.cents, "US", market), `. No US store ${SITE.name} checks has any of it ${state}.`, ...abroad]);
   return [
-    `${SITE.name} found no ${m.adjective} store with ${phrase} ${i.upcoming ? "open for pre-order" : "in stock"}`,
+    `${SITE.name} found no ${m.adjective} store with ${phrase} ${state}`,
     ...onDay(i.day),
     ".",
-    ...(other ? [` In ${PLACE[other.x].place}: `, ...say(other.r, other.x, market), stop(other.r)] : []),
+    ...abroad,
     ...(ref ? [` TCGplayer's market price: ${ref.label ? `${ref.label} ` : ""}`, price(ref.cents, "US", market), "."] : []),
   ];
 }
@@ -126,23 +143,62 @@ export function preordersAnswer(releases: readonly SetInput[], market: Market): 
   return next ? setAnswer(next, market) : [];
 }
 
+export interface ProductInput {
+  name: string;
+  upcoming: boolean;
+  /** TCGplayer's market price, US cents. */
+  refCents: number | null;
+  offers: readonly Offer[];
+  day: string | null;
+  storeName: (o: Offer) => string;
+}
+
+/**
+ * /card/<product>: who checked, the day, the price and the store, and only then the name. The heading right above has just said it, and said
+ * twice before the price it pushed that past what an index keeps. TCGplayer's price stands beside the store's when it is lower, because the
+ * big price under the heading is then TCGplayer's, and it answers when no store here has the product. It is a marketplace: "on TCGplayer".
+ */
+export function productAnswer(i: ProductInput, market: Market): Part[] {
+  const m = PLACE[market];
+  const lead: Part[] = [`Checked by ${SITE.name}`, ...onDay(i.day), ": "];
+  const state = i.upcoming ? "open for pre-order" : "in stock";
+  const rows = openRows(i.offers, market, i.upcoming);
+  const tcg = i.offers.find((o) => o.source === "tcgplayer" && o.market === market && o.currency === CURRENCY[market] && o.inStock && !o.stale && o.cents > 0);
+  if (rows.length) {
+    const n = new Set(rows.map((o) => o.source)).size;
+    const under: Part[] = tcg && tcg.cents < rows[0].cents ? [" (", price(tcg.cents, market, market), " on TCGplayer)"] : [];
+    return [...lead, price(rows[0].cents, market, market), ` at ${i.storeName(rows[0]).trim()}`, ...under, ` is the cheapest ${i.upcoming ? "pre-order" : "in-stock"} price in ${m.adjective} stores for ${i.name}. ${n} store${n === 1 ? " has" : "s have"} it ${state}.`];
+  }
+  const other = MARKETS.flatMap((x) => openRows(i.offers, x, i.upcoming).slice(0, 1).map((o) => ({ o, x, store: i.storeName(o).trim() })))[0];
+  const abroad: Part[] = other ? [price(other.o.cents, other.x, market), ` at ${other.store}`] : [];
+  const none = ` No ${m.adjective} store we read has ${i.name} ${state}.`;
+  if (tcg) return [...lead, price(tcg.cents, market, market), " on TCGplayer.", none, ...(other ? [` In ${PLACE[other.x].place}: `, ...abroad, other.store.endsWith(".") ? "" : "."] : [])];
+  if (other) return [...lead, ...abroad, ` in ${PLACE[other.x].place}.`, none];
+  return [...lead, `no store we read has ${i.name} ${state}.`, ...(i.refCents ? [" TCGplayer's market price is ", price(i.refCents, "US", market), "."] : [])];
+}
+
 /** One box as the home page and /sealed speak of it: "Lorcana Hyperia City Booster Box". `label` is what is left without the set. */
 export interface WantedBox { name: string; label: string; offers: readonly Offer[] }
 
 /**
  * The home page and /sealed: the booster box people open most that a store in the market has in stock, and that store. Of the three they
  * open most the plain one speaks for the game. Never "the cheapest box": that is often a listing filed as the wrong product.
+ * `before` is what the reader has read by then, heading included: where the whole sentence would not fit in what an index keeps, the
+ * site's name goes, then the game's. The title and the heading have said both.
  */
-export function wantedAnswer(boxes: readonly WantedBox[], market: Market, day: string | null, storeName: (o: Offer) => string): Part[] {
+export function wantedAnswer(boxes: readonly WantedBox[], market: Market, day: string | null, storeName: (o: Offer) => string, before = ""): Part[] {
   const open = boxes
     .flatMap((b) => {
-      const o = b.offers.filter(openIn(market, false)).sort((a, z) => a.cents - z.cents)[0];
+      const o = openRows(b.offers, market, false)[0];
       return o ? [{ ...b, cents: o.cents, store: storeName(o).trim() }] : [];
     })
     .slice(0, 3);
   const box = open.find((b) => PLAIN.test(b.label)) ?? open[0];
   if (!box) return [];
-  return [`Cheapest ${box.name} in ${PLACE[market].adjective} stores, checked by ${SITE.name}`, ...onDay(day), ": ", price(box.cents, market, market), ` at ${box.store}${box.store.endsWith(".") ? "" : "."}`];
+  const say = (name: string, by: string): Part[] => [`Cheapest ${name} in ${PLACE[market].adjective} stores${by}`, ...onDay(day), ": ", price(box.cents, market, market), ` at ${box.store}${box.store.endsWith(".") ? "" : "."}`];
+  const game = `${SITE.gameShort} `;
+  const shortest = say(box.name.startsWith(game) ? box.name.slice(game.length) : box.name, "");
+  return [say(box.name, `, checked by ${SITE.name}`), say(box.name, "")].find((line) => `${before} ${partsText(line)}`.length <= KEPT) ?? shortest;
 }
 
 export interface SaleDeal { market: Market; name: string; cents: number; pct: number }
