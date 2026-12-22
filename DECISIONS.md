@@ -3554,3 +3554,21 @@ keeps a page's address, its title and about 200 characters from the heading on, 
 
 The owner asked for one urgent release of everything merged on 22 December ("When all pending tasks are done do an urgent deploys of all
 these changes"), rather than waiting for the next scheduled build. This entry is that release; no code changes with it.
+
+## 2026-12-22: The home page opens with a price
+
+- We counted which pages ChatGPT opens for its users on every site (Vercel's own request counts, 24 hours to 07:00 UTC). The home
+  pages lead, about 570 times in the day, and this one said how many stores we read and never a price or a date; an assistant's index
+  keeps about 200 characters from the heading on. Same change as TCG Prices (tcgcompare #498), DexCompare (#723) and MTG Compare
+  (#610).
+- `/` and `/sealed` (`lib/home-line.ts`, `wantedAnswer`): "Cheapest Lorcana Hyperia City Booster Box in US stores, checked by Lorcana
+  Compare on 21 December 2026: $119.99 at Games and Stuff." It is the booster box people open most that a store in the visitor's
+  market has in stock, and that store. Never "the cheapest box": that is often a listing filed as the wrong product. A pre-order row
+  is not in stock, a sold-out one even less: neither sets the price.
+- On `/` the bold line stays first and the line takes the long sentence's place, so a phone and a short laptop still show the bold
+  line only. It is in the HTML at every width.
+- The sale pages (`saleAnswer`) name one deal in each of the page's first three countries, for Boxing Day Australia, the UK and
+  Canada: the deal people want most, against the middle of five or more stores where there are that many. Never the widest gap, the
+  likeliest wrong listing. What the day is and how the page is made moved to "How to read this" at its end.
+- Titles, headings, descriptions and links are unchanged (Google's freeze to 25 December). `tests/answer-lines.test.ts`. Read about 5
+  January: `ai-reads.json` (TCGEmpire, branch `ai-reads`) counts the opens a day.

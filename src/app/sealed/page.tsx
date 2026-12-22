@@ -7,6 +7,8 @@ import { InlineAds } from "@/components/InlineAds";
 import { adSearch, cardAds } from "@/lib/card-ads";
 import { SEALED_ORDER as ORDER, SEALED_PLURAL as PLURAL, sealedHref } from "@/lib/hubs";
 import Link from "@/components/Link";
+import { AnswerLine } from "@/components/AnswerLine";
+import { homeLine } from "@/lib/home-line";
 import { TileGrid } from "@/components/ProductTile";
 import { SealedSearch } from "@/components/SealedSearch";
 
@@ -25,7 +27,7 @@ export default function Sealed() {
     <div className="flex flex-col gap-8">
       <header>
         <h1 className="list-h1 font-display text-3xl font-black">{SITE.gameShort} booster box and sealed prices</h1>
-        <p className="mt-2 text-muted">Newest sets first within each type. Open any product to compare every store.</p>
+        <AnswerLine lines={homeLine()} tail="Newest sets first within each type." className="mt-2 max-w-3xl text-muted" />
         <div className="mt-3">
           <SealedSearch placeholder={`Search sealed: a set, a code or “booster box”`} />
         </div>
