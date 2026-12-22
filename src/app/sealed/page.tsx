@@ -21,13 +21,14 @@ export const metadata: Metadata = {
 
 
 export default function Sealed() {
+  const heading = `${SITE.gameShort} booster box and sealed prices`;
   const sealed = products().filter((p) => p.kind === "sealed");
   const groups = ORDER.map((t) => ({ t, items: byValue(sealed.filter((p) => p.sealedType === t)) })).filter((g) => g.items.length);
   return (
     <div className="flex flex-col gap-8">
       <header>
-        <h1 className="list-h1 font-display text-3xl font-black">{SITE.gameShort} booster box and sealed prices</h1>
-        <AnswerLine lines={homeLine()} tail="Newest sets first within each type." className="mt-2 max-w-3xl text-muted" />
+        <h1 className="list-h1 font-display text-3xl font-black">{heading}</h1>
+        <AnswerLine lines={homeLine(heading)} tail="Newest sets first within each type." className="mt-2 max-w-3xl text-muted" />
         <div className="mt-3">
           <SealedSearch placeholder={`Search sealed: a set, a code or “booster box”`} />
         </div>

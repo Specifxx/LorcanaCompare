@@ -10,6 +10,8 @@ import { SITE } from "@/site.config";
 import { relatedPicks } from "@/lib/related-picks";
 import { byValue, summaryOf, products, historyOf, meta, priceOf, productBySlug, productsInSet, refCents, setById, storeCountOf, storeLowsOf, historyThrough } from "@/lib/data";
 import { isPreorder } from "@/lib/preorders";
+import { byMarket, productAnswer } from "@/lib/answer-lines";
+import { checkedDay } from "@/lib/type-list";
 import { imageAt } from "@/lib/image";
 import { money, pct } from "@/lib/format";
 import { buyerRead } from "@/lib/buyer-read";
@@ -38,6 +40,7 @@ import { fetchRowsFor } from "@/lib/fetchtcg";
 import { abs } from "@/lib/site";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ShareButton } from "@/components/ShareButton";
+import { AnswerLine } from "@/components/AnswerLine";
 import { attrHref, rarityHref, sealedHref, sealedInSet } from "@/lib/hubs";
 import { SealedQuickBuy } from "@/components/SealedQuickBuy";
 import { openSetPicks } from "@/lib/open-set";
@@ -125,13 +128,14 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   const usStores = usOffers.filter((o) => o.market === "US" && (upcoming || !o.preorder) && o.source !== "ebay" && o.source !== "amazon").sort((x, y) => x.cents - y.cents);
   const priceKind = upcoming ? "pre-order" : "in-stock";
   const usSellers = new Set(usStores.map((o) => o.source)).size;
-  const checkedDay = m?.updatedAt ? new Date(m.updatedAt).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : null;
+  const day = checkedDay();
   const fullName = `${name}${p.number ? ` ${p.number}` : ""}`;
+  const answer = { name: fullName, upcoming, refCents: ref, offers: e.offers, day, storeName: sourceNameServer };
   const geoFaq: { q: string; a: string }[] = usStores.length
     ? [
         {
           q: `Where is ${fullName} cheapest right now?`,
-          a: `Cheapest ${priceKind} price in the US${checkedDay ? ` (checked ${checkedDay})` : ""}: ${money(usStores[0].cents)} at ${sourceNameServer(usStores[0])}${usSellers > 1 ? `, ${usSellers} sellers ${upcoming ? "taking orders" : "in stock"}` : ""}.`,
+          a: `Cheapest ${priceKind} price in the US${day ? ` (checked ${day})` : ""}: ${money(usStores[0].cents)} at ${sourceNameServer(usStores[0])}${usSellers > 1 ? `, ${usSellers} sellers ${upcoming ? "taking orders" : "in stock"}` : ""}.`,
         },
         ...(usStores.length > 1
           ? [{ q: `How much do US stores charge for ${fullName}?`, a: `From ${money(usStores[0].cents)} to ${money(usStores[usStores.length - 1].cents)} across ${usStores.length} ${priceKind} listings at the stores we track.` }]
@@ -221,24 +225,21 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <h1 className="min-w-0 flex-1 font-display text-2xl font-bold tracking-tight md:text-3xl">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
               <ShareButton path={`/card/${p.slug}`} name={`${name}${p.number ? ` ${p.number}` : ""}`} medium={p.kind === "sealed" ? "sealed" : "card"} offers={e.offers} compact className="mt-1" />
             </div>
-            <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
-              {best ? (
-                <p><span className="pp-price tabular font-display text-3xl font-bold text-ink">{money(totalCents(best))}</span> <span className="text-sm text-muted">cheapest at {sourceNameServer(best)}</span>{ref ? <span className="ml-2 text-sm text-muted">· TCGplayer market {money(ref)}</span> : null}</p>
-              ) : (
-                <p><span className="pp-price tabular font-display text-3xl font-bold text-ink">{money(ref)}</span> <span className="text-sm text-muted">TCGplayer market</span></p>
-              )}
-              <p className="text-sm">7d <span className={(e.change7d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={(e.change30d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></p>
-              <p className="text-sm text-muted">{inStock.length} in-stock listing{inStock.length === 1 ? "" : "s"} worldwide</p>
+            {/* One quotable sentence (lib/answer-lines.ts productAnswer): who checked, the day, and the cheapest store in the visitor's own
+                market. It comes right after the heading in the HTML, because an assistant's index keeps about 200 characters from there
+                (2026-12-22), and stands under the prices on the page (`order`). */}
+            <div className="flex flex-col">
+              <AnswerLine lines={byMarket((mk) => productAnswer(answer, mk))} className="order-2 mt-2 text-sm text-muted" />
+              <div className="order-1 mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
+                {best ? (
+                  <p><span className="pp-price tabular font-display text-3xl font-bold text-ink">{money(totalCents(best))}</span> <span className="text-sm text-muted">cheapest at {sourceNameServer(best)}</span>{ref ? <span className="ml-2 text-sm text-muted">· TCGplayer market {money(ref)}</span> : null}</p>
+                ) : (
+                  <p><span className="pp-price tabular font-display text-3xl font-bold text-ink">{money(ref)}</span> <span className="text-sm text-muted">TCGplayer market</span></p>
+                )}
+                <p className="text-sm">7d <span className={(e.change7d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={(e.change30d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></p>
+                <p className="text-sm text-muted">{inStock.length} in-stock listing{inStock.length === 1 ? "" : "s"} worldwide</p>
+              </div>
             </div>
-            {/* One quotable sentence for answer engines (AEO review, 2026-12-18): who checked and when come first, because free ChatGPT keeps
-                about 200 characters from the heading on (2026-12-22); then the cheapest US listing that is not eBay or Amazon (a
-                marketplace is never "the cheapest") and how many sellers have it. */}
-            {usStores[0] && (
-              <p data-answer="" className="mt-2 text-sm text-muted">
-                Checked by {SITE.name}{checkedDay ? ` on ${checkedDay}` : ""}: the cheapest {priceKind} price for {fullName} in the US is{" "}
-                <strong className="text-ink">{money(usStores[0].cents)}</strong> at {sourceNameServer(usStores[0])}{usSellers > 1 ? `, ${usSellers} sellers ${upcoming ? "taking orders" : "in stock"}` : ""}.
-              </p>
-            )}
             <CardTopBuy offers={e.offers} productId={p.id} ebayQuery={`${SITE.ebay.query} ${name} ${p.number ?? ""}`.trim()} checkedAt={m?.updatedAt ?? null} />
             {/* One short row of actions (Fiverr usability review, 2026-11-25: "a lot of the buttons have a lot of text"). */}
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">

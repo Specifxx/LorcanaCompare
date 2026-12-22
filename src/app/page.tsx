@@ -90,7 +90,9 @@ export default function Home() {
   // The sealed shelf: one tabbed, swipeable row (components/SealedHero.tsx) on every site.
   const hero = sealedHero();
   const storeCount = SITE.stores.length;
-  const line = homeLine();
+  const heading = SITE.sealedOnly ? "Booster Box Prices" : "Card Prices";
+  const lead = `Buy ${SITE.gameShort} ${SITE.sealedOnly ? `booster boxes, decks${SITE.kits ? ` and ${SITE.kits.label}` : ""}` : "cards"} at the best price`;
+  const line = homeLine(`${SITE.gameShort} ${heading} ${lead}`);
   const today = (m?.updatedAt ?? new Date().toISOString()).slice(0, 10);
   const faqs = [
     { q: `What is ${SITE.name}?`, a: `${SITE.name} is a free ${SITE.game} price comparison site. It compares prices for every ${SITE.gameShort} ${SITE.sealedOnly ? "booster box, case and deck" : "card and sealed product"} across TCGplayer, eBay and ${storeCount} online game stores in the US, UK, Canada, Australia and Europe, and updates them every day.` },
@@ -126,10 +128,10 @@ export default function Home() {
             <ChristmasGifts />
             <p className="home-more eyebrow">{SITE.gameShort} price comparison</p>
             <h1 className="hero-glow mt-3 max-w-4xl font-display text-3xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-              <span className="text-brand">{SITE.gameShort}</span> {SITE.sealedOnly ? "Booster Box Prices" : "Card Prices"}
+              <span className="text-brand">{SITE.gameShort}</span> {heading}
             </h1>
             <p className="mt-4 max-w-3xl text-base leading-7 text-muted sm:text-lg">
-              <strong className="block text-ink">Buy {SITE.gameShort} {SITE.sealedOnly ? `booster boxes, decks${SITE.kits ? ` and ${SITE.kits.label}` : ""}` : "cards"} at the best price</strong>
+              <strong className="block text-ink">{lead}</strong>
               {!line.US && <span className="home-more">Price check any {SITE.sealedOnly ? "booster box, case or deck" : "card or sealed product"} and find the cheapest place to buy: live prices from TCGplayer, eBay and {storeCount} stores in the US, UK, Canada, Australia and Europe, in your own currency, updated daily.</span>}
             </p>
             {/* A price first (2026-12-22, lib/home-line.ts): this is the page ChatGPT opens most, and it keeps about 200 characters from
