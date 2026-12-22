@@ -1765,7 +1765,7 @@ table .btn-primary, table .btn-tcg {
   .hero-band .min-w-0 > p.home-more.eyebrow { display: none; }
   .hero-band h1.hero-glow { margin-top: 0; font-size: 2.6rem; }
   .hero-band .min-w-0 > p.max-w-3xl { margin-top: .6rem; }
-  .hero-band .min-w-0 > p.max-w-3xl > span.home-more { display: none; }
+  .hero-band .min-w-0 > p.max-w-3xl > span.home-more, .hero-band .min-w-0 > p.home-more.max-w-3xl { display: none; }
   .hero-band .hero-search { margin-top: 1rem; }
   .hero-band .pg { margin-top: .6rem; }
   .hero-band .min-w-0 > ul.mt-6 { margin-top: .75rem; }

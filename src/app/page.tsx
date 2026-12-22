@@ -30,6 +30,8 @@ import { Section } from "@/components/Section";
 import { adSearch, cardAds } from "@/lib/card-ads";
 import { rankBy, rankKits, rankProducts } from "@/lib/home-demand";
 import { MascotGuide } from "@/components/MascotGuide";
+import { AnswerLine } from "@/components/AnswerLine";
+import { homeLine } from "@/lib/home-line";
 
 // The homepage leads with "<game> Card Prices" and the number of stores compared, as Rift Compare's does.
 export function generateMetadata(): Metadata {
@@ -88,6 +90,7 @@ export default function Home() {
   // The sealed shelf: one tabbed, swipeable row (components/SealedHero.tsx) on every site.
   const hero = sealedHero();
   const storeCount = SITE.stores.length;
+  const line = homeLine();
   const today = (m?.updatedAt ?? new Date().toISOString()).slice(0, 10);
   const faqs = [
     { q: `What is ${SITE.name}?`, a: `${SITE.name} is a free ${SITE.game} price comparison site. It compares prices for every ${SITE.gameShort} ${SITE.sealedOnly ? "booster box, case and deck" : "card and sealed product"} across TCGplayer, eBay and ${storeCount} online game stores in the US, UK, Canada, Australia and Europe, and updates them every day.` },
@@ -127,9 +130,17 @@ export default function Home() {
             </h1>
             <p className="mt-4 max-w-3xl text-base leading-7 text-muted sm:text-lg">
               <strong className="block text-ink">Buy {SITE.gameShort} {SITE.sealedOnly ? `booster boxes, decks${SITE.kits ? ` and ${SITE.kits.label}` : ""}` : "cards"} at the best price</strong>
-              {/* The phone keeps the bold line; the sentence shows from sm up (home-tidy, globals.css; 2026-11-26). */}
-              <span className="home-more">Price check any {SITE.sealedOnly ? "booster box, case or deck" : "card or sealed product"} and find the cheapest place to buy: live prices from TCGplayer, eBay and {storeCount} stores in the US, UK, Canada, Australia and Europe, in your own currency, updated daily.</span>
+              {!line.US && <span className="home-more">Price check any {SITE.sealedOnly ? "booster box, case or deck" : "card or sealed product"} and find the cheapest place to buy: live prices from TCGplayer, eBay and {storeCount} stores in the US, UK, Canada, Australia and Europe, in your own currency, updated daily.</span>}
             </p>
+            {/* A price first (2026-12-22, lib/home-line.ts): this is the page ChatGPT opens most, and it keeps about 200 characters from
+                the h1. The phone keeps the bold line only (home-tidy, globals.css; 2026-11-26), and so does a short laptop. */}
+            {line.US && (
+              <AnswerLine
+                lines={line}
+                tail={`Price check any ${SITE.sealedOnly ? "booster box, case or deck" : "card or sealed product"} across TCGplayer, eBay and ${storeCount} stores, updated daily.`}
+                className="home-more max-w-3xl text-base leading-7 text-muted sm:text-lg"
+              />
+            )}
             <div className="hero-search relative z-30 mt-6 hidden w-full max-w-2xl sm:block"><SearchBox big /></div>
             {/* Penny suggests a first search (owner, 2026-11-27: "a little mascot saying, hey, search this term here"). */}
             {SITE.guideExamples && <MascotGuide examples={SITE.guideExamples} fallbackHref="/cards?q=" />}

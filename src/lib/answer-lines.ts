@@ -81,9 +81,13 @@ function products(i: SetInput) {
   });
 }
 
-/** The market's cheapest open store for each product, what people ask for first. Before release every row is a pre-order; after it, one is not in stock. */
+/** A row a visitor can take today at a store in their market. Before release every row is a pre-order; after it, one is not in stock. */
+const openIn = (market: Market, upcoming: boolean) => (o: Offer): boolean =>
+  o.market === market && o.currency === CURRENCY[market] && o.inStock && !o.stale && o.cents > 0 && (upcoming || !o.preorder) && !NOT_A_STORE.has(o.source);
+
+/** The market's cheapest open store for each product, what people ask for first. */
 function cheapest(i: SetInput, market: Market, n?: number): Row[] {
-  const open = (o: Offer) => o.market === market && o.currency === CURRENCY[market] && o.inStock && !o.stale && o.cents > 0 && (i.upcoming || !o.preorder) && !NOT_A_STORE.has(o.source);
+  const open = openIn(market, i.upcoming);
   return askedFirst(
     products(i).flatMap((p): Row[] => {
       const o = p.offers.filter(open).sort((a, b) => a.cents - b.cents)[0];
@@ -120,6 +124,34 @@ export function setAnswer(i: SetInput, market: Market): Part[] {
 export function preordersAnswer(releases: readonly SetInput[], market: Market): Part[] {
   const next = releases.find((r) => cheapest(r, market, 1).length) ?? releases[0];
   return next ? setAnswer(next, market) : [];
+}
+
+/** One box as the home page and /sealed speak of it: "Lorcana Hyperia City Booster Box". `label` is what is left without the set. */
+export interface WantedBox { name: string; label: string; offers: readonly Offer[] }
+
+/**
+ * The home page and /sealed: the booster box people open most that a store in the market has in stock, and that store. Of the three they
+ * open most the plain one speaks for the game. Never "the cheapest box": that is often a listing filed as the wrong product.
+ */
+export function wantedAnswer(boxes: readonly WantedBox[], market: Market, day: string | null, storeName: (o: Offer) => string): Part[] {
+  const open = boxes
+    .flatMap((b) => {
+      const o = b.offers.filter(openIn(market, false)).sort((a, z) => a.cents - z.cents)[0];
+      return o ? [{ ...b, cents: o.cents, store: storeName(o).trim() }] : [];
+    })
+    .slice(0, 3);
+  const box = open.find((b) => PLAIN.test(b.label)) ?? open[0];
+  if (!box) return [];
+  return [`Cheapest ${box.name} in ${PLACE[market].adjective} stores, checked by ${SITE.name}`, ...onDay(day), ": ", price(box.cents, market, market), ` at ${box.store}${box.store.endsWith(".") ? "" : "."}`];
+}
+
+export interface SaleDeal { market: Market; name: string; cents: number; pct: number }
+/** /boxing-day, /january-sales and /lunar-new-year: the deal people want most in each of the page's first three countries, in the page's
+ *  order. One line for every reader, so a dollar always says whose it is. */
+export function saleAnswer(deals: readonly SaleDeal[], day: string | null): Part[] {
+  if (!deals.length) return [];
+  const each = deals.map((d, k): Part[] => [`${k ? "; " : ""}in ${PLACE[d.market].place}, ${d.name} `, { price: `${d.market === "US" ? "US" : ""}${money(d.cents, CURRENCY[d.market])}` }, ` (${d.pct}% under${k ? "" : " the store median"})`]);
+  return [`Top deals, checked by ${SITE.name}`, ...onDay(day), ": ", ...each.flat(), "."];
 }
 
 /** One line per market, for components/AnswerLine.tsx to pick from. A market with nothing to say is left out. */
