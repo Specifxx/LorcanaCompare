@@ -277,7 +277,7 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
                 {fetchBefore.get(i)}
                 {i === headCount && toolsRow}
                 <tr className={`border-t border-line ${loud && !pinned.includes(o) ? "bg-open-soft/40" : ""} ${o.inStock || o.stale ? "" : "opacity-60"} ${best && inStock.length > 1 ? PIN_OUTLINE.cheapest : o.source === "ebay" && pinned.includes(o) ? PIN_OUTLINE.ebay : ""}`}>
-                  <td className="px-3 py-2.5">
+                  <td className="px-2 py-2.5 min-[360px]:px-3">
                     <span className="font-medium text-ink [overflow-wrap:anywhere]">{sourceName(o)}</span>
                     {o.source === "tcgplayer" ? <TcgSaleChip className="ml-2" /> : null}{" "}
                     {o.stale ? <StaleAge at={o.checkedAt ?? checkedAt} /> : o.inStock ? <StockAge at={o.checkedAt ?? checkedAt} /> : <span className="block text-xs text-muted sm:hidden">Out of stock</span>}
@@ -310,14 +310,14 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
                       <span className="block text-xs font-normal text-muted">+{Math.round(((totalCents(o) - totalCents(cheapest)) / totalCents(cheapest)) * 100)}% vs cheapest</span>
                     )}
                   </td>
-                  <td className="px-3 py-2.5 text-right">
+                  <td className="py-2.5 pl-1 pr-2 min-[360px]:px-3 text-right">
                     {/* The cart list (components/cart, owner 2026-11-06): an in-stock store row, beside its button. */}
                     <span className="inline-flex items-center justify-end gap-2">
                     {!compact && o.inStock && (
                       <CartAddButton href={tagged(o.url, subId(o.market, `${page}_cart`, productId), { checkout: true })} productUrl={o.url} storeName={sourceName(o)} title={product ?? cartTitle ?? o.title} detail={o.printing && o.printing !== "Normal" ? o.printing : null} priceCents={o.cents} currency={o.currency} image={image} className="hidden text-muted sm:inline-flex" />
                     )}
                     <a href={goHref(o, productId, pinned.includes(o) ? `${page}_pinned` : page)} rel="sponsored nofollow noopener" target="_blank" className={`min-h-11 whitespace-nowrap ${loud ? "btn-primary px-3 py-1.5" : o.inStock ? "btn-soft px-3 py-1.5" : "btn-ghost px-3 py-1.5 opacity-80"}`}>
-                      {loud ? "Buy now" : o.inStock ? "View deal" : "View"} <span aria-hidden="true">↗</span>
+                      {loud ? "Buy now" : o.inStock ? "View deal" : "View"} <span aria-hidden="true" className="max-[359px]:hidden">↗</span>
                     </a>
                     </span>
                   </td>

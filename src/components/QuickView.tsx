@@ -170,38 +170,18 @@ export function QuickView() {
   const img = head.img || got?.img || null;
   const ebay = got?.ads ? ebayTilesFor(got.ads, market) : null;
   const eTiles = ebay ? ebay.tiles.filter((t) => t.image).slice(0, 4) : [];
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={name}>
-      <button type="button" aria-label="Close" tabIndex={-1} className="qv-backdrop absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={close} />
-      <div className="qv-panel relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-ink-700/60 bg-ink-900 shadow-2xl sm:rounded-2xl">
-        <button ref={closeRef} type="button" onClick={close} aria-label="Close" className="absolute right-2 top-2 z-10 grid h-11 w-11 place-items-center rounded-full text-muted hover:bg-ink-800 hover:text-fg">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
-        </button>
-        {/* RiftCompare's open layout (copied 2026-12-06, owner): the big image on the left, the name, the eBay ad tiles and the
-            price rows on the right. Phones stack it: image on top, then everything else. */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 md:grid md:grid-cols-[13rem_1fr] md:gap-5">
-          <div className="md:sticky md:top-0 md:self-start">
-            <div className="mx-auto grid aspect-[3/4] w-40 place-items-center overflow-hidden rounded-xl bg-ink-850 md:w-full">
-              {img ? <img src={img} alt="" className="h-full w-full object-contain p-2" /> : <span className="p-2 text-center text-[11px] text-muted">No image yet</span>}
-            </div>
-            {name && <ShareButton path={href} name={name} medium="card" offers={got?.offers} className="mt-3" />}
-          </div>
-          <div className="min-w-0">
-            <h2 className="text-xl font-bold leading-snug text-fg">{name || <span className="qv-shimmer inline-block h-5 w-48 rounded" />}</h2>
-            {sub && <p className="mt-0.5 text-sm text-muted">{sub}</p>}
-
-            {/* The eBay ad tiles: live listings from the day's import (no extra eBay call), boxed, four across, labelled Ad. */}
-            {eTiles.length > 0 && (
-              <div className="mt-4" data-ad="">
+  // The eBay ad tiles: live listings from the day's import (no extra eBay call), boxed, labelled Ad. One block, placed by screen size
+  // (2026-12-22): they stood above the price rows, so the first screen of the panel had no whole shop button on a phone or a laptop.
+  // From md they stand under the photo, two across; on a phone they follow the rows. The paid eBay and TCGplayer rows still lead the table.
+  const adTiles = (cls: string, grid: string) => eTiles.length > 0 && (
+              <div className={cls} data-ad="">
                 <div className="mb-2 flex items-center gap-2">
                   <span className="text-sm font-extrabold tracking-tight" aria-label="eBay">
                     <span className="text-[#e53238]">e</span><span className="text-[#0064d2]">b</span><span className="text-[#f5af02]">a</span><span className="text-[#86b817]">y</span>
                   </span>
                   <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">Ad · live listings on eBay</span>
                 </div>
-                <ul role="list" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <ul role="list" className={grid}>
                   {eTiles.map((t) => (
                     <li key={t.id}>
                       <a href={goHref({ url: t.url, source: "ebay", market: ebay!.market }, t.id, "quickview-ebay")} rel="sponsored nofollow noopener" target="_blank" title={`${t.name} · ${money(t.cents, t.currency)}`} className="flex h-full flex-col rounded-lg border border-ink-700 bg-ink-950 p-2 transition-colors hover:border-[#0064d2]/60">
@@ -216,9 +196,37 @@ export function QuickView() {
                 </ul>
                 <p className="mt-1.5 text-[11px] leading-snug text-muted">Ad: {SITE.name} may earn a commission from eBay purchases, at no cost to you.{ebay!.market !== market ? " Listings from eBay US." : ""}</p>
               </div>
-            )}
+            );
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={name}>
+      <button type="button" aria-label="Close" tabIndex={-1} className="qv-backdrop absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={close} />
+      <div className="qv-panel relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-ink-700/60 bg-ink-900 shadow-2xl sm:rounded-2xl">
+        <button ref={closeRef} type="button" onClick={close} aria-label="Close" className="absolute right-2 top-2 z-10 grid h-11 w-11 place-items-center rounded-full text-muted hover:bg-ink-800 hover:text-fg">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+        {/* RiftCompare's open layout (copied 2026-12-06, owner): the big image on the left, the name, the eBay ad tiles and the
+            price rows on the right. Phones stack it: image on top, then everything else. */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 md:grid md:grid-cols-[13rem_1fr] md:gap-5">
+          <div className="flex items-start gap-3 pr-10 md:sticky md:top-0 md:block md:self-start md:pr-0">
+            <div className="grid aspect-[3/4] w-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-ink-850 md:w-full">
+              {img ? <img src={img} alt="" className="h-full w-full object-contain p-2" /> : <span className="p-2 text-center text-[11px] text-muted">No image yet</span>}
+            </div>
+            {/* Phones (2026-12-22): the name and Share sit beside a small photo, so the price rows start on the first screen. */}
+            <div className="min-w-0 flex-1 md:contents">
+              <h2 className="text-lg font-bold leading-snug text-fg md:hidden">{name || <span className="qv-shimmer inline-block h-5 w-40 rounded" />}</h2>
+              {sub && <p className="mt-0.5 text-sm text-muted md:hidden">{sub}</p>}
+              {name && <ShareButton path={href} name={name} medium="card" offers={got?.offers} className="mt-2 md:mt-3" />}
+            </div>
+            {adTiles("mt-4 hidden md:block", "grid grid-cols-2 gap-2")}
+          </div>
+          <div className="min-w-0">
+            <h2 className="hidden text-xl font-bold leading-snug text-fg md:block md:pr-10">{name || <span className="qv-shimmer inline-block h-5 w-48 rounded" />}</h2>
+            {sub && <p className="mt-0.5 hidden text-sm text-muted md:block">{sub}</p>}
 
-            <h3 className="mb-3 mt-4 text-base font-semibold text-fg">Compare prices</h3>
+            {/* From md the eBay tiles stand under the photo; on a phone they follow the rows (below). */}
+            <h3 className="mb-2 mt-3 text-base font-semibold text-fg md:mb-3 md:mt-4">Compare prices</h3>
             {data === "loading" ? (
               <Skeleton />
             ) : data ? (
@@ -229,6 +237,7 @@ export function QuickView() {
             ) : (
               <p className="rounded-xl border border-ink-700/60 p-4 text-sm text-muted">Prices did not load. The full page has every price.</p>
             )}
+            {adTiles("mt-4 md:hidden", "grid grid-cols-2 gap-2 sm:grid-cols-4")}
             {/* The price history sits below the rows (owner, 2026-11-17: moved from the top); the rows above it are untouched. */}
             {got && ((got.history?.length ?? 0) >= 2 || Object.keys(got.lows ?? {}).length > 0) && (
               <div className="mt-4 shrink-0 rounded-xl border border-ink-700 p-3 [min-height:12rem]">
@@ -237,8 +246,8 @@ export function QuickView() {
             )}
           </div>
         </div>
-        <div className="border-t border-ink-800 p-4 sm:px-5">
-          <Link href={href} onClick={hide} data-qv-full-page className="btn-primary flex min-h-12 w-full justify-center px-5 py-3.5 text-base">
+        <div className="border-t border-ink-800 p-3 sm:p-4 sm:px-5">
+          <Link href={href} onClick={hide} data-qv-full-page className="btn-primary flex min-h-11 w-full justify-center px-5 py-2 text-sm sm:min-h-12 sm:py-3.5 sm:text-base">
             See full page: price history and details <span aria-hidden>→</span>
           </Link>
         </div>
