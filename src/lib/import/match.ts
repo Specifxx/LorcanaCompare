@@ -333,7 +333,10 @@ const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
 // "... Twin Suns Deck DE". A title that says English as well ("EN / DE") is two languages, and a bare "IT" is a word ("CAN YOU MAKE IT").
 const FOREIGN_END = /\s(?:[-–—|/]\s*)?(?:FR|VF|DE|DEU|GER|ITA|ES|ESP|PT|JP|JPN|CN|CHS|CHT|KR)(?:\s+(?:JCC|TCG|TCC|GCC))?\s*$|\s[-–—|]\s*IT\s*$/;
 const ENGLISH_TOO = /\bENG?\b|\b(?:[Ee]nglish|ENGLISH|[Ee]nglisch|[Aa]nglais|[Ii]nglese|[Ii]ngl[eé]s|[Ee]ngels)\b/;
-const endsForeign = (title: string) => FOREIGN_END.test(title) && !ENGLISH_TOO.test(title);
+// The same codes standing alone between two separators: "Lorcana TCG:  CN - Into The Inklands - Set 03 Booster Box" (S$40 beside the English
+// box), "LORCANA - SHIMMERING SKIES - STARTER DECK - FR - CIEL SCINTILLANT", "Into The Inkdark - Booster Box - ITA - PREORDINE".
+const FOREIGN_BETWEEN = /(?:^|[-–—|:])\s*(?:FR|VF|DE|DEU|GER|ITA|ES|ESP|PT|JP|JPN|CN|CHS|CHT|KR)\s*[-–—|]/;
+const endsForeign = (title: string) => (FOREIGN_END.test(title) || FOREIGN_BETWEEN.test(title)) && !ENGLISH_TOO.test(title);
 export const isForeign = (title: string) =>
   FOREIGN.test(title) || FOREIGN_TAG.test(title) || FOREIGN_NAMED.test(title) || CJK.test(title) || endsForeign(title);
 

@@ -3647,3 +3647,21 @@ The rule is TCG Prices' and YGO Compare's (#398), `lib/stock-words.ts`: stores t
 - "Is it worth it?" counted a shop whose pre-orders have closed as taking them (Into the Inkdark's booster box said "40 stores are taking pre-orders"; 26 are). A closed pre-order is sold out (`openness`, `lib/buyer-read.ts`).
 - Which price is lowest, the rows' order and the alerts are unchanged. `tests/stock-words.test.ts`,
   `tests/seo-title.test.ts`, `tests/buyer-read.test.ts`.
+
+## 2026-12-22: Sleeves are not a booster pack, and one deck is not a display
+
+The matcher reads the words a title shares with a product and only marks down the rest, and since the site went sealed only (18 December) the catalogue it matches against holds no cards, so nothing
+said "that is a card" or "that is a pack of sleeves". Read from every store's real titles: 271 of 10,938 sealed matches were something else and eight more were another language's print. **10 of 446 lowest
+prices were wrong**: a single foil card as Canada's cheapest Great Hunny Rescue (C$21.38 → C$34.90) and another as Europe's cheapest Palace Heist (€5.45 → €31.99), sleeves as Australia's Fabled pack
+(A$18 → A$74.99), one deck as Canada's Whispers in the Well display of eight (C$39.99 → C$149.99), a case of gift boxes as Hyperia City's booster box case, a Chinese box as Singapore's Into the Inklands (S$40 → S$200).
+
+- **One deck is not the display** (66 listings): a title that names no display, or a display at the price of one of its decks (`displayUnits`, `pricedAsOneUnit`, YGO Compare's rule).
+- **A title that opens with a card's name is that card** (52; `lib/import/stray.ts`). The import reads the whole TCGplayer catalogue before the cards leave it, so it knows every card's name, the ones
+  with no page too (`cardNames` from `loadTcgcsv`). A name equal to a set's ("Attack of the Vine!") says nothing.
+- **Other things sold under a product's name**, each found in a real title: "in store only" and "pick-up only" listings (32), sleeves (31), a single card (25), a pack in a live break (21), dented or
+  B-grade boxes (7), tickets and deposits, a deck box, a combo.
+- **One pack on the box's page** (26) is refused by its option. The price band caught it only where TCGplayer has a market price, which an unreleased set hasn't.
+- **A language code alone between two dashes is the language** (`FOREIGN_BETWEEN`, `lib/import/match.ts`): "CN - Into The Inklands - Set 03 Booster Box". Eight titles, Chinese, French and Italian; the
+  same shops' "- ENG -" twins stay.
+- It can only refuse, never match. All 10,938 titles were run through it and every refusal that isn't by a card's name was read. The import's log says how many each store lost.
+- `stray.ts` is the same file on Gundam Compare (#421) and Cyberpunk Compare: change it in all three. `tests/stray.test.ts`, `tests/match.test.ts`.
