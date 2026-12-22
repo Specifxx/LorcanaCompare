@@ -3589,3 +3589,14 @@ TCG Prices' check of the same day found prints named only at the end of the titl
 (`foreignHandle`); a shop with a neutral address was not. `isForeign` now reads a code in capitals that ends the title, after a dash or bare.
 A title that says English as well is left alone. Only refuses: none of our 376 product names, and three of 158,644 shop titles of the
 sister sites, all Spanish prints. `tests/match.test.ts`.
+
+## 2026-12-22: A shop that posts nothing is never the cheapest
+
+DexCompare's and MTG Compare's imports open a page of every shop they read and publish the ones whose own words say no online orders, or
+in-store pickup only (`data/public/closed-shops.json`). Such a shop's feed still says "in stock", and nobody can have the box posted. This
+import now reads both lists (`lib/import/closed-shops.ts`) and writes those shops' rows as sold out, after the focus step so no page ends
+because of it. By host, because a shop's key differs between sites. A mention older than 72 hours is forgotten, and a list that does not
+answer closes nobody. Seven of our shops are on them today (Twin Moons, Columbus Card Shop, Cosmic Games, Game Realm, Gamer's Gauntlet,
+Larry's Game Store, Red Raccoon Games): 113 in-stock rows on 60 products, the cheapest on five, such as the First Chapter Gift Set at $90.
+The other card sites got the same rule today. Undo: the `sellOutClosedShops` line in `scripts/import-all.ts`.
+`tests/closed-shops.test.ts`.

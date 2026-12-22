@@ -19,6 +19,7 @@ import { loadTcgcsv, referenceCents } from "@/lib/import/tcgcsv";
 import { readDemandSlugs } from "@/lib/import/demand";
 import { focusCatalog } from "@/lib/import/focus";
 import { fetchStore, storeCurrency } from "@/lib/import/shopify";
+import { loadClosedShops, sellOutClosedShops } from "@/lib/import/closed-shops";
 import { buildIndex, foreignHandle, handleOf, isForeign, isPreorder, isUnfitListing, looksSealed, matchCard, matchSealed, printingOf } from "@/lib/import/match";
 import {
   ebayCredentials,
@@ -188,6 +189,11 @@ async function main() {
     for (const s of sets) s.productCount = products.filter((p) => p.setId === s.id).length;
   }
   const catalog: Catalog = { generatedAt: now.toISOString(), sets, products };
+
+  // A shop whose own pages say it takes no online orders, or posts nothing, is sold out here (lib/import/closed-shops.ts). After the store focus, so
+  // no page ends because of it.
+  const closed = sellOutClosedShops(storeOffers.values(), SITE.stores, await loadClosedShops(now));
+  if (closed.length) console.log(`[store] written as sold out (no online orders, or nothing posted): ${closed.join(", ")}`);
 
   // 3. eBay
   const refUsd = new Map(products.map((p) => [p.id, referenceCents(tcg[p.id])]));
