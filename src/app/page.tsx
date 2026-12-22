@@ -29,7 +29,6 @@ import { InlineAds } from "@/components/InlineAds";
 import { Section } from "@/components/Section";
 import { adSearch, cardAds } from "@/lib/card-ads";
 import { rankBy, rankKits, rankProducts } from "@/lib/home-demand";
-import { MascotGuide } from "@/components/MascotGuide";
 import { AnswerLine } from "@/components/AnswerLine";
 import { homeLine } from "@/lib/home-line";
 
@@ -144,8 +143,6 @@ export default function Home() {
               />
             )}
             <div className="hero-search relative z-30 mt-6 hidden w-full max-w-2xl sm:block"><SearchBox big /></div>
-            {/* Penny suggests a first search (owner, 2026-11-27: "a little mascot saying, hey, search this term here"). */}
-            {SITE.guideExamples && <MascotGuide examples={SITE.guideExamples} fallbackHref="/cards?q=" />}
             <div className="hidden sm:block">
             <p className="eyebrow mt-6">Shopping from</p>
             <MarketChooser className="mt-2" bare />
