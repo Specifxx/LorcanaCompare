@@ -3665,3 +3665,11 @@ prices were wrong**: a single foil card as Canada's cheapest Great Hunny Rescue 
   same shops' "- ENG -" twins stay.
 - It can only refuse, never match. All 10,938 titles were run through it and every refusal that isn't by a card's name was read. The import's log says how many each store lost.
 - `stray.ts` is the same file on Gundam Compare (#421) and Cyberpunk Compare: change it in all three. `tests/stray.test.ts`, `tests/match.test.ts`.
+
+## 2026-12-23: The home page's link picture shows real boxes
+
+Reddit, Discord, X and WhatsApp show this picture with a link to the home page and with every page that has no picture of its own. It still showed two single-card pages, which the site no longer has since 18 December, and "Every card, every store". It now shows two booster boxes, a trove, a starter set and a pack on a white shelf (owner, 2026-12-18: a real product photo, never a text cover).
+
+- One fixed file, not drawn on request (owner, 2026-10-14). `docs/share-image/` in the tcgcompare repo draws it for all seven sites on this engine; its README says how to draw it again when these boxes are no longer the newest.
+- No price on it. The store count is rounded down: 427 stores have a product in stock today and it says "over 400".
+- `tests/home-picture.test.ts`: both files are the same picture, at the declared size, under the 600 KB WhatsApp shows.
