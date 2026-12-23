@@ -3684,6 +3684,9 @@ With the right price back it read as a rise that never happened.
 - A past listing that no shop has today was judged by its address: "-cn", "-fr", "-ita", "-de" or "japones" at its end, 78 in all, each one read.
 - **Nothing is filled in.** Every new price is one a shop showed that day; where no other shop had the product in stock the line has a gap. Thirteen charts had never held a right price and show TCGplayer's line alone.
 - `data/` belongs to the import and is never edited by hand. This was a script, run once, merged while no import was going. The next import carries on from the corrected record. To take it back, revert the pull request.
+- **23 December, four charts put right again.** Where the right price later fell to the very number the wrong one had shown, the script kept the older, higher price up to the next import: The First Chapter's sleeved pack
+  in the US (US$20.00 from 26 November), the Amber & Emerald starter deck in Europe (€9.90 from 22 December) and the Hyperia City box in Canada (C$129.95 from 20 December). And a shop that did not answer on the 23rd kept its rows
+  of the day before for one run, among them two decks sold as the whole Whispers in the Well display (£35.98): out of the chart, and out of the price table with the next import.
 
 ## 2026-12-22: The daily list of closed shops is read too
 
