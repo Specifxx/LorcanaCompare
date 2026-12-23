@@ -42,7 +42,7 @@ export function HolidayStrip() {
         title: `${SITE.gameShort} sealed deals`,
         line: "store prices under TCGplayer today",
         href: "/sealed",
-        hrefs: { afterChristmas: "/boxing-day", newYear: "/january-sales" },
+        hrefs: { boxingDay: "/boxing-day", afterChristmas: "/boxing-day", newYear: "/january-sales" },
         ad: (
         <a
           href={goHref({ url: `https://www.tcgplayer.com/search/${SITE.tcgplayerSlug}/product?productLineName=${SITE.tcgplayerSlug}&ProductTypeName=Sealed+Products`, source: "tcgplayer", market: "US" }, undefined, "offer_bar")}
