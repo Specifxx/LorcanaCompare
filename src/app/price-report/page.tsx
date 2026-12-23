@@ -7,6 +7,9 @@ import { meta, movers, products, refCents, summaryOf } from "@/lib/data";
 import { money, pct } from "@/lib/format";
 import { shortName } from "@/lib/names";
 import { MARKETS, MARKET_LABEL } from "@/lib/site-types";
+import { AnswerLine } from "@/components/AnswerLine";
+import { beatsAnswer } from "@/lib/answer-lines";
+import { homeLine } from "@/lib/home-line";
 import { reportMonth, sealedLines, storeCoverage, storesVsTcgplayer, type ReportRow } from "@/lib/market-report";
 
 // The self-updating monthly price report (DECISIONS.md, "Self-updating price report",
@@ -34,7 +37,6 @@ function rows(): ReportRow[] {
 export default function PriceReport() {
   const m = meta();
   const month = reportMonth(m?.updatedAt);
-  const asOf = m?.updatedAt ? new Date(m.updatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : null;
   const all = rows();
   const cards = all.filter((r) => r.p.kind === "card");
   const beat = storesVsTcgplayer(cards);
@@ -47,21 +49,25 @@ export default function PriceReport() {
   const mo = span === "30 days" ? m30 : movers(7, 300);
   const share = beat.compared ? Math.round((beat.storeCheaper / beat.compared) * 100) : null;
   const sealedShare = sealedBeat.compared ? Math.round((sealedBeat.storeCheaper / sealedBeat.compared) * 100) : null;
+  const heading = `${SITE.gameShort} price report, ${month}`;
   const citation = `${SITE.name}, "${SITE.gameShort} Price Report, ${month}", ${SITE_URL}/price-report`;
 
   return (
     <article className="flex max-w-4xl flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl font-black">{SITE.gameShort} price report, {month}</h1>
-        <p className="text-muted">
-          {SITE.game} prices across {SITE.stores.length} stores in {MARKETS.length} markets, compared with TCGplayer. Rebuilt from each day&apos;s prices{asOf ? `; last updated ${asOf}` : ""}.
-          Free to quote with a link.
-        </p>
+        <h1 className="font-display text-3xl font-black">{heading}</h1>
+        <AnswerLine lines={homeLine(heading)} tail={beatsAnswer(sealedBeat)} className="text-muted" />
+        <p className="text-sm text-muted">From {SITE.stores.length} stores in {MARKETS.length} markets, rebuilt every day. Free to quote with a link.</p>
       </header>
 
       <section className="card-surface flex flex-col gap-3 p-4">
         <h2 className="text-lg font-bold">Do stores beat TCGplayer?</h2>
-        {share == null ? (
+        {share == null && sealedShare != null ? (
+          <p>
+            For <b>{sealedBeat.compared.toLocaleString("en-US")}</b> {SITE.gameShort} sealed products worth $10 or more with an in-stock US store price, a store was cheaper than TCGplayer&apos;s market price on{" "}
+            <b>{sealedShare}%</b> of them{sealedBeat.medianSaving != null ? <>, by a median of <b>{sealedBeat.medianSaving}%</b></> : null}.
+          </p>
+        ) : share == null ? (
           <p className="text-sm text-muted">Not enough US store prices yet to compare.</p>
         ) : (
           <p>

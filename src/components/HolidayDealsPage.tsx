@@ -6,6 +6,8 @@ import { meta } from "@/lib/data";
 import { SaleDeals } from "@/components/SaleDeals";
 import { SaleNav } from "@/components/SaleNav";
 import { saleDealRows } from "@/lib/sale-deals-data";
+import { AnswerParts } from "@/components/AnswerLine";
+import { saleDeals, saleLine } from "@/lib/home-line";
 import { blackFriday, cyberMonday, EVENT_NAME, holidayFaq, holidayTitleCandidates, longDate, seasonYear, type HolidayEvent } from "@/lib/black-friday";
 import { listRegions } from "@/lib/sale-seasons";
 import { FamilyCluster } from "@/components/FamilyCluster";
@@ -22,15 +24,24 @@ import type { Market } from "@/lib/site-types";
 const today = () => (meta()?.updatedAt ?? new Date().toISOString()).slice(0, 10);
 const OTHER: Market[] = ["UK", "CA", "AU", "EU", "SG"];
 
-function regions(): string {
+function markets(): Market[] {
   const have = new Set(SITE.stores.map((s) => s.market));
-  return listRegions((["US", ...OTHER] as Market[]).filter((m) => have.has(m)).map((m) => IN[m]));
+  return (["US", ...OTHER] as Market[]).filter((m) => have.has(m));
+}
+
+const regions = () => listRegions(markets().map((m) => IN[m]));
+
+/** The deal list, and the line with the deals of it that people want most (lib/home-line.ts): those stay in the list whatever their percentage. */
+function dealList(event: HolidayEvent) {
+  const top = saleDeals(markets());
+  const rows = saleDealRows(event, new Set(top.map((d) => d.key)));
+  return { rows, line: saleLine(top.filter((d) => rows.some((r) => r.key === d.key && r.priceCents === d.cents))) };
 }
 
 export function holidayMetadata(event: HolidayEvent): Metadata {
   const year = seasonYear(today());
   // The same US rows the page's lede counts, so the title never claims a deal the page does not show.
-  const us = saleDealRows(event).filter((r) => r.market === "US");
+  const us = dealList(event).rows.filter((r) => r.market === "US");
   const best = Math.max(0, ...us.map((r) => Math.max(r.tcg?.pct ?? 0, r.median?.pct ?? 0)));
   const title = fitTitle(holidayTitleCandidates(event, year, SITE.gameShort, us.length, best));
   const lead = us.length && best ? `${us.length} US ${SITE.gameShort} deals today, up to ${best}% off, from ${SITE.stores.length} stores.` : null;
@@ -57,8 +68,7 @@ export function HolidayDealsPage({ event }: { event: HolidayEvent }) {
     ? new Date(meta()!.updatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
     : null;
   const before = now < (event === "black-friday" ? bf : cm);
-  const have = new Set(SITE.stores.map((s) => s.market));
-  const others = OTHER.filter((m) => have.has(m));
+  const others = markets().filter((m) => m !== "US");
   const faq = holidayFaq(event, year, { game: SITE.gameShort, stores: SITE.stores.length, regions: regions() });
   // The blog's Black Friday guides, linked from the hub so the two are crawled together (2026-11-07).
   const guides = postsAbout(["Black Friday", "Cyber Monday"]).slice(0, 3);
@@ -66,7 +76,7 @@ export function HolidayDealsPage({ event }: { event: HolidayEvent }) {
   const page = event;
   // ONE deal list (owner's review, 2026-11-24): the cheapest in-stock store price per product and country, with its saving under
   // TCGplayer's market price (US) and under the middle of the stores (every country); lib/sale-deals*.ts, components/SaleDeals.tsx.
-  const rows = saleDealRows(page);
+  const { rows, line } = dealList(event);
   const us = rows.filter((r) => r.market === "US");
   const best = Math.max(0, ...us.map((r) => Math.max(r.tcg?.pct ?? 0, r.median?.pct ?? 0)));
 
@@ -74,8 +84,9 @@ export function HolidayDealsPage({ event }: { event: HolidayEvent }) {
     <article className="flex max-w-5xl flex-col gap-6">
       <header className="flex flex-col gap-1">
         <h1 className="page-title">{SITE.gameShort} {EVENT_NAME[event]} deals {year}</h1>
-        <p className="page-lede">
-          {us.length ? `${us.length} US deals today, up to ${best}% off` : "Store prices under the going price"}, from {SITE.stores.length} stores{asOf ? `, updated ${asOf}` : ""}.
+        {line.length > 0 && <p className="page-lede" data-answer=""><AnswerParts parts={line} /></p>}
+        <p className={line.length ? "mt-1 max-w-2xl text-sm text-muted" : "page-lede"}>
+          {us.length ? `${us.length} US deals today, up to ${best}% off` : "Store prices under the going price"}, from {SITE.stores.length} stores{asOf && !line.length ? `, updated ${asOf}` : ""}.
           {event === "black-friday" ? ` Black Friday is ${longDate(bf)}, Cyber Monday ${longDate(cm)}.` : ` Cyber Monday is ${longDate(cm)}.`}
           {before ? " Stores often start their sales early." : ""}{" "}
           <a href="#how-we-calculate" className="link">How we calculate</a>

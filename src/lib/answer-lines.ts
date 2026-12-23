@@ -87,6 +87,14 @@ const openIn = (market: Market, upcoming: boolean) => (o: Offer): boolean =>
 /** Cheapest first; two stores at one price stand in the page's own order. */
 const openRows = (offers: readonly Offer[], market: Market, upcoming: boolean): Offer[] => offers.filter(openIn(market, upcoming)).sort((a, b) => a.cents - b.cents);
 
+/** The next store asks at most a fifth more: a price far under every other store's is the likeliest to be a misread listing. */
+const BACKED = 1.2;
+/** The market's cheapest store row in stock and whether a second store asks about the same; null when it stands far below the next one. */
+export function lowest(offers: readonly Offer[], market: Market): { o: Offer; sure: boolean } | null {
+  const [o, next] = openRows(offers, market, false).filter((x, k, all) => all.findIndex((y) => y.source === x.source) === k);
+  return !o || (next && next.cents > o.cents * BACKED) ? null : { o, sure: !!next };
+}
+
 /** The market's cheapest open store for each product, what people ask for first. */
 function cheapest(i: SetInput, market: Market, n?: number): Row[] {
   return askedFirst(
@@ -102,6 +110,7 @@ const price = (cents: number, of: Market, reader: Market): Part => ({ price: `${
 const say = (r: Row, of: Market, reader: Market): Part[] => [r.label ? `${r.label} ` : "", price(r.cents, of, reader), ` at ${r.store}`];
 /** The full stop after a store, unless its own name ends in one ("Wilson Trading Card Co."). */
 const stop = (r: Row): string => (r.store.endsWith(".") ? "" : ".");
+const sayAll = (rows: Row[], market: Market): Part[] => [...rows.flatMap((r, k) => [k ? ", " : "", ...say(r, market, market)]), stop(rows[rows.length - 1])];
 
 /** What an assistant's index keeps of a page, counted from its heading (the note at the top). */
 const KEPT = 200;
@@ -121,7 +130,7 @@ export function setAnswer(i: SetInput, market: Market, heading = ""): Part[] {
   const state = i.upcoming ? "open for pre-order" : "in stock";
   const start = (named: string, bare: string, rest: Part[]) => (heading ? underHeading(heading, named, bare, rest) : [named, ...rest]);
   const top = cheapest(i, market);
-  if (top.length) return start(`Cheapest ${phrase} ${what}`, `Cheapest ${what}`, [` in ${m.adjective} stores, checked by ${SITE.name}`, ...onDay(i.day), ": ", ...top.flatMap((r, k) => [k ? ", " : "", ...say(r, market, market)]), stop(top[top.length - 1])]);
+  if (top.length) return start(`Cheapest ${phrase} ${what}`, `Cheapest ${what}`, [` in ${m.adjective} stores, checked by ${SITE.name}`, ...onDay(i.day), ": ", ...sayAll(top, market)]);;
   // No store here has it. To an American TCGplayer's price answers first, because it is a US price; everyone else reads who has it.
   const other = MARKETS.filter((x) => x !== market).flatMap((x) => cheapest(i, x, 1).map((r) => ({ r, x })))[0];
   const ref = askedFirst(products(i).flatMap((p) => (p.refCents ? [{ type: p.type, label: p.label, cents: p.refCents }] : [])), 1)[0];
@@ -135,6 +144,15 @@ export function setAnswer(i: SetInput, market: Market, heading = ""): Part[] {
     ...abroad,
     ...(ref ? [` TCGplayer's market price: ${ref.label ? `${ref.label} ` : ""}`, price(ref.cents, "US", market), "."] : []),
   ];
+}
+
+/** /sets, right after a sentence that names its newest set (`before`, heading included): that set's cheapest prices in the market, its name not
+ *  said again. The site's name goes where the first price would still come after what an index keeps. */
+export function newestSetAnswer(i: SetInput, market: Market, before: string): Part[] {
+  const top = cheapest(i, market);
+  if (!top.length) return setAnswer(i, market);
+  const cheap = `Cheapest prices in ${PLACE[market].adjective} stores`;
+  return underHeading(before, `${cheap}, checked by ${SITE.name}`, cheap, [...onDay(i.day), ": ", ...sayAll(top, market)]);
 }
 
 /** /preorders: the next release a store in this market takes orders for, else the next one. Soonest first, as the page lists them. */
@@ -181,19 +199,20 @@ export function productAnswer(i: ProductInput, market: Market): Part[] {
 export interface WantedBox { name: string; label: string; offers: readonly Offer[] }
 
 /**
- * The home page and /sealed: the booster box people open most that a store in the market has in stock, and that store. Of the three they
- * open most the plain one speaks for the game. Never "the cheapest box": that is often a listing filed as the wrong product.
+ * The home page, /sealed and /price-report: the booster box people open most that a store in the market has in stock, and that store. Of the
+ * three they open most the plain one speaks for the game, and one that a second store backs goes before one a single store has. Never "the
+ * cheapest box": that is often a listing filed as the wrong product.
  * `before` is what the reader has read by then, heading included: where the whole sentence would not fit in what an index keeps, the
  * site's name goes, then the game's. The title and the heading have said both.
  */
 export function wantedAnswer(boxes: readonly WantedBox[], market: Market, day: string | null, storeName: (o: Offer) => string, before = ""): Part[] {
-  const open = boxes
-    .flatMap((b) => {
-      const o = openRows(b.offers, market, false)[0];
-      return o ? [{ ...b, cents: o.cents, store: storeName(o).trim() }] : [];
-    })
-    .slice(0, 3);
-  const box = open.find((b) => PLAIN.test(b.label)) ?? open[0];
+  const open = boxes.flatMap((b) => {
+    const low = lowest(b.offers, market);
+    return low ? [{ ...b, sure: low.sure, cents: low.o.cents, store: storeName(low.o).trim() }] : [];
+  });
+  const sure = open.filter((b) => b.sure);
+  const first = (sure.length ? sure : open).slice(0, 3);
+  const box = first.find((b) => PLAIN.test(b.label)) ?? first[0];
   if (!box) return [];
   const say = (name: string, by: string): Part[] => [`Cheapest ${name} in ${PLACE[market].adjective} stores${by}`, ...onDay(day), ": ", price(box.cents, market, market), ` at ${box.store}${box.store.endsWith(".") ? "" : "."}`];
   const game = `${SITE.gameShort} `;
@@ -208,6 +227,28 @@ export function saleAnswer(deals: readonly SaleDeal[], day: string | null): Part
   if (!deals.length) return [];
   const each = deals.map((d, k): Part[] => [`${k ? "; " : ""}in ${PLACE[d.market].place}, ${d.name} `, { price: `${d.market === "US" ? "US" : ""}${money(d.cents, CURRENCY[d.market])}` }, ` (${d.pct}% under${k ? "" : " the store median"})`]);
   return [`Top deals, checked by ${SITE.name}`, ...onDay(day), ": ", ...each.flat(), "."];
+}
+
+/** A dollar in a line that is the same for every reader. */
+const usd = (cents: number): Part => ({ price: `US${money(cents)}` });
+
+/** /tools/deal-finder: the US store deal people want most, under TCGplayer's market price like every row of the tool. */
+export function dealAnswer(d: { name: string; cents: number; store: string; pct: number } | null, day: string | null): Part[] {
+  return d ? [`Top US deal, checked by ${SITE.name}`, ...onDay(day), `: ${d.name}, `, usd(d.cents), ` at ${d.store}, ${d.pct}% under TCGplayer's market price.`] : [];
+}
+
+export interface Moved { name: string; cents: number; change: number }
+const moved = (m: Moved): Part[] => [`${m.name}, ${m.change < 0 ? "down" : "up"} ${Math.abs(m.change).toFixed(1)}% to `, usd(m.cents)];
+/** /movers and /hot-100: what TCGplayer's market price rose and fell most in seven days, as the page's first rows show it. */
+export function moversAnswer(up: Moved | null, down: Moved | null, day: string | null): Part[] {
+  if (!up) return [];
+  return [`Biggest riser this week, checked by ${SITE.name}`, ...onDay(day), ": ", ...moved(up), ...(down ? ["; biggest faller, ", ...moved(down)] : []), " (TCGplayer market price)."];
+}
+
+/** /price-report, after the box people want most: how often a US store beats TCGplayer. */
+export function beatsAnswer(b: { compared: number; storeCheaper: number; medianSaving: number | null }): string {
+  if (!b.compared) return "";
+  return `US stores beat TCGplayer's market price on ${Math.round((b.storeCheaper / b.compared) * 100)}% of ${b.compared.toLocaleString("en-US")} sealed products${b.medianSaving == null ? "" : `, by a median of ${b.medianSaving}%`}.`;
 }
 
 /** One line per market, for components/AnswerLine.tsx to pick from. A market with nothing to say is left out. */

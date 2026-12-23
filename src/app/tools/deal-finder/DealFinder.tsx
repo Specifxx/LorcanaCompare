@@ -6,6 +6,7 @@ import { goHref } from "@/lib/affiliate";
 import { sourceName } from "@/components/PriceTable";
 import { useMarket } from "@/components/ClientPrefs";
 import { MARKETS, type Market } from "@/lib/site-types";
+import { SITE } from "@/site.config";
 
 export function DealFinder({ rows }: { rows: DealRow[] }) {
   const { market } = useMarket();
@@ -34,9 +35,11 @@ export function DealFinder({ rows }: { rows: DealRow[] }) {
           <option value="ALL">All markets</option>
           {MARKETS.map((m) => <option key={m} value={m}>{m}</option>)}
         </select>
-        <select className={sel} value={kind} onChange={(e) => setKind(e.target.value as "all")}>
-          <option value="all">Cards and sealed</option><option value="card">Cards</option><option value="sealed">Sealed</option>
-        </select>
+        {!SITE.sealedOnly && (
+          <select className={sel} value={kind} onChange={(e) => setKind(e.target.value as "all")}>
+            <option value="all">Cards and sealed</option><option value="card">Cards</option><option value="sealed">Sealed</option>
+          </select>
+        )}
         <select className={sel} value={min} onChange={(e) => setMin(Number(e.target.value))}>
           {[8, 10, 15, 20, 30].map((n) => <option key={n} value={n}>{n}%+ under</option>)}
         </select>
@@ -50,7 +53,7 @@ export function DealFinder({ rows }: { rows: DealRow[] }) {
         <table className="w-full text-sm">
           {/* On a phone the store, the market price and the saving fold into the two cells that stay (2026-11-23: the price and
               the Buy button were off the right edge of a 390px screen, behind a sideways scroll). */}
-          <thead className="bg-ink-850 text-left text-xs uppercase text-muted"><tr><th className="px-3 py-2">Card</th><th className="hidden px-3 py-2 sm:table-cell">Where</th><th className="hidden px-3 py-2 text-right sm:table-cell">Market</th><th className="px-3 py-2 text-right">Price</th><th className="hidden px-3 py-2 text-right sm:table-cell">Under</th><th /></tr></thead>
+          <thead className="bg-ink-850 text-left text-xs uppercase text-muted"><tr><th className="px-3 py-2">{SITE.sealedOnly ? "Product" : "Card"}</th><th className="hidden px-3 py-2 sm:table-cell">Where</th><th className="hidden px-3 py-2 text-right sm:table-cell">Market</th><th className="px-3 py-2 text-right">Price</th><th className="hidden px-3 py-2 text-right sm:table-cell">Under</th><th /></tr></thead>
           <tbody>
             {shown.slice(0, 300).map((r) => (
               <tr key={`${r.id}-${r.source}-${r.offerMarket}`} className="border-t border-ink-800">
