@@ -16,9 +16,6 @@ export function SearchBox({ big = false, size, placeholder }: { big?: boolean; s
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
   // "Showing results for …" after a typo, and "popular instead" when nothing matched (owner, 2026-11-23 UX review, P0 5).
-  // BUG-03 (2026-12-02): the header box is ~130px wide on a phone, so typed text is cut off. While it has focus it takes
-  // the full width under the header, like its suggestions panel already does, so the whole text is visible.
-  const [focused, setFocused] = useState(false);
   const [fixed, setFixed] = useState<string | null>(null);
   const [popular, setPopular] = useState(false);
   const [open, setOpen] = useState(false);
@@ -49,7 +46,7 @@ export function SearchBox({ big = false, size, placeholder }: { big?: boolean; s
   return (
     <form
       role="search"
-      className={`relative w-full ${size === "sm" && focused ? "max-sm:fixed max-sm:inset-x-3 max-sm:top-[calc(var(--hdr)+4px)] max-sm:z-50" : ""}`}
+      className="relative w-full"
       onSubmit={(e) => {
         e.preventDefault();
         if (active >= 0 && hits[active]) {
@@ -67,10 +64,9 @@ export function SearchBox({ big = false, size, placeholder }: { big?: boolean; s
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        onFocus={() => { setFocused(true); setOpen(true); }}
-        onBlur={() => setTimeout(() => { setOpen(false); setFocused(false); }, 150)}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
         onKeyDown={(e) => {
-          if (e.key === "Escape") { setOpen(false); setFocused(false); return; }
           if (!listed) return;
           if (e.key === "ArrowDown") {
             e.preventDefault();
@@ -96,7 +92,9 @@ export function SearchBox({ big = false, size, placeholder }: { big?: boolean; s
         className={`w-full rounded-full border border-line bg-surface text-ink placeholder:text-ellipsis placeholder:text-muted focus:border-brand focus:outline-none ${big ? "py-4 pl-12 pr-5 text-lg shadow-lift" : size === "sm" ? "h-10 pl-9 pr-3 text-sm" : "py-2.5 pl-9 pr-3 text-sm"}`}
       />
       {listed && (
-        <ul id={`${id}-list`} role="listbox" className="absolute left-0 right-0 z-50 mt-2 max-h-96 overflow-auto rounded-2xl border border-line bg-surface p-1 text-left shadow-lift">
+        // The header's list is not sized by its field, which gives the row back the moment it loses focus: below lg it is a sheet under
+        // the header, from lg a 28rem panel (as TCG Prices). The big box's list keeps its field's width.
+        <ul id={`${id}-list`} role="listbox" className={`z-50 overflow-auto rounded-2xl border border-line bg-surface p-1 text-left shadow-lift ${size === "sm" ? "fixed inset-x-3 top-[calc(var(--hdr)+4px)] max-h-[70vh] lg:absolute lg:inset-x-auto lg:right-0 lg:top-auto lg:mt-2 lg:max-h-96 lg:w-[28rem]" : "absolute left-0 right-0 mt-2 max-h-96"}`}>
           {(fixed || popular) && (
             <li role="presentation" className="px-3 pb-1 pt-2 text-xs text-muted">
               {popular ? <>Nothing matches &ldquo;{q.trim()}&rdquo;. Popular right now:</> : <>Showing results for &ldquo;<b className="text-ink">{fixed}</b>&rdquo;</>}

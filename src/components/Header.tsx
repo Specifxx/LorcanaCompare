@@ -44,7 +44,7 @@ export function headerNavItems(all: NavGroup[], shop: ShopMenus, sale: { href: s
  * column and the page's). No cookie, header or session is read: one CDN copy per URL; the visitor's market is a browser preference
  * (ClientPrefs.tsx).
  *
- * - Below lg: the logo mark (the word from sm), the search box filling the row, the market button and the menu button
+ * - Below lg: the logo mark (the word from 900px: on a tablet it left the search 0px), the search box filling the row, the market button and the menu button
  *   (components/MobileMenu.tsx: every section, then the markets).
  * - xl and up: logo, the sections (NavLink marks the current one), eBay's labelled search link (xl), search, market, theme.
  */
@@ -57,9 +57,9 @@ export function Header() {
   const items = headerNavItems(navGroups({ history, sale, shop: [] }), shop.menus, sale);
   return (
     <header className="sticky top-0 z-40 h-[var(--hdr)] border-b border-line bg-surface/90 backdrop-blur-md">
-      <div className="page flex h-full items-center gap-2 sm:gap-3 lg:gap-4 xl:max-w-shell">
+      <div className="page flex h-full items-center gap-2 max-[379px]:gap-1 max-[379px]:px-2 sm:gap-3 lg:gap-4 xl:max-w-shell">
         <Link href="/" className="flex h-11 shrink-0 items-center rounded-lg" aria-label={`${SITE.name} home`}>
-          <Logo wordmark="hidden sm:inline" />
+          <Logo wordmark="hidden min-[900px]:inline" />
         </Link>
         <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Main">
           <HeaderNavItems items={items} />

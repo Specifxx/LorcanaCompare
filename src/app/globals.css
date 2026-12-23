@@ -296,9 +296,33 @@ h1, h2, h3 { letter-spacing: -0.01em; }
     font-size: 16px;
   }
 }
+/* Below lg the header row is crowded: while the search is typed in, the other items step aside so the whole field is readable
+   (as TCG Prices and YGO Compare). Until 23 Dec 2026 a tablet's field kept 2px for the words, and a phone's opened field ran off
+   the right edge of the screen. */
+@media (max-width: 1023.98px) {
+  .page:has(.hdr-search input:focus) > :not(.hdr-search) {
+    display: none;
+  }
+}
 @media (min-width: 1024px) {
   .hdr-search form[role="search"] {
     min-height: 2.5rem;
+  }
+}
+/* A phone's row has no room for a search field at rest (39px of it at 390px, tucked under the market button): until it is tapped
+   it is a round 44px search button; tapped, it takes the row. */
+@media (max-width: 639.98px) {
+  .hdr-search:not(:focus-within) {
+    flex: 0 1 2.75rem;
+    min-width: 2.25rem;
+    margin-left: auto;
+  }
+  .hdr-search:not(:focus-within) input {
+    padding-right: 0;
+    color: transparent;
+  }
+  .hdr-search:not(:focus-within) input::placeholder {
+    color: transparent;
   }
 }
 
