@@ -3554,6 +3554,8 @@ keeps a page's address, its title and about 200 characters from the heading on, 
 
 Measured on the live site on 22 Dec (iPhone SE 375x553, iPhone 390x664, tablet, laptop 1366x657) after the "View deal at" button left the quick views: on a phone the first screen of the panel had no whole shop button. Here the big photo, the name and the eBay ad tiles stood above the price rows (on a laptop too). Now on a phone the photo is a thumbnail beside the name and Share, the rows come next and the eBay tiles follow them; from md the tiles stand under the photo, two across, so the rows start at the top of the right column. The paid eBay and TCGplayer rows still lead the table, no button and no ad was added, and the full-page button at the foot is slimmer on phones. Below 360px the row's cells are tighter and the arrow is dropped so the button is not cut at 320px. Measured on a local run at 320, 375, 390, 768 and 1366px: a whole buy button on every one.
 
+Live check 23 Dec: on a 768px tablet (and some laptops) the shop buttons were cut off at the right edge, because the table beside the photo laid itself out for a wide screen. The two-column layout now starts at lg with a wider panel (max-w-5xl); below lg it is the phone layout. Local run: 5 whole buttons on a tablet.
+
 ## 2026-12-22: Released the same day, on the owner's yes
 
 The owner asked for one urgent release of everything merged on 22 December ("When all pending tasks are done do an urgent deploys of all
