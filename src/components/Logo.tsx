@@ -10,7 +10,7 @@ export function LogoMark({ className = "h-8 w-8" }: { className?: string }) {
 }
 
 /**
- * The mark and the wordmark. `wordmark` sets when the word shows: the header passes "hidden sm:inline", so a phone's one row keeps
+ * The mark and the wordmark. `wordmark` sets when the word shows: the header passes "hidden min-[900px]:inline", so a phone's one row keeps
  * its width for the search box (the mark alone is the home link there, named by the link's aria-label).
  */
 export function Logo({ wordmark = "" }: { wordmark?: string }) {
