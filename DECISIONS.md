@@ -3743,3 +3743,15 @@ lines of the 22nd as well:
 - **A deal is not one where TCGplayer's own row asks less** (`worthNaming`).
 
 `tests/answer-lines.test.ts`. To undo one page, take its `AnswerLine` or `AnswerParts` off.
+
+## 2026-12-23: No deal where TCGplayer asks less
+
+25 of the 52 US rows on the Black Friday page, and 13 of the Deal Finder's 44, were "deals" on something TCGplayer itself sells for over 5% less (Into the Inkdark's Illumineer's Trove: US$89.99 at a shop, US$82.62 on TCGplayer). They were real shop prices, well under the other shops or under TCGplayer's average of recent sales, and still nothing a buyer should be sent to first.
+
+- **When a row leaves.** TCGplayer's own row, which stands in the same price table one tap away, asks over 5% less (`tcgplayerBeats` in `lib/data.ts`). Inside a twentieth the two are the same price: a one-cent difference is no reason to hide a shop. The US only: TCGplayer sells in US dollars, and prices are never converted.
+- **Rows only leave.** The shop is not swapped for TCGplayer's row: a paid row is never called the cheapest, and these are lists of what shops ask. 30 US rows remain on /black-friday.
+- **Where it holds:** every sale page's list, the seasonal pages' tables, the Deal Finder, the home page's deals and the deals in the alert feed. The pages say so under "How we calculate".
+- **A box left up as a pre-order after release day no longer hides the real price.** The list's one row per product took the cheapest listing, pre-order or not; it now takes a pre-order only where no shop has the box in hand (`cheapestStoreOffer`).
+- **The first line stays stricter:** it names a deal only when TCGplayer asks nothing less at all (`worthNaming` in `lib/home-line.ts`).
+
+`tests/no-deal-tcgplayer-beats.test.ts`. Undo: `tcgplayerBeats` returns false.
