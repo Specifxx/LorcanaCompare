@@ -8,7 +8,7 @@ import { shortName } from "@/lib/names";
 import { sourceNameServer } from "@/lib/sources";
 import { splitDeals } from "@/lib/black-friday";
 import { AnswerParts } from "@/components/AnswerLine";
-import { saleLine } from "@/lib/home-line";
+import { saleDeals, saleLine } from "@/lib/home-line";
 import { listRegions, saleHeading, saleIntro, saleWhen, saleYear, SALE_SEASONS, type SaleSlug, saleIndexable } from "@/lib/sale-seasons";
 import type { Market } from "@/lib/site-types";
 
@@ -62,7 +62,7 @@ export function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
         <h1 className="font-display text-3xl font-black">{SITE.gameShort} {saleHeading(slug, year)}</h1>
         {/* Today's best first; what the day is stands at the end of the page (2026-12-22, lib/home-line.ts saleLine). */}
         <p className="max-w-3xl text-muted" data-answer="">
-          <AnswerParts parts={saleLine(markets)} /> {saleWhen(slug, year)} Updated every day through the sales.
+          <AnswerParts parts={saleLine(saleDeals(markets))} /> {saleWhen(slug, year)} Updated every day through the sales.
         </p>
         {markets.length > 1 && (
           <p className="flex flex-wrap gap-2 text-sm">
@@ -102,14 +102,14 @@ export function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
 
 function MarketSection({ m, us }: { m: Market; us: { sealed: Deal[]; cards: Deal[] } | null }) {
   const sealed = storeDealsIn(m, 16, "sealed");
-  const cards = storeDealsIn(m, 16, "card");
+  const cards = SITE.sealedOnly ? [] : storeDealsIn(m, 16, "card");
   return (
     <section id={m.toLowerCase()} className="flex flex-col gap-4 scroll-mt-20">
       <h2 className="text-2xl font-bold">Deals in {ADJ[m]} stores</h2>
       {us && <UnderTcg title="Sealed product under TCGplayer today" rows={us.sealed} />}
-      {us && <UnderTcg title="Cards under TCGplayer today" rows={us.cards} />}
+      {us && !SITE.sealedOnly && <UnderTcg title="Cards under TCGplayer today" rows={us.cards} />}
       <UnderStores title={`Sealed product under other ${ADJ[m]} stores`} rows={sealed} m={m} />
-      <UnderStores title={`Cards under other ${ADJ[m]} stores`} rows={cards} m={m} />
+      {!SITE.sealedOnly && <UnderStores title={`Cards under other ${ADJ[m]} stores`} rows={cards} m={m} />}
     </section>
   );
 }

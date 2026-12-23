@@ -5,9 +5,12 @@ import { abs, canon } from "@/lib/site";
 import { refCents, sets, summaryOf } from "@/lib/data";
 import { money } from "@/lib/format";
 import { fitTitle, fitDescription } from "@/lib/seo-title";
-import { sealedHubs, sealedInSet } from "@/lib/hubs";
+import { sealedHubs, sealedInSet, setAnswerInput } from "@/lib/hubs";
+import { byMarket, newestSetAnswer } from "@/lib/answer-lines";
+import { AnswerLine } from "@/components/AnswerLine";
+import { longDate } from "@/lib/preorders";
 import { sourceNameServer } from "@/lib/sources";
-import { checkedDay, cheapestUsStore, typeNoun } from "@/lib/type-list";
+import { cheapestUsStore, typeNoun } from "@/lib/type-list";
 import { SETS_EXTRA_TYPE } from "@/content/type-notes";
 import { JsonLd } from "@/components/JsonLd";
 import type { Product } from "@/lib/site-types";
@@ -33,15 +36,18 @@ export default function Sets() {
   const listed = sets().map((s) => ({ s, items: sealedInSet(s.id) })).filter((x) => x.items.length > 0);
   const out = listed.filter((x) => !x.s.upcoming);
   const next = listed.filter((x) => x.s.upcoming).at(-1)?.s;
-  const day = checkedDay();
+  // The newest set with a booster box: a deck or a gift box of the same week is not what "the newest set" means.
+  const newest = (out.find((x) => x.items.some((p) => p.sealedType === "Booster Box")) ?? out[0])?.s;
+  const heading = `${SITE.gameShort} sets in order`;
+  const lead = newest ? `The newest ${SITE.gameShort} set is ${newest.name} (${longDate(newest.releasedOn)}).` : "";
+  const answer = newest ? setAnswerInput(newest) : null;
+  const rest = `${next ? `Next is ${next.name} (${longDate(next.releasedOn)}). ` : ""}Newest first below, with TCGplayer's market prices.`;
   const hubs = sealedHubs();
   return (
     <div>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `${SITE.gameShort} sets`, numberOfItems: listed.length, itemListElement: listed.map(({ s }, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, url: abs(`/sets/${s.slug}`) })) }} />
-      <h1 className="list-h1 mb-6 font-display text-3xl font-black">{SITE.gameShort} sets in order</h1>
-      <p data-answer="" className="-mt-3 mb-6 max-w-3xl text-sm text-muted">
-        {out[0] ? `The newest ${SITE.gameShort} release is ${out[0].s.name} (${out[0].s.releasedOn}).` : ""}{next ? ` Next is ${next.name} (${next.releasedOn}).` : ""} Newest first below, with TCGplayer market prices and the cheapest US store with the booster box in stock{day ? `, checked ${day}` : ""}.
-      </p>
+      <h1 className="list-h1 mb-6 font-display text-3xl font-black">{heading}</h1>
+      {answer ? <AnswerLine lead={lead} lines={byMarket((m) => newestSetAnswer(answer, m, `${heading} ${lead}`))} tail={rest} className="-mt-3 mb-6 max-w-3xl text-sm text-muted" /> : <p className="-mt-3 mb-6 max-w-3xl text-sm text-muted">{rest}</p>}
       <div className="overflow-x-auto rounded-xl border border-ink-700/60">
         <table className="w-full text-sm">
           <thead className="bg-ink-850 text-left text-xs uppercase text-muted">

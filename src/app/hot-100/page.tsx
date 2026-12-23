@@ -8,6 +8,8 @@ import { money, pct } from "@/lib/format";
 import { shortName } from "@/lib/names";
 import { dayLabel, hotChart, hotDrops, hotName, latestDay, moveLabel } from "@/lib/hot100";
 import { ShareButton } from "@/components/ShareButton";
+import { AnswerParts } from "@/components/AnswerLine";
+import { hotLine } from "@/lib/home-line";
 import { SealedQuickBuy } from "@/components/SealedQuickBuy";
 import { HotBuy } from "@/components/HotBuy";
 import { KeepUpStrip } from "@/components/KeepUpStrip";
@@ -68,9 +70,9 @@ export default function Hot100() {
     <div className="flex flex-col gap-6">
       <header>
         <h1 className="font-display text-3xl font-black">{name}</h1>
-        <p className="mt-1 text-sm text-muted">
-          {c ? `Week to ${dayLabel(c.day)}. ` : ""}
-          The {SITE.game} products whose TCGplayer market price rose most in the last seven days, biggest rise first. Products worth $3 or more; a chart is only as long as the week&apos;s real risers.
+        <p data-answer="" className="mt-1 text-sm text-muted">
+          {c && top ? <AnswerParts parts={hotLine(top, falls[0], dayLabel(c.day))} /> : `The ${SITE.game} products whose TCGplayer market price rose most in seven days.`}{" "}
+          Products worth $3 or more; a chart is only as long as the week&apos;s real risers.
         </p>
         <ShareButton path="/hot-100" name={name} medium="movers" text={top ? `${name}: ${shortName(top.item.name)} is #1, up ${top.change.toFixed(1)}% this week` : `This week's ${SITE.gameShort} ${hotName(100)}`} className="mt-2" />
       </header>
