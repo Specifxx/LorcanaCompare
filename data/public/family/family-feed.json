@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "lorcana",
- "generatedAt": "2026-12-22T14:11:10.036Z",
+ "generatedAt": "2026-12-23T13:59:53.960Z",
  "links": {
   "US": {
    "deals": "https://www.lorcanacompare.com/black-friday",
@@ -13,27 +13,27 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Shimmering Skies Illumineer's Trove",
+   "url": "https://www.lorcanacompare.com/card/disney-lorcana-shimmering-skies-illumineers-trove",
+   "cents": 3997,
+   "currency": "USD",
+   "store": "Wulf Gaming",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/555148_200w.jpg",
+   "refCents": 6600,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 39
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Into the Inkdark Booster Box",
    "url": "https://www.lorcanacompare.com/card/disney-lorcana-into-the-inkdark-booster-box",
    "cents": 14376,
    "currency": "USD",
    "store": "Minted TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723336_200w.jpg",
-   "refCents": 18884,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 24
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Azurite Sea Illumineer's Trove",
-   "url": "https://www.lorcanacompare.com/card/disney-lorcana-azurite-sea-illumineers-trove",
-   "cents": 4499,
-   "currency": "USD",
-   "store": "AllPokeTCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/578121_200w.jpg",
-   "refCents": 5871,
+   "refCents": 18704,
    "refLabel": "TCGplayer market price",
    "savingPct": 23
   },
@@ -75,7 +75,7 @@
    "currency": "USD",
    "store": "On-Board Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/690384_200w.jpg",
-   "refCents": 17911,
+   "refCents": 17922,
    "refLabel": "TCGplayer market price",
    "savingPct": 11
   },
