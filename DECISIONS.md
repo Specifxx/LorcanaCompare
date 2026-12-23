@@ -3782,3 +3782,26 @@ button was cut off.
 - **The site's name beside the logo shows from 900px**; under that the search has its room. Under 380px the row's gaps are halved.
 - A new item in the header is measured at 344, 360, 640, 768 and 900px, with and without the shortlist: nothing may lie over its neighbour or
   pass the right edge. Pinned by `tests/header-search.test.ts`.
+
+## 2026-12-23: The sale pages fit a phone, your own country first
+
+The bar on the home page leads to /boxing-day from 24 to 31 December and to /january-sales in the new year. On a phone those pages were tables
+520 px wide: the store and the saving lay beyond the screen's edge, and in the UK section the price was cut in half. Ported from TCG Prices
+(tcgcompare #525).
+
+- **One row a deal** (`components/SaleRows.tsx`), the same on a phone and a computer: photo, name, store, "middle of 8 stores: £114.50", the
+  price and how far under it is. A row opens the product's page, where every store stands.
+- **The visitor's own country first** (`components/YourCountryFirst.tsx`). The page is one file for everyone and began with Australia for all.
+  A small script marks the visitor's country while the page is still being read and CSS puts that part on top, so nothing moves; the words
+  keep their order for search engines. The rule (a link's `?m=UK`, the saved choice, the time zone) is `lib/visitor-market.ts`, which the
+  header's market button now uses too. A country with nothing to list is one line at the end.
+- **What people open most, first**, 24 a country (`rankBy`), instead of the widest gap in money.
+- **Nothing that is not out yet.** One of the ten rows "under TCGplayer" was the Into the Inkdark Booster Box, out on 5 February, on a page that says every price is in stock.
+
+`tests/sale-rows.test.ts`, `tests/visitor-market.test.ts`.
+
+## 2026-12-23: The launch board shows its prices on a phone
+
+The board a pre-order page gets on release day (Into the Inkdark, 5 February) was a table at least 480 px wide: on a 390 px screen the cheapest price, the thing
+people come for, lay beyond the edge. A phone now gets two columns, the product with "In stock at 5 stores · 2 sold out" (and the MSRP line) under
+its name, and the price beside it. From `sm` up the table is as it was. A new column needs a place in both. `tests/launch-board.test.ts`.
