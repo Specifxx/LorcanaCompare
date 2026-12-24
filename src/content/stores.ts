@@ -375,6 +375,7 @@ export const STORES: StoreConfig[] = [
   { key: "tcgplatform", name: "TCG Platform", base: "https://tcgplatform.nl", market: "EU", collections: ["lorcana"], kind: "sealed" },
   { key: "tcgstar", name: "TCG STAR", base: "https://tcgstar.eu", market: "EU", collections: ["lorcana"], kind: "sealed" },
   { key: "zukacards", name: "ZukaCards", base: "https://zukacards.com", market: "EU", collections: ["lorcana"], kind: "sealed" },
+  { key: "mandragoratcg", name: "Mandragora TCG", base: "https://mandragoratcg.be", market: "EU", collections: ["lorcana-booster", "lorcana-booster-boxes", "lorcana-gift-set", "lorcana-starter-decks"], kind: "sealed" },
   { key: "1collectibles", name: "1Collectibles", base: "https://www.1collectibles.com", market: "SG", collections: ["disney-lorcana"], kind: "sealed" },
   { key: "1collectiblestcg", name: "1Collectibles", base: "https://1collectiblestcg.com", market: "SG", collections: ["lorcana-singles", "lorcana-fabled-singles-copy", "lorcana-whispers-in-the-well-singles-copy", "lorcana-azurite-sea-singles-copy"], kind: "both" },
   { key: "brintsco", name: "Brints Collectibles", base: "https://brintsco.com", market: "SG", collections: ["lorcana-singles", "disney-lorcana-tcg-cn", "disney-lorcana"], kind: "both" },
@@ -624,4 +625,5 @@ export const STORES: StoreConfig[] = [
   { key: "wulfgaming", name: "Wulf Gaming", base: "https://wulfgaming.com", market: "US", collections: ["disney-lorcana-1"], kind: "both" },
   { key: "zamliytcg", name: "Zamliy TCG", base: "https://zamliytcg.com", market: "US", collections: ["lorcana"], kind: "both" },
   { key: "zulusgames", name: "Zulus Games", base: "https://zulusgames.com", market: "US", collections: ["lorcana-singles", "lorcana", "lorcana-slabs", "lorcana-fabled"], kind: "both" },
+  { key: "cardlandmarket", name: "Cardland Market", base: "https://cardlandmarket.com", market: "US", collections: ["lorcana"], kind: "sealed" },
 ];
