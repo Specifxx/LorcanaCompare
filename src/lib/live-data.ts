@@ -1,16 +1,16 @@
 // LIVE PRICES WITHOUT A RELEASE (owner, 2026-12-03; ported from MTG Compare, src/lib/public-data/live.ts). SERVER ONLY.
 //
 // Every import still commits data/ to main (a build bundles it, so a fresh instance always has a snapshot), and ALSO force-pushes
-// the public snapshot folders (data/public, data/history, data/store-lows), gzipped, to the `live-data` branch
-// (scripts/publish-live-data.sh):
+// the public snapshot folders (LIVE_DIRS), gzipped, to the `live-data` branch (scripts/publish-live-data.sh):
 //
 //   live-data/manifest.json                    { v, generatedAt, stamp, files }
 //   live-data/snap/<stamp>/<file>.gz           every .json under those folders
 //
 // A running instance checks the manifest at most once every CHECK_MS (layout.tsx awaits ensureLiveData() before any page reads
-// data, so a page always reads the newest snapshot it can reach). When the manifest names a newer snapshot, the files are
-// downloaded to /tmp, checked and swapped in: dataRoot() then points at the downloaded copy, and every reader that caches per
-// root rebuilds from it. Anything that fails keeps the snapshot already served: a GitHub hiccup never empties a page.
+// data, so a page always reads the newest snapshot it can reach). When the manifest names a snapshot newer than the one served (the
+// build's own to begin with), the files are downloaded to /tmp, checked and swapped in: dataRoot() then points at the downloaded
+// copy, and every reader that caches per root rebuilds from it. Anything that fails keeps the snapshot already served: a GitHub
+// hiccup never empties a page.
 //
 // Pages sit in Vercel's CDN for a day, tagged LIVE_CACHE_TAG (next.config.js). After the import publishes, the workflow waits for
 // GitHub's raw CDN and calls /api/live-data?purge=1, which loads the new snapshot and marks that tag stale (invalidateByTag).
@@ -53,9 +53,28 @@ export function liveDataEnabled(env: Record<string, string | undefined> = proces
   return v === "on" || v === "1" || env.VERCEL === "1";
 }
 
+/** The build's own data/: a whole snapshot, and the only place of what no live snapshot carries (the price history). */
+export function bundledRoot(): string {
+  return path.join(process.cwd(), "data");
+}
+
 /** The data/ folder every reader reads: the newest downloaded snapshot, else the build's own data/. */
 export function dataRoot(): string {
-  return state().dir ?? path.join(process.cwd(), "data");
+  return state().dir ?? bundledRoot();
+}
+
+/**
+ * When the prices served now were read: the downloaded snapshot's time, else the build's own. A release is built from the import it
+ * publishes, so a new build has nothing to download, and a manifest GitHub still holds from yesterday never replaces its prices.
+ */
+function servedAt(): string | null {
+  const s = state();
+  if (s.generatedAt) return s.generatedAt;
+  try {
+    return (JSON.parse(fs.readFileSync(path.join(bundledRoot(), "public", "meta.json"), "utf8")) as { updatedAt?: string }).updatedAt ?? null;
+  } catch {
+    return null;
+  }
 }
 
 function rawBase(): string {
@@ -114,38 +133,42 @@ function liveRoot(): string {
   return path.join(process.env.LIVE_DATA_TMP || "/tmp", "gundam-live-data");
 }
 
+/**
+ * Download a snapshot into a folder of its own. Never one folder per snapshot: a build draws its pages in several processes that share
+ * /tmp, and one of them replacing the folder another was reading left that one without a catalogue, so its pages went out empty and
+ * stayed so for a day (Gundam Compare's Boxing Day page, 2026-12-24; tests/live-data-folder.test.ts).
+ */
 async function load(m: LiveManifest, signal: AbortSignal): Promise<string> {
-  const dir = path.join(liveRoot(), m.stamp);
-  const tmp = `${dir}.part-${process.pid}-${Date.now()}`;
-  fs.mkdirSync(tmp, { recursive: true });
+  fs.mkdirSync(liveRoot(), { recursive: true });
+  const dir = fs.mkdtempSync(path.join(liveRoot(), `${m.stamp}-`));
   try {
     const queue = [...m.files];
     const worker = async () => {
       for (let f = queue.shift(); f; f = queue.shift()) {
         const gz = await get(`${rawBase()}/snap/${m.stamp}/${f}.gz`, signal);
-        const out = path.join(tmp, f);
+        const out = path.join(dir, f);
         fs.mkdirSync(path.dirname(out), { recursive: true });
         fs.writeFileSync(out, gz.length > 2 && gz[0] === 0x1f && gz[1] === 0x8b ? gunzipSync(gz) : gz);
       }
     };
     await Promise.all([worker(), worker(), worker(), worker()]);
-    const meta = JSON.parse(fs.readFileSync(path.join(tmp, "public", "meta.json"), "utf8")) as { updatedAt?: string };
+    const meta = JSON.parse(fs.readFileSync(path.join(dir, "public", "meta.json"), "utf8")) as { updatedAt?: string };
     if (meta.updatedAt !== m.generatedAt) throw new Error("downloaded meta.json does not match the manifest");
-    fs.rmSync(dir, { recursive: true, force: true });
-    fs.renameSync(tmp, dir);
   } catch (err) {
-    fs.rmSync(tmp, { recursive: true, force: true });
+    fs.rmSync(dir, { recursive: true, force: true });
     throw err;
   }
-  for (const name of fs.readdirSync(liveRoot())) if (name !== m.stamp && !name.includes(".part-")) fs.rmSync(path.join(liveRoot(), name), { recursive: true, force: true });
   return dir;
 }
 
 function serve(dir: string, generatedAt: string, how: string): void {
   const s = state();
+  const before = s.dir;
   s.dir = dir;
   s.generatedAt = generatedAt;
   s.check = how;
+  // Keep /tmp small: only the folder this process itself served until now, which nobody else reads.
+  if (before) fs.rmSync(before, { recursive: true, force: true });
 }
 
 async function check(): Promise<void> {
@@ -158,13 +181,14 @@ async function check(): Promise<void> {
       s.check = "manifest not readable by this code";
       return;
     }
-    if (!isNewer(m.generatedAt, s.generatedAt)) {
-      s.check = `up to date (${m.generatedAt})`;
+    const was = servedAt();
+    if (!isNewer(m.generatedAt, was)) {
+      s.check = `up to date (${was})`;
       return;
     }
     const dir = await load(m, ac.signal);
     serve(dir, m.generatedAt, `loaded ${m.generatedAt}`);
-    console.log(`[live-data] serving ${m.generatedAt} (was ${s.generatedAt ?? "the bundle"})`);
+    console.log(`[live-data] serving ${m.generatedAt} (was ${was ?? "nothing"})`);
   } catch (err) {
     s.check = `failed: ${(err as Error).message}`;
     console.warn(`[live-data] check failed, keeping ${s.generatedAt ?? "the bundle"}: ${(err as Error).message}`);
@@ -191,7 +215,7 @@ export async function ensureLiveData(opts: { force?: boolean } = {}): Promise<vo
 
 export function liveStatus() {
   const s = state();
-  return { served: s.generatedAt, from: s.dir ? ("live" as const) : ("bundled" as const), check: s.check, checkedAt: s.checkedAt ? new Date(s.checkedAt).toISOString() : null };
+  return { served: servedAt(), from: s.dir ? ("live" as const) : ("bundled" as const), check: s.check, checkedAt: s.checkedAt ? new Date(s.checkedAt).toISOString() : null };
 }
 
 /** Load one named snapshot now (the publish script names it), so the instance that answers never re-reads a stale manifest. */
@@ -199,7 +223,7 @@ export async function ensureSnapshot(stamp: string, generatedAt: string): Promis
   if (!liveDataEnabled()) return;
   const s = state();
   if (s.inflight) await s.inflight;
-  if (!isNewer(generatedAt, s.generatedAt)) return;
+  if (!isNewer(generatedAt, servedAt())) return;
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), FETCH_TIMEOUT_MS);
   try {
@@ -223,6 +247,8 @@ export async function ensureSnapshot(stamp: string, generatedAt: string): Promis
  */
 export async function purgeIfNew(generatedAt?: string): Promise<string> {
   const s = state();
+  // The release that came with this import is already live: it drew every page with these prices, so none is stale.
+  if (!s.dir && generatedAt && servedAt() === generatedAt) return `nothing to purge: built with ${generatedAt}`;
   if (!s.dir || !s.generatedAt) return "skipped: serving the bundle";
   if (generatedAt && s.generatedAt !== generatedAt) return `skipped: serving ${s.generatedAt}, not ${generatedAt}`;
   if (Date.now() - Date.parse(s.generatedAt) > PURGE_WINDOW_MS) return "skipped: snapshot older than the purge window";

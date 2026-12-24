@@ -3817,3 +3817,19 @@ The 60 rows found since the title rules of 23 December were read by eye; one was
 the Vine's prerelease case. "Broke" and "broken" now count as damage, and "RIP LIVE ONLY" as opened (`src/lib/import/ebay-title.ts`, real title in
 `tests/ebay-title.test.ts`). The file also takes YGO Compare's rules of the day (words run together, "1 + 2nd", the print run) and a count in front of
 the game's name; over all 376 saved rows they refuse that one row and no other.
+
+## 2026-12-24: Pages that went live empty: a folder shared by the processes of one build
+
+On 24 December four pages of Gundam Compare were live without a product, although the stores had deals. This site shares the code, and could have
+had the same on any day.
+
+- **What happened.** A release is built from the import it comes with, but every process of the build still downloaded the published prices
+  again, all into one folder of `/tmp` (`lib/live-data.ts`). One replaced that folder while another was reading it; the other kept an empty
+  catalogue and drew its share of the pages with it, for a day. Seen again on purpose: with four processes at once, 2 of 160 came up empty.
+- **Now.** A build whose own prices are the published ones downloads nothing (`servedAt`), and a manifest that GitHub still holds from
+  yesterday no longer replaces the prices of a newer build. A process that does download gets a folder of its own and clears up only that.
+- **The Hot 100 had no chart and a product's price history no TCGplayer line** on every process that had downloaded prices, since 18
+  December: `data/history` is not part of a snapshot. What a snapshot does not carry is now read from the build (`read`, `lib/data.ts`).
+- The publish step takes "built with" for a yes: when the release is live before the purge, no page of it is stale.
+
+`tests/live-data-folder.test.ts`. Gundam Compare and Cyberpunk Compare got the same change.

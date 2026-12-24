@@ -12,15 +12,20 @@ import { referenceCents } from "./import/tcgcsv";
 import type { Series } from "./series";
 import type { HotInput } from "./hot100";
 import { SITE } from "@/site.config";
-import { dataRoot } from "./live-data";
+import { bundledRoot, dataRoot } from "./live-data";
 import { isPreorder } from "./preorders";
 
 function read<T>(rel: string, fallback: T): T {
-  try {
-    return JSON.parse(fs.readFileSync(path.join(dataRoot(), rel), "utf8")) as T;
-  } catch {
-    return fallback;
+  // The newest snapshot first, then the build's own data/. A snapshot carries the prices only (LIVE_DIRS), never data/history: looked
+  // for there alone, the Hot 100 had no chart and a product's price history lost TCGplayer's line (2026-12-18 to 24).
+  for (const root of new Set([dataRoot(), bundledRoot()])) {
+    try {
+      return JSON.parse(fs.readFileSync(path.join(root, rel), "utf8")) as T;
+    } catch {
+      // the next one
+    }
   }
+  return fallback;
 }
 
 let cache: {
