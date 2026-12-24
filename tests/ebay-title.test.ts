@@ -18,6 +18,7 @@ const CATALOGUE: [string, string, ...string[]][] = [
   ["Wilds Unknown", "12", "Disney Lorcana: Wilds Unknown Booster Box", "Disney Lorcana: Wilds Unknown Booster Pack"],
   ["Into the Inkdark", "15", "Disney Lorcana: Into the Inkdark Booster Pack", "Disney Lorcana: Into the Inkdark Booster Box"],
   ["Ursula's Return", "4", "Disney Lorcana: Ursula's Return Booster Box", "Disney Lorcana: Ursula's Return Starter Deck [Set of 2]"],
+  ["Attack of the Vine!", "13", "Disney Lorcana: Attack of the Vine! Prerelease Box Case"],
 ];
 const sets: SetInfo[] = CATALOGUE.map(([name, code], i) => ({ id: i + 1, name, code, slug: String(i + 1), releasedOn: null, productCount: 1, upcoming: false }));
 const products: Product[] = CATALOGUE.flatMap(([, , ...names], i) => names.map((name) => ({ setId: i + 1, name }))).map((p, i) => ({ id: i + 1, slug: "", kind: "sealed", number: null, rarity: null, attrs: {}, sealedType: "x", image: null, tcgUrl: "", printings: [], ...p }));
@@ -48,6 +49,8 @@ const WRONG: [string, string, string][] = [
   ["Disney Lorcana: Winterspell Gift Box - Scrooge McDuck", "Lorcana - Scrooge McDuck Foil Gift Box w/ Dividers & 66 common Winterspell cards", "part"],
   ["Disney Lorcana: Ursula's Return Booster Box", "Disney Lorcana: Ursula's Return Pack Rush Demo Booster Box TCG Ravensburger", "part"],
   ["Disney Lorcana: Rise of the Floodborn Starter Deck [Set of 2]", "Lorcana Set 2 Rise of the Floodborn Starter Deck Amber & Sapphire", "Disney Lorcana: Rise of the Floodborn Starter Deck (Amber & Sapphire) (missing 2of)"],
+  // Read on 24 Dec: US$699.99 for a case whose seal had gone.
+  ["Disney Lorcana: Attack of the Vine! Prerelease Box Case", "Disney Lorcana Attack Of The Vine Pre-release Kit CASE Top Seal Tape Broke", "damaged"],
 ];
 
 test("a right listing keeps its row, however its seller words it", () => {

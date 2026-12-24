@@ -3810,3 +3810,10 @@ The bar on the home page leads to /boxing-day from 24 to 31 December and to /jan
 The board a pre-order page gets on release day (Into the Inkdark, 5 February) was a table at least 480 px wide: on a 390 px screen the cheapest price, the thing
 people come for, lay beyond the edge. A phone now gets two columns, the product with "In stock at 5 stores · 2 sold out" (and the MSRP line) under
 its name, and the price beside it. From `sm` up the table is as it was. A new column needs a place in both. `tests/launch-board.test.ts`.
+
+## 2026-12-24: eBay titles, read again a day after the rules
+
+The 60 rows found since the title rules of 23 December were read by eye; one was not the product: a case with "Top Seal Tape Broke" at US$699.99 on Attack of
+the Vine's prerelease case. "Broke" and "broken" now count as damage, and "RIP LIVE ONLY" as opened (`src/lib/import/ebay-title.ts`, real title in
+`tests/ebay-title.test.ts`). The file also takes YGO Compare's rules of the day (words run together, "1 + 2nd", the print run) and a count in front of
+the game's name; over all 376 saved rows they refuse that one row and no other.

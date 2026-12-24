@@ -50,11 +50,11 @@ const NOT_AS_SOLD: [string, RegExp][] = [
   ["several", /\bbulk\b|\bwholesale\b/gi],
   // Opened, or sold to be opened by the seller. ("Unopened", "never opened" and "ready to open" are praise.)
   ["opened", /(?<!\b(?:never|not|un|to|be|been)[\s-]+)\bopen(?:ed)?\b(?!\s+(?:to|for)\b)|(?<!\b(?:never|not|un)[\s-]+)\bused\b|\bcib\b|\bcomplete\s+in\s+box\b/gi],
-  ["opened", /\bunsealed\b|\bnot\s+(?:factory\s+)?sealed\b|\blive[\s-]+(?:open(?:ing|ed)?|breaks?|rips?)\b|\brip\s*(?:&|and|n|'n'|\+)\s*ship\b|\b(?:box|case|pack|group|team)\s+breaks?\b|\bspots?\b|\bre-?pack(?:ed|s)?\b|\bre-?seal(?:ed)?\b|\bmystery\b|\bunplayed\b|\bplayed\b|\bpre[\s-]?owned\b|\bupgrade[sd]?\b/gi],
+  ["opened", /\bunsealed\b|\bnot\s+(?:factory\s+)?sealed\b|\blive[\s-]+(?:open(?:ing|ed)?|breaks?|rips?|only)\b|\brip(?:s|ped)?\s+live\b|\brip\s*(?:&|and|n|'n'|\+)\s*ship\b|\b(?:box|case|pack|group|team)\s+breaks?\b|\bspots?\b|\bre-?pack(?:ed|s)?\b|\bre-?seal(?:ed)?\b|\bmystery\b|\bunplayed\b|\bplayed\b|\bpre[\s-]?owned\b|\bupgrade[sd]?\b/gi],
   ["opened", /\bmapped\b|\bscaled\b|(?<!\b(?:non|not|un|never)[\s-]+)\bweighed\b|\b(?:light|heavy)\s+packs?\b/gi],
   // Damaged, or a warning to read on.
   ["damaged", /\b(?:small|slight|minor|tiny|little|has|have|with|w\/|some)\s+(?:[a-z]+\s+){0,2}(?:tears?|rips?|dents?|dings?|creases?|damages?|holes?|wear|cuts?)\b/gi],
-  ["damaged", /\b(?:tears?|torn|ripped|dent(?:s|ed)?|ding(?:s|ed)?|damaged?|creased?|bent|crushed|cracked|chipp(?:ed|ing)|peeling|punctured?|warped|faded|scuff(?:s|ed)?|blemish(?:ed)?|imperfect(?:ions?)?|defect(?:s|ive)?|flaw(?:s|ed)?|error)\b/gi],
+  ["damaged", /\b(?:tears?|torn|ripped|dent(?:s|ed)?|ding(?:s|ed)?|damaged?|creased?|bent|crushed|broken?|cracked|chipp(?:ed|ing)|peeling|punctured?|warped|faded|scuff(?:s|ed)?|blemish(?:ed)?|imperfect(?:ions?)?|defect(?:s|ive)?|flaw(?:s|ed)?|error)\b/gi],
   ["damaged", /\bwear\b|\bwater\s+damage\b|\bbroken\s+seal\b|\bseal\s+(?:is\s+)?(?:broken|tear|torn|rip|ripped|loose)\b|\bloose\s+(?:seal|wrap|shrink)\b/gi],
   ["read", /\bread\s+(?:the\s+)?(?:full\s+|entire\s+|item\s+)?desc\w*|\b(?:please|pls|plz|must)\s+read\b|[*(![]\s*read\s*[*)!\]]|\bREAD\s*!|\b(?:see|note|check)\s+(?:the\s+)?(?:desc\w*|photos?|pics?|pictures?)\b|\bas[\s-]is\b|\bminimal\s+pack\w*|\bread\W*$/gi],
   // A played card's grade on a sealed product: it was opened, or it is one card. ("NM" alone is a seller's praise.)
@@ -120,6 +120,9 @@ export function notAsSold(name: string, title: string): string | null {
     if (counted && !new RegExp(`\\b0*${counted[1]}\\b`, "i").test(name)) return `several: ${counted[0]}`;
   }
   if (/\bpair\b/i.test(title) && !/\bpair\b|\bset\s+of\b/i.test(name)) return "several: pair";
+  // "Ghosts from the Past 1 + 2nd Haunting Mini Box": the first and the second, sold together.
+  const both = title.match(/(?<![\w.])1(?:st)?\s*(?:\+|&|and)\s*2(?:nd)?(?![\w.]|[\s-]*players?\b)/i);
+  if (both && !own.includes(flat(both[0]))) return `several: ${both[0]}`;
   // "… & 2 Starter Decks": the product and something else of its own price. ("+ 4 Packs" is what a tin holds.)
   const beside = title.match(/(?:&|\+|\band\b|\bplus\b)\s*\d+\s*x?\s+(?:[a-z]+\s+){0,2}(?:decks?|box(?:es)?|bundles?|tins?|troves?|kits?|displays?)\b/i);
   if (beside && !has(new RegExp(beside[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), name)) return `several: ${beside[0]}`;
@@ -423,6 +426,11 @@ export function namesAnother(p: Product, title: string, names: ListingNames): st
   // "Non-Enhanced" on the enhanced box's page; on the plain box's page it says no more than the plain name does.
   for (const w of me.words) if (new RegExp(`(?<![a-z])(?:non|not)[\\s-]+${esc(w)}(?![a-z])`, "i").test(text) && !new RegExp(`(?<![a-z])(?:non|not)[\\s-]+${esc(w)}`, "i").test(me.name)) return `not ${w}`;
   text = text.replace(/(?<![a-z])non[\s-]+([a-z]+)/gi, (said, w) => (me.words.has(singular(w.toLowerCase())) ? said : " "));
+  // "8 Yu-Gi-Oh Star Pack …": a count in front of the game's own name. (A case and a display say how many they are.)
+  const lot = l.game && !/\b(?:case|display|set\s+of)\b/i.test(p.name) ? plain(title).match(/^\W*([2-9]|[12]\d)\s+(.*)/) : null;
+  if (lot && lot[2].search(l.game!) === 0 && !new RegExp(`\\b0*${lot[1]}\\b`).test(p.name)) return `several: ${lot[1]} in front`;
+  // "DUELISTPACK JADEN YUKI 2": two words run together.
+  text = text.replace(/(?<![\p{L}\p{N}])(\p{L}{4,})(pack|deck|box|bundle)(?!\p{L})/giu, (run, a, b) => (me.words.has(singular(run.toLowerCase())) ? run : `${a} ${b}`));
   const t = wordsOf(text, l.game);
   // "ST13" is Starter Deck 13 when that is its set's code; "OP-06" is no "Double Pack Set Volume 6".
   const codes = codesIn(plain(text));
@@ -474,9 +482,14 @@ export function namesAnother(p: Product, title: string, names: ListingNames): st
   const otherKind = (name: string) => l.kinds.some((k) => has(k.phrase, plain(name)) && !has(k.phrase, plain(text)));
   const inOrder = [...t].filter((w) => me.words.has(w)).join(" ");
   const said = ` ${tokens(plain(text)).join(" ")} `;
+  const run = editionSaid(title);
   for (const q of l.products) {
     if (q.id === me.id || q.type !== me.type || !q.words.size) continue;
     if (q.words.size === me.words.size && subset(q.words, me.words)) {
+      // Told apart by the print run: "… Booster Pack Unlimited" is the "[Unlimited Edition]" page's, where there is one, and a
+      // title that states none is the page's whose name states none.
+      if (run && q.holds === me.holds && !editionSaid(me.name) && editionSaid(q.name) === run) return `${q.name} (edition)`;
+      if (!run && q.holds === me.holds && editionSaid(me.name) && !editionSaid(q.name) && !/\b1st\b/i.test(title)) return `${q.name} (no edition said)`;
       // Told apart only by how much it holds: a bundle and a display of ten, a pack and its box. (Cases: wrongCase, ebay.ts.)
       if (me.type !== "Case" && q.holds > me.holds && holds(title) >= q.holds) return `${q.name} (holds more)`;
       if (me.type !== "Case" && q.holds < me.holds && holds(title) < me.holds) return `${q.name} (holds less)`;
