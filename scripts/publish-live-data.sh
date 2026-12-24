@@ -64,7 +64,8 @@ if [ "${LIVE_DATA_PURGE:-1}" = "1" ]; then
   for attempt in 1 2 3; do
     ANSWER="$(curl -sSL -m 90 -w ' [HTTP %{http_code}]' "$URL" 2>&1 || true)"
     echo "[live-data] site says: $ANSWER"
-    case "$ANSWER" in *"purged prices for $GEN"*|*"already purged for $GEN"*) exit 0 ;; esac
+    # "built with": the release that came with this import is live already, so no page of it is stale.
+    case "$ANSWER" in *"purged prices for $GEN"*|*"already purged for $GEN"*|*"built with $GEN"*) exit 0 ;; esac
     sleep 60
   done
   echo "::warning::The live site did not confirm the purge for $GEN; pages refresh within a day or with the next release."
