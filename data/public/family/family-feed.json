@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "lorcana",
- "generatedAt": "2026-12-23T13:59:53.960Z",
+ "generatedAt": "2026-12-24T14:03:40.558Z",
  "links": {
   "US": {
    "deals": "https://www.lorcanacompare.com/black-friday",
@@ -9,6 +9,20 @@
   }
  },
  "items": [
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Winterspell Booster Box Case",
+   "url": "https://www.lorcanacompare.com/card/disney-lorcana-winterspell-booster-box-case",
+   "cents": 51500,
+   "currency": "USD",
+   "store": "ProSoul Games",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/664820_200w.jpg",
+   "refCents": 101576,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 49
+  },
   {
    "kind": "deal",
    "cluster": "cards",
@@ -33,7 +47,7 @@
    "currency": "USD",
    "store": "Minted TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723336_200w.jpg",
-   "refCents": 18704,
+   "refCents": 18580,
    "refLabel": "TCGplayer market price",
    "savingPct": 23
   },
@@ -75,23 +89,9 @@
    "currency": "USD",
    "store": "On-Board Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/690384_200w.jpg",
-   "refCents": 17922,
+   "refCents": 17851,
    "refLabel": "TCGplayer market price",
-   "savingPct": 11
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Reign of Jafar Booster Box",
-   "url": "https://www.lorcanacompare.com/card/disney-lorcana-reign-of-jafar-booster-box",
-   "cents": 13999,
-   "currency": "USD",
-   "store": "Impact Gaming Center",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/623064_200w.jpg",
-   "refCents": 15429,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 9
+   "savingPct": 10
   },
   {
    "kind": "preorder",
