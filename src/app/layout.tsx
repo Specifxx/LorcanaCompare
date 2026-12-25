@@ -28,7 +28,6 @@ import { PreorderStrip } from "@/components/PreorderStrip";
 import { HolidayStrip, holidayStripOn } from "@/components/HolidayStrip";
 import { ImageRescue } from "@/components/ImageRescue";
 import { PrefsProvider } from "@/components/ClientPrefs";
-import { meta } from "@/lib/data";
 import { QuickView } from "@/components/QuickView";
 import { RateCard } from "@/components/site-reviews/RateCard";
 import { BuyClickTracker } from "@/components/BuyClickTracker";
@@ -108,7 +107,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </a>
         {/* Clicks that feel instant on the real URLs: intent prefetch, the main tabs warmed when idle, a line on tap. */}
         <NavBoost warm={["/", "/sealed", "/cards", "/sets", "/tools/deal-finder"]} />
-        <PrefsProvider fx={meta()?.fx ?? {}}>
+        <PrefsProvider>
           <Header />
           {/* One promo line at most (owner, 2026-11-23 UX review, P0 6): the sale line while it runs, else the pre-order line. */}
           {holidayStripOn() ? <HolidayStrip /> : <PreorderStrip />}

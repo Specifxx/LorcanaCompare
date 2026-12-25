@@ -14,7 +14,7 @@ import { goHref } from "@/lib/affiliate";
 import type { AdTile } from "@/lib/card-ads";
 import type { AdPayload } from "@/lib/ad-pick";
 import { money } from "@/lib/format";
-import { tcgAdPrice, TCG_FX_NOTE } from "@/lib/ad-price";
+import { tcgAdPrice, TCG_USD_NOTE } from "@/lib/ad-price";
 import { useMarket } from "./ClientPrefs";
 
 /** The narrowest window the rails are mounted at (owner, 2026-12-06). Below about 1748px the empty space beside the page is under
@@ -89,7 +89,7 @@ function Rail({ side, tiles, price, note }: { side: "left" | "right"; tiles: AdT
 }
 
 function GutterAdsOn() {
-  const { market, fx } = useMarket();
+  const { market } = useMarket();
   const [wide, setWide] = useState(false);
   const [data, setData] = useState<AdPayload | null>(null);
   useEffect(() => {
@@ -112,8 +112,8 @@ function GutterAdsOn() {
   const tiles: AdTile[] = data.ads.tcgplayer.filter((t) => t.image);
   const { left, right } = splitSides(tiles);
   if (left.length < 1 || right.length < 1) return null;
-  const price = (t: AdTile) => tcgAdPrice(t.cents, market, fx);
-  const note = market === "US" ? undefined : TCG_FX_NOTE;
+  const price = (t: AdTile) => tcgAdPrice(t.cents, market);
+  const note = market === "US" ? undefined : TCG_USD_NOTE;
   return (
     <>
       <Rail side="left" tiles={left} price={price} note={note} />
