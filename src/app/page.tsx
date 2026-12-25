@@ -1,3 +1,4 @@
+import { HomePeek } from "@/components/plans/HomePeek";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { SearchBox } from "@/components/SearchBox";
@@ -26,6 +27,9 @@ import { SiteReviews } from "@/components/site-reviews/SiteReviews";
 import { sealedHero } from "@/lib/sealed-hero";
 import { GameTiles } from "@/components/GameTiles";
 import { InlineAds } from "@/components/InlineAds";
+import { Hero, WaysIn, type Way } from "@/components/home/Hero";
+import { HeroHand } from "@/components/home/HeroHand";
+import { heroHand } from "@/lib/hero-hand";
 import { Section } from "@/components/Section";
 import { adSearch, cardAds } from "@/lib/card-ads";
 import { rankBy, rankKits, rankProducts } from "@/lib/home-demand";
@@ -56,13 +60,13 @@ export function generateMetadata(): Metadata {
 export const revalidate = 21600;
 
 // The hero's ways in: the site's main sections, as plain links (the left sidebar is gone, owner 2026-12-06).
-const WAYS = [
-  ...(SITE.sealedOnly ? [{ href: "/sealed/booster-box", label: "Booster boxes" }] : [{ href: "/cards", label: "All cards" }]),
-  { href: "/sealed", label: "Sealed" },
-  ...(SITE.kits ? [{ href: "/kits", label: "Kits" }] : []),
-  { href: "/tools/deal-finder", label: "Deals" },
-  { href: "/sets", label: "Sets" },
-  { href: "/preorders", label: "Pre-orders" },
+const waysIn = (): Way[] => [
+  ...(SITE.sealedOnly ? [{ href: "/sealed/booster-box", label: "Booster boxes", icon: "box" as const }] : [{ href: "/cards", label: "All cards", icon: "grid" as const }]),
+  { href: "/sealed", label: "Sealed", icon: "pack" },
+  ...(SITE.kits && kitsOn() ? [{ href: "/kits", label: "Kits", icon: "gift" as const }] : []),
+  { href: "/tools/deal-finder", label: "Deals", icon: "tag" },
+  { href: "/sets", label: "Sets", icon: "sets" },
+  { href: "/preorders", label: "Pre-orders", icon: "calendar" },
 ];
 
 // The page, in RiftCompare's order (owner, 2026-11-03: "the way they structure
@@ -102,7 +106,7 @@ export default function Home() {
     { q: `Is ${SITE.name} free?`, a: `Yes, completely, and you don't need an account. ${SITE.name} is paid for by affiliate commissions: when you buy through some links, the store may pay us a small fee at no cost to you.` },
   ];
   return (
-    <div className="home-tidy flex flex-col gap-14">
+    <div className="home-flow home-tidy flex flex-col gap-14">
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE.name, url: SITE_URL, logo: `${SITE_URL}/icon.svg` }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: SITE_URL, publisher: { "@id": `${SITE_URL}/#org` }, potentialAction: { "@type": "SearchAction", target: `${SITE_URL}/cards?q={q}`, "query-input": "required name=q" } }} />
       {/* The products on this page, by their own URLs: the most popular, then the sealed shelf (SEO audit, 2026-11-03; 2026-11-20). */}
@@ -111,70 +115,51 @@ export default function Home() {
       )}
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
 
-      {/* The hero: the engine's band (a surface with a hairline under it, full width of the column), the search as its one
-          action, the living background behind it (HeroSparks) and the creators bubble in its corner. The words, the h1 and the
-          links are the ones the old hero carried. */}
-      <section className="hero-band relative -mx-4 -mt-6 overflow-x-clip border-b border-line px-4 pb-10 pt-8 sm:-mx-6 sm:px-8 sm:pb-14 sm:pt-12">
-        {/* Phone hero, 2026-11-19 (owner: "way too much going on in the mobile version of the home page"): the headline, the
-            words and the link to every card. The header already has the search and the market, so the creators bubble, the
-            market row, the ways in and the counts show from sm up; the sealed shelf follows straight
-            after. Same HTML at every width. */}
+      {/* The hero: one full screen (owner, 2026-12-25; DECISIONS.md, "The full-screen hero"): the words, the search and the region on a lit
+          stage, today's most-opened products in a hand under them, the ways in at its foot. The h1, the words and the links are the ones
+          it always carried; the phone keeps the headline, the bold line and the products (its header has the search and the region). */}
+      <Hero hand={<HeroHand items={heroHand([...hero.featured, ...hero.packs])} />} ways={<WaysIn links={waysIn()} label={`Popular ${SITE.gameShort} pages`} />}>
         <div className="hidden sm:contents"><CreatorsBubble /></div>
-        {/* One plain column (owner, 2026-12-06: "very simple, one big hero"): the words, the search, the region row and the ways in.
-            No hero art, sparks, trending chips or featured boxes; the products start straight under it. */}
-        <div className="mx-auto w-full max-w-[1440px]">
-          <div className="min-w-0">
-            <ChristmasGifts />
-            <p className="home-more eyebrow">{SITE.gameShort} price comparison</p>
-            <h1 className="hero-glow mt-3 max-w-4xl font-display text-3xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-              <span className="text-brand">{SITE.gameShort}</span> {heading}
-            </h1>
-            <p className="mt-4 max-w-3xl text-base leading-7 text-muted sm:text-lg">
-              <strong className="block text-ink">{lead}</strong>
-              {!line.US && <span className="home-more">Price check any {SITE.sealedOnly ? "booster box, case or deck" : "card or sealed product"} and find the cheapest place to buy: live prices from TCGplayer, eBay and {storeCount} stores in the US, UK, Canada, Australia and Europe, in your own currency, updated daily.</span>}
-            </p>
-            {/* A price first (2026-12-22, lib/home-line.ts): this is the page ChatGPT opens most, and it keeps about 200 characters from
-                the h1. The phone keeps the bold line only (home-tidy, globals.css; 2026-11-26), and so does a short laptop. */}
-            {line.US && (
-              <AnswerLine
-                lines={line}
-                tail={`Price check any ${SITE.sealedOnly ? "booster box, case or deck" : "card or sealed product"} across TCGplayer, eBay and ${storeCount} stores, updated daily.`}
-                className="home-more max-w-3xl text-base leading-7 text-muted sm:text-lg"
-              />
-            )}
-            <div className="hero-search relative z-30 mt-6 hidden w-full max-w-2xl sm:block"><SearchBox big /></div>
-            <div className="hidden sm:block">
-            <p className="eyebrow mt-6">Shopping from</p>
-            <MarketChooser className="mt-2" bare />
-            </div>
-            {/* The ways in (owner, 2026-12-06: the home as simple as RiftCompare's): the sections the left sidebar used to carry. */}
-            <ul className="mt-6 hidden w-full max-w-3xl grid-cols-3 gap-2 sm:grid lg:grid-cols-6">
-              {WAYS.filter((w) => w.href !== "/kits" || (SITE.kits && kitsOn())).map((w) => (
-                <li key={w.href}><Link href={w.href} className="way chip w-full justify-center">{w.label}</Link></li>
-              ))}
-            </ul>
-            <p className="mt-5 hidden flex-wrap items-center gap-2 text-sm sm:flex">
-              {m ? (
-                <>
-                  {!SITE.sealedOnly && <span className="hero-stat"><b className="tabular">{m.counts.cards.toLocaleString()}</b> cards</span>}
-                  <span className="hero-stat"><b className="tabular">{m.counts.sealed}</b> sealed products</span>
-                  <span className="hero-stat"><b className="tabular">{storeCount}</b> stores</span>
-                  <span className="hero-stat">prices updated <LiveAgo iso={m.updatedAt} initial={ago(m.updatedAt)} /></span>
-                </>
-              ) : (
-                <span className="hero-stat">Prices update daily</span>
-              )}
-              {upcoming && <Link className="hero-stat hover:border-ink/40" href={preorderPath(upcoming)}>{upcoming.name} pre-orders →</Link>}
-            </p>
-            {/* The newest released set, as words, at every width (merch, 2026-11-22: /sets/stardust-trails took 147 of 205 views
-                in 7 days, more than the home page's 77, and the home named no set). A way in, never a product. */}
-            <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm sm:mt-3">
-              {latest && <Link href={`/sets/${latest.slug}`} className="link font-semibold">{latest.name} prices →</Link>}
-              {SITE.sealedOnly ? <Link href="/sealed" className="link font-semibold">All {m?.counts.sealed ?? ""} sealed products →</Link> : <Link href="/cards" className="link font-semibold">All {m?.counts.cards.toLocaleString() ?? ""} cards in the database →</Link>}
-            </p>
-          </div>
+        <ChristmasGifts />
+        <p className="home-more hero-pill">{SITE.gameShort} price comparison</p>
+        <h1 className="hero-h1">
+          <span className="text-brand">{SITE.gameShort}</span> {heading}
+        </h1>
+        <p className="hero-sub">
+          <strong className="block text-ink">{lead}</strong>
+          {!line.US && <span className="home-more">Price check any {SITE.sealedOnly ? "booster box, case or deck" : "card or sealed product"} and find the cheapest place to buy: live prices from TCGplayer, eBay and {storeCount} stores in the US, UK, Canada, Australia and Europe, in your own currency, updated daily.</span>}
+        </p>
+        {/* A price first (2026-12-22, lib/home-line.ts): this is the page ChatGPT opens most, and it keeps about 200 characters from
+            the h1. The phone keeps the bold line only (home-tidy, globals.css; 2026-11-26). */}
+        {line.US && (
+          <AnswerLine
+            lines={line}
+            tail={`Price check any ${SITE.sealedOnly ? "booster box, case or deck" : "card or sealed product"} across TCGplayer, eBay and ${storeCount} stores, updated daily.`}
+            className="home-more hero-sub hero-line"
+          />
+        )}
+        <div className="hero-search relative z-30 hidden sm:block"><SearchBox big /></div>
+        <div className="hero-markets hidden sm:block">
+          <MarketChooser className="justify-center" bare />
         </div>
-      </section>
+        {/* The newest released set, as words, at every width (merch, 2026-11-22: /sets/stardust-trails took 147 of 205 views
+            in 7 days, more than the home page's 77, and the home named no set). A way in, never a product. */}
+        <p className="hero-meta">
+          {m ? (
+            <>
+              {!SITE.sealedOnly && <span className="max-sm:hidden"><b>{m.counts.cards.toLocaleString()}</b> cards</span>}
+              <span className="max-sm:hidden"><b>{m.counts.sealed}</b> sealed products</span>
+              <span className="max-sm:hidden"><b>{storeCount}</b> stores</span>
+              <span className="max-sm:hidden">prices updated <LiveAgo iso={m.updatedAt} initial={ago(m.updatedAt)} /></span>
+            </>
+          ) : (
+            <span className="max-sm:hidden">Prices update daily</span>
+          )}
+          {upcoming && <Link className="link max-sm:hidden" href={preorderPath(upcoming)}>{upcoming.name} pre-orders →</Link>}
+          {latest && <Link href={`/sets/${latest.slug}`} className="link font-semibold">{latest.name} prices →</Link>}
+          {SITE.sealedOnly ? <Link href="/sealed" className="link font-semibold">All {m?.counts.sealed ?? ""} sealed products →</Link> : <Link href="/cards" className="link font-semibold">All {m?.counts.cards.toLocaleString() ?? ""} cards in the database →</Link>}
+        </p>
+      </Hero>
 
       {/* Multi-game sites (SITE.lines): one tile per game, straight under the hero. */}
       <GameTiles />
@@ -201,6 +186,9 @@ export default function Home() {
           <KitGrid items={rankKits(featuredKits()).slice(0, 6)} rail />
         </Section>
       )}
+
+      {/* The look inside Premium (owner, 2026-12-25: "premium features … locked behind an opacity screen"), after the first products. */}
+      <div className="sd"><HomePeek /></div>
 
       {/* Guides high on the page, on phones too (owner, 2026-12-20: "blogs and guides are our biggest lever to get visitors"):
           right after the products (products first, 2026-11-13), each with its real product photos (content/blog/photos.ts).

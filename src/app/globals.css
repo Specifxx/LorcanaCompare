@@ -371,35 +371,10 @@ html:has(.menu-sheet[open]) {
    brand colour behind the headline and the canvas of drifting motes that part
    around the pointer (HeroSparks; also on DexCompare and OP Compare). The canvas
    is decoration under the content; reduced motion stills it. */
-.hero-band {
-  background:
-    radial-gradient(60rem 24rem at 50% -30%, rgb(var(--brand) / 0.22), transparent 60%),
-    radial-gradient(30rem 16rem at 10% 110%, rgb(var(--accent) / 0.08), transparent 60%),
-    radial-gradient(30rem 16rem at 90% 110%, rgb(var(--brand) / 0.1), transparent 60%),
-    rgb(var(--surface));
-}
-.hero-band > :not(.hero-sparks):not(.hero-corner):not(.hud) { position: relative; z-index: 1; }
-@media (min-width: 640px) {
-  .hero-band > .hero-corner { position: absolute; }
-}
-.hero-sparks { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.hero-glow { text-shadow: 0 0 40px rgb(var(--brand) / 0.25); letter-spacing: -0.02em; }
 
 /* ── Scroll motion ──────────────────────────────────────────────────────────
    Scroll-driven, never scroll-triggered (CSS view timelines): transform only,
    never opacity, so nothing is hidden from a crawler; reduced motion gets none. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .sd, .sd-stagger { view-timeline-name: --sd; }
-    .sd { animation: sd-in linear both; animation-timeline: --sd; animation-range: entry 0% entry 220px; }
-    .sd-stagger > * { animation: sd-in linear both; animation-timeline: --sd; animation-range: entry 0% entry 220px; }
-    .sd-stagger > :nth-child(2) { animation-range: entry 30px entry 250px; }
-    .sd-stagger > :nth-child(3) { animation-range: entry 60px entry 280px; }
-    .sd-stagger > :nth-child(4) { animation-range: entry 90px entry 310px; }
-    .sd-stagger > :nth-child(5) { animation-range: entry 120px entry 340px; }
-    .sd-stagger > :nth-child(n + 6) { animation-range: entry 150px entry 370px; }
-  }
-}
 @keyframes sd-in { from { transform: translate3d(0, 26px, 0); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
@@ -409,12 +384,6 @@ html:has(.menu-sheet[open]) {
 :root[data-season="halloween"] {
   --accent: 255 122 26;
   --spark: 255 122 26;
-}
-:root[data-season="halloween"] .hero-band {
-  background:
-    radial-gradient(60rem 20rem at 80% -10%, rgba(255, 122, 26, 0.22), transparent 60%),
-    radial-gradient(40rem 18rem at 10% 110%, rgba(124, 58, 237, 0.25), transparent 60%),
-    rgb(var(--surface));
 }
 .bat { position: absolute; width: 28px; height: 14px; opacity: 0.7; animation: bat-fly 14s linear infinite; }
 @keyframes bat-fly {
@@ -594,8 +563,6 @@ html:has(.menu-sheet[open]) {
 }
 /* xmas-logo:end */
 
-
-
 /* The beta forum (src/components/forum/forum.css) in this site's colours. */
 .fm {
   --fm-card: rgb(var(--surface));
@@ -651,7 +618,6 @@ html:has(.menu-sheet[open]) {
 @media (max-width: 480px) { .game-fan { width: 96px; height: 90px; top: 12px; right: 8px; } .game-fan-card { width: 52px; } .game-fan-0 { right: 32px; } .game-fan-1 { right: 16px; } .game-tile-name, .game-tile-blurb { padding-right: 100px; } }
 @media (prefers-reduced-motion: reduce) { .game-tile { transition: none; } .game-tile:hover { transform: none; } .game-fan-card { transition: none; } }
 
-
 /* ── The full-width layout and the featured-product hero (owner, 2026-11-08: "how they feature some products on the hero and how it
    uses the full screen", KaeYoung and ScentCompare's) ─────────────────────────────────────────────────────────────────────────────
    From 1280px the shell runs the full width of the window (the side rails are gone, owner 2026-11-13). Margins, not a max-width of 100vw - 272px: 100vw counts a desktop scrollbar, which would push
@@ -665,26 +631,7 @@ html:has(.menu-sheet[open]) {
   }
 }
 /* The hero's stat line, as chips. */
-.hero-stat {
-  @apply inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-sm text-muted;
-}
-.hero-stat b {
-  @apply font-bold text-ink;
-}
 /* A featured product card (components/home/HeroCards.tsx): photo on the plate, then type, name, price and stores. */
-.hc-card {
-  @apply card flex h-full flex-col overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-lift;
-}
-.hc-art {
-  @apply relative flex aspect-square items-center justify-center rounded-none ring-0;
-}
-.hc-save {
-  @apply absolute left-2 top-2 rounded-full bg-open-soft px-2 py-0.5 text-xs font-bold text-open;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hc-card { transition: none; }
-  .hc-card:hover { transform: none; }
-}
 
 /* A sideways scroller is the containing block of what it holds (2026-11-13). Visually hidden labels (`sr-only`, position
    absolute) inside a tile strip were laid out at their static place far to the right of an unpositioned scroller, outside
@@ -1027,138 +974,16 @@ body > header::before { bottom: -1px; }
 }
 
 /* The hero band: deep space, lit from above. */
-.hero-band {
-  background:
-    radial-gradient(60rem 26rem at 30% -30%, rgb(var(--glow) / 0.34), transparent 62%),
-    radial-gradient(36rem 26rem at 88% 50%, rgb(var(--glow) / 0.16), transparent 68%),
-    radial-gradient(30rem 16rem at 6% 112%, rgb(var(--accent) / 0.08), transparent 60%),
-    linear-gradient(180deg, rgb(var(--surface)), rgb(var(--bg)));
-}
-:root[data-theme="light"] .hero-band {
-  background:
-    radial-gradient(60rem 26rem at 30% -30%, rgb(var(--glow) / 0.2), transparent 62%),
-    radial-gradient(36rem 26rem at 88% 50%, rgb(var(--glow) / 0.1), transparent 68%),
-    linear-gradient(180deg, rgb(var(--surface)), rgb(var(--raised)));
-}
 
 /* The hero's art (components/home/HeroArt.tsx). Under the words (the band lifts everything else to z-index 1), never in the
    flow, never clickable, clipped to the band: the band is the page's own column, so nothing reaches the window's sides. */
-.hero-band > .hud {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: clip;
-  pointer-events: none;
-  /* The reticle's size and place (the sweep shares them). Phones: small, mostly off the top right corner, faint. */
-  --rs: 21rem;
-  --rr: -8.5rem;
-  --rt: -7rem;
-  --ro: 0.3;
-  /* Panel lines: a fine grid and a coarse one, fading out towards the words. */
-  background-image:
-    linear-gradient(rgb(var(--glow) / 0.13) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(var(--glow) / 0.13) 1px, transparent 1px),
-    linear-gradient(rgb(var(--glow) / 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(var(--glow) / 0.06) 1px, transparent 1px);
-  background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
-  background-position: -1px -1px;
-}
-.hud::before,
-.hud::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-}
 /* The grid is cut away where the words are: this veil is the band's own colour, strong at the left, gone at the right. */
-.hud::before {
-  inset: 0;
-  background: linear-gradient(90deg, rgb(var(--surface) / 0.94) 0%, rgb(var(--surface) / 0.8) 38%, transparent 78%), linear-gradient(0deg, rgb(var(--bg) / 0.9), transparent 30%);
-}
-:root[data-theme="light"] .hud::before {
-  background: linear-gradient(90deg, rgb(var(--surface) / 0.96) 0%, rgb(var(--surface) / 0.85) 38%, transparent 78%), linear-gradient(0deg, rgb(var(--raised) / 0.9), transparent 30%);
-}
 /* A gauge along the foot of the band: fine ticks, a long one every fifth, and a short tricolour mark. */
-.hud::after {
-  left: 1rem;
-  bottom: 0.7rem;
-  width: min(22rem, 60%);
-  height: 8px;
-  opacity: 0.8;
-  background:
-    linear-gradient(90deg, rgb(var(--brand)) 0 2.5rem, transparent 0 2.75rem, rgb(var(--accent)) 0 3.5rem, transparent 0 3.75rem, rgb(var(--amber)) 0 4.25rem, transparent 0) 0 100% / 100% 2px no-repeat,
-    repeating-linear-gradient(90deg, rgb(var(--muted) / 0.7) 0 1px, transparent 1px 40px) 0 0 / 100% 5px no-repeat,
-    repeating-linear-gradient(90deg, rgb(var(--muted) / 0.4) 0 1px, transparent 1px 8px) 0 0 / 100% 3px no-repeat;
-  -webkit-mask-image: linear-gradient(90deg, #000 60%, transparent);
-  mask-image: linear-gradient(90deg, #000 60%, transparent);
-}
-.hud-ret,
-.hud-sweep {
-  position: absolute;
-  right: var(--rr);
-  top: var(--rt);
-  width: var(--rs);
-  height: var(--rs);
-}
-.hud-ret {
-  stroke: rgb(var(--glow));
-  opacity: var(--ro);
-}
-.hud-ret g {
-  transform-box: view-box;
-  transform-origin: 300px 300px;
-}
-.hud-ret .hr-b { stroke: rgb(var(--ink)); opacity: 0.7; }
-.hud-ret .hr-red { stroke: rgb(var(--accent)); }
-.hud-ret .hr-dot { stroke: none; fill: rgb(var(--amber)); }
 /* The radar's sweep: a wedge of light that fades behind its leading edge. */
-.hud-sweep {
-  border-radius: 50%;
-  opacity: min(1, calc(var(--ro) * 1.6));
-  background: conic-gradient(from 0deg, transparent 0deg 262deg, rgb(var(--glow) / 0.05) 290deg, rgb(var(--glow) / 0.5) 358deg, rgb(var(--ink) / 0.9) 360deg);
-  -webkit-mask-image: radial-gradient(closest-side, transparent 0 1.5%, #000 2% 76%, transparent 77.5%);
-  mask-image: radial-gradient(closest-side, transparent 0 1.5%, #000 2% 76%, transparent 77.5%);
-}
 /* A streak of light crossing the band. Still, it is a faint line near the top; moving, it crosses every few seconds. */
-.hud-beam {
-  position: absolute;
-  left: 0;
-  width: 26rem;
-  height: 2px;
-  border-radius: 2px;
-  --ba: -16deg;
-  --bx: 40vw;
-  opacity: 0.3;
-  transform: rotate(var(--ba)) translate3d(var(--bx), 0, 0);
-  transform-origin: 0 50%;
-  background: linear-gradient(90deg, transparent, rgb(var(--glow) / 0.5) 55%, rgb(var(--ink)) 100%);
-  box-shadow: 0 0 14px 1px rgb(var(--glow) / 0.75);
-}
-.hud-beam-1 { top: 62%; }
-.hud-beam-2 {
-  top: 104%;
-  width: 16rem;
-  --ba: -16deg;
-  --bx: 70vw;
-  opacity: 0.22;
-  background: linear-gradient(90deg, transparent, rgb(var(--accent) / 0.5) 55%, rgb(255 226 226) 100%);
-  box-shadow: 0 0 14px 1px rgb(var(--accent) / 0.7);
-}
-:root[data-theme="light"] .hud-beam { background: linear-gradient(90deg, transparent, rgb(var(--glow) / 0.35) 55%, rgb(var(--glow)) 100%); }
-:root[data-theme="light"] .hud-beam-2 { background: linear-gradient(90deg, transparent, rgb(var(--accent) / 0.3) 55%, rgb(var(--accent)) 100%); }
-@media (min-width: 640px) {
-  .hero-band > .hud { --rs: 30rem; --rr: -9rem; --rt: -8rem; --ro: 0.42; }
-}
 /* From lg the hero has its second column (two featured boxes): the reticle is centred on it, so the boxes sit in its sights. */
-@media (min-width: 1024px) {
-  .hero-band > .hud { --rs: 40rem; --rr: calc(2rem + 240px - 20rem); --rt: calc(50% - 19.25rem); --ro: 0.55; }
-}
-:root[data-theme="light"] .hud-ret { opacity: calc(var(--ro) * 0.6); }
-:root[data-theme="light"] .hud-sweep { opacity: calc(var(--ro) * 0.5); }
 
 /* The headline's key word is written in light, and the light runs across it. */
-.hero-glow { text-shadow: 0 0 60px rgb(var(--glow) / 0.45); }
-:root[data-theme="light"] .hero-glow { text-shadow: none; }
-.hero-glow .text-brand,
 .pp-price {
   background: var(--lit) 0 0 / 220% 100%;
   -webkit-background-clip: text;
@@ -1196,15 +1021,13 @@ body > header::before { bottom: -1px; }
 }
 .hud-chips > li:nth-child(3n + 2) .chip { --c: var(--accent); }
 .hud-chips > li:nth-child(3n + 3) .chip { --c: var(--amber); }
-.hud-chips .chip,
-.hero-stat {
+.hud-chips .chip {
   background-color: rgb(var(--surface) / 0.72);
 }
 .hud-chips .chip:hover {
   border-color: rgb(var(--c, var(--brand)) / 0.8);
   box-shadow: 0 10px 24px -14px rgb(var(--c, var(--brand)) / 0.9);
 }
-.hero-stat b { color: rgb(var(--brand-strong)); }
 
 /* Every card: a surface with a little light in it rather than a flat slab. Never the sponsored banners (.bnr). */
 .card:not(.bnr),
@@ -1387,14 +1210,6 @@ a.card:hover {
 /* The motion. Slow, and only what a compositor moves: the reticle's rings turn, the sweep goes round, a streak crosses, light
    runs over the headline and across a tile the pointer has reached. All of it stays still for a visitor who asked for less. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  .hud-ret .hr-a { animation: hud-spin 160s linear infinite; }
-  .hud-ret .hr-b { animation: hud-spin 46s linear infinite reverse; }
-  .hud-ret .hr-c { animation: hud-lock 7s ease-in-out infinite alternate; }
-  .hud-ret .hr-dot { animation: hud-blink 2.4s ease-in-out infinite alternate; }
-  .hud-sweep { animation: hud-spin 9s linear infinite; }
-  .hud-beam { animation: hud-beam 11s cubic-bezier(0.3, 0, 0.2, 1) 1.2s infinite both; }
-  .hud-beam-2 { animation-duration: 17s; animation-delay: 6s; }
-  .hero-glow .text-brand,
   .pp-price { animation: lit-run 7s ease-in-out infinite alternate; }
   .hero-search::before { animation: lit-run 6s linear infinite alternate; }
   body > header::before { animation: lit-run 14s ease-in-out infinite alternate; }
@@ -1416,10 +1231,6 @@ a.card:hover {
 @keyframes lit-run { to { background-position: 100% 0; } }
 @keyframes pp-lock { from { transform: scale(1.025); opacity: 0.45; } to { transform: none; opacity: 0.95; } }
 /* On a phone the art sits behind running text: the veil over the grid is heavier there. */
-@media (max-width: 639.98px) {
-  .hud::before { background: linear-gradient(90deg, rgb(var(--surface) / 0.9), rgb(var(--surface) / 0.55)), linear-gradient(0deg, rgb(var(--bg) / 0.9), transparent 30%); }
-  :root[data-theme="light"] .hud::before { background: linear-gradient(90deg, rgb(var(--surface) / 0.92), rgb(var(--surface) / 0.6)); }
-}
 
 /* ── The phone's home page, tidied (owner, 2026-11-26: "there's just too much going on, especially for mobile phone"). On a phone
    the page is one path: the headline and its one bold line, the most popular products on the first screen, the sealed shelf,
@@ -1430,20 +1241,13 @@ a.card:hover {
    `home-deals`. DECISIONS.md, 2026-11-26. ── */
 @media (max-width: 639px) {
   .home-tidy .home-more,
-  .home-tidy > section.sd > div:first-child > div > p,
   .home-tidy .sealed-hero > div:first-child > div > p,
   .home-tidy .home-deals > :nth-child(n + 4) {
     display: none;
   }
   /* One promo a page: the strip under the header, while it shows (its close button sets display: none on it). */
-  :root body:has([data-holiday-strip]:not([style*="display: none"])) .home-tidy .hero-band .xmas-pill-row {
-    display: none;
-  }
   .home-tidy {
     gap: 2.5rem;
-  }
-  .home-tidy .hero-band {
-    padding-bottom: 1.75rem;
   }
 }
 
@@ -1455,13 +1259,6 @@ a.card:hover {
    ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── */
 :root { --ds-radius: 10px; --ds-radius-sm: 6px; }
 /* The coloured word and the product price are solid colour, still. A price is read, never shimmered. */
-.hero-glow { text-shadow: none !important; letter-spacing: -0.035em; }
-.hero-glow .text-brand {
-  background: none !important;
-  color: rgb(var(--brand)) !important;
-  -webkit-text-fill-color: currentColor !important;
-  animation: none !important;
-}
 .pp-price {
   background: none !important;
   color: rgb(var(--ink)) !important;
@@ -1530,7 +1327,7 @@ h2 { letter-spacing: -0.025em; font-weight: 600 !important; }
 }
 
 /* 3. The header: one quiet row. No gradient Premium pill, no filled sign-in: ghost controls, one hairline. */
-header {
+header.sticky {
   background: rgb(var(--bg) / 0.96) !important;
   border-bottom: 1px solid rgb(var(--line)) !important;
   box-shadow: none !important;
@@ -1710,10 +1507,6 @@ table .btn-primary, table .btn-tcg {
 
 /* Shopping refresh: no extra requests or entrance delay. */
 :root { --ce-highlight: rgb(var(--brand)); }
-:is(.hero-band,.game-hero) {
-  background-image: radial-gradient(ellipse at 92% 8%,color-mix(in srgb,var(--ce-highlight) 12%,transparent),transparent 58%),
-    repeating-radial-gradient(ellipse 400px 320px at 105% 8%,transparent 0 22px,color-mix(in srgb,var(--ce-highlight) 7%,transparent) 23px,transparent 24px 31px);
-}
 :is(.pc-link,.game-tile,.card-surface) {
   border-radius: 15px !important;
   box-shadow: 0 2px 3px rgb(0 0 0 / .03),0 7px 20px -15px rgb(0 0 0 / .23) !important;
@@ -1784,24 +1577,12 @@ table .btn-primary, table .btn-tcg {
    taller screens are unchanged, and the Christmas pill, creators bubble, search, markets, ways in and set links all stay. */
 @media (min-width: 1024px) and (max-height: 900px) {
   .home-tidy { row-gap: 1.5rem; }
-  .home-tidy > .hero-band { padding-top: 1rem; padding-bottom: 1rem; }
-  .hero-band .xmas-pill-row { margin-bottom: .5rem; }
-  .hero-band .min-w-0 > p.home-more.eyebrow { display: none; }
-  .hero-band h1.hero-glow { margin-top: 0; font-size: 2.6rem; }
-  .hero-band .min-w-0 > p.max-w-3xl { margin-top: .6rem; }
-  .hero-band .min-w-0 > p.max-w-3xl > span.home-more, .hero-band .min-w-0 > p.home-more.max-w-3xl { display: none; }
-  .hero-band .hero-search { margin-top: 1rem; }
-  .hero-band .pg { margin-top: .6rem; }
-  .hero-band .min-w-0 > ul.mt-6 { margin-top: .75rem; }
-  .hero-band .min-w-0 > p.mt-5 { display: none; }
-  .hero-band .min-w-0 > p:last-child { margin-top: .6rem; }
 }
 
 /* Tablets in portrait (768-1023px, UI pass 2026-12-16): the first products sat ~10px under an iPad's fold. Spacing only,
    nothing hidden. */
 @media (min-width: 768px) and (max-width: 1023px) {
   .home-tidy { row-gap: 2.5rem; }
-  .home-tidy > .hero-band { padding-top: 2rem; padding-bottom: 2rem; }
 }
 
 /* Lorcana Compare's own page classes, kept from its card-engine look (2026-12-18, the move onto the Dex / MTG engine):
@@ -1824,3 +1605,177 @@ html:not([data-bx="on"]) .bx-only { display: none !important; }
   .answer-line > span, .answer-line::before { grid-area: 1 / 1; }
   .answer-line::before { content: attr(data-hold); visibility: hidden; }
 }
+
+/* show:start (owner, 2026-12-25: "one massive screen, and it filled up the entire screen … much better scroll animations … more dynamic"; "more
+   graphics … not one solid colour"). DECISIONS.md, "The full-screen hero". CSS only, no script: the hero's lit stage and its hand of products,
+   the scroll-driven motion, and the light and depth every page shares. Motion moves things and never hides them (no opacity 0), so a crawler,
+   an old browser and a reduced-motion visitor all see the finished page. Delete the block to undo it. */
+:root {
+  --show-1: 122 84 240;
+  --show-2: 56 74 214;
+  --show-3: 238 184 84;
+  --show-g: 112 72 232;
+  --show-b1: 255 214 124;
+  --show-b2: 214 154 48;
+  --show-bi: 32 20 4;
+  --show-edge: 255 255 255;
+  --show-lift: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 18px 34px -26px rgb(0 0 0 / 0.9);
+  --show-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+:root[data-theme="light"] {
+  --show-lift: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 16px 30px -24px rgb(24 30 60 / 0.4);
+}
+
+/* 1. The stage. */
+.hero-full { view-timeline: --hero block; display: flex; flex-direction: column; min-height: calc(100svh - var(--hdr)); background: none !important; border: 0; }
+.show-stage { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, #000 7rem calc(100% - 9rem), transparent); mask-image: linear-gradient(transparent, #000 7rem calc(100% - 9rem), transparent); }
+.show-beam { position: absolute; inset: 0;
+  background:
+    radial-gradient(46% 58% at 50% 62%, rgb(var(--show-1) / 0.34), transparent 72%),
+    radial-gradient(42% 60% at 10% 24%, rgb(var(--show-2) / 0.42), transparent 72%),
+    radial-gradient(40% 56% at 92% 30%, rgb(var(--show-3) / 0.32), transparent 72%),
+    radial-gradient(70% 40% at 50% 20%, rgb(var(--bg) / 0.62), transparent 78%); }
+/* The table under the boxes: a surface that catches the light. */
+.show-floor { position: absolute; inset: auto -10% 0; height: 30%; background: radial-gradient(50% 100% at 50% 0%, rgb(var(--show-edge) / 0.14), transparent 72%); -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
+:root[data-theme="light"] .show-floor { background: radial-gradient(50% 100% at 50% 0%, rgb(30 40 90 / 0.14), transparent 72%); }
+
+/* The words: centred on the stage. */
+.hero-full .hero-in { align-items: center; text-align: center; padding-top: clamp(1.5rem, 4svh, 3.5rem) !important; padding-bottom: clamp(1.25rem, 3svh, 2.5rem) !important; z-index: 5; }
+.hero-full .hero-in:has([aria-expanded="true"]) { z-index: 30; }
+.hero-full .hero-h1 { font-weight: 750 !important; font-size: clamp(2.35rem, 6.2vw, 5rem) !important; line-height: 1 !important; max-width: 17ch; text-wrap: balance; }
+.hero-full .hero-h1.hero-h1-long { font-size: clamp(2rem, 4.4vw, 3.6rem) !important; max-width: 24ch; }
+.hero-full .hero-sub { margin-top: 1rem; }
+.hero-full .hero-search { width: 100%; max-width: 42rem; margin-inline: auto; margin-top: 1.5rem; }
+.hero-full .hero-meta { justify-content: center; border-top: 0; padding-top: 0; margin-top: 1rem; }
+.hero-full :is(.hero-markets, .hero-regions) { margin-top: 1rem; justify-content: center; }
+.hero-full .hero-pill { margin-bottom: 0.875rem; }
+.hero-full .xmas-pill-row { justify-content: center !important; }
+
+.hero-full .hero-h1 .text-brand, :root[data-theme] .hero-full .hero-h1 .text-brand { color: inherit !important; }
+.hero-full .hero-pill { font-size: 0.875rem !important; font-weight: 500; letter-spacing: 0 !important; text-transform: none !important; }
+.hero-pill-dot, .hero-full .hero-meta > span[aria-hidden] { display: none; }
+/* The page's column is narrower than the window: the light runs to the window's edges, cut there by <main>. */
+.hero-full { overflow: visible !important; }
+.hero-full .show-stage { inset-inline: calc(50% - 50vw); }
+#main { overflow-x: clip; }
+
+/* 2. The hand: five real products, each on its own lit card. --i runs -2..2 from the left, --a is its distance from the middle. */
+.show-hand { --w: clamp(150px, min(17vw, 28svh), 250px); position: relative; z-index: 10; flex: none; width: 100%; height: calc(var(--w) * 1.5); margin: auto 0; padding: 0; list-style: none; perspective: 1500px; perspective-origin: 50% 20%; }
+.show-hand > li { position: absolute; left: 50%; top: 0; width: var(--w); margin-left: calc(var(--w) / -2); z-index: calc(5 - var(--a)); transform-origin: 50% 130%;
+  transform: translate3d(calc(var(--i) * var(--w) * 0.7), calc(var(--a) * var(--a) * var(--w) * 0.05), calc(var(--a) * -70px)) rotateY(calc(var(--i) * -13deg)) rotateZ(calc(var(--i) * 5deg)); }
+.show-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 1.125rem; color: #14161c; background: radial-gradient(90% 60% at 50% 24%, #fff 30%, #eef1f7 72%, #d9deea);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.5) inset, 0 2px 3px rgb(0 0 0 / 0.4), 0 22px 30px -12px rgb(0 0 0 / 0.55), 0 60px 70px -30px rgb(0 0 0 / 0.7);
+  transition: translate 0.45s var(--show-ease), scale 0.45s var(--show-ease); }
+:root[data-theme="light"] .show-card { box-shadow: 0 0 0 1px rgb(24 30 60 / 0.08), 0 2px 3px rgb(24 30 60 / 0.14), 0 22px 30px -14px rgb(24 30 60 / 0.34), 0 60px 70px -34px rgb(24 30 60 / 0.42); }
+.show-card img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; padding: 0 9% 4%; mix-blend-mode: multiply; }
+.show-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(112deg, transparent 32%, rgb(255 255 255 / 0.75) 47%, rgb(255 255 255 / 0.12) 55%, transparent 66%) 30% 0 / 260% 100% no-repeat; }
+/* The price heads the card, so it is on the first screen even where the hand runs past the fold. */
+.show-name { position: relative; z-index: 1; display: block; margin-bottom: 0.75rem; padding: 0 0.75rem; font-size: 0.8125rem; font-weight: 600; line-height: 1.25; height: 2.5em; overflow: hidden; text-align: center; }
+.show-price { position: relative; z-index: 1; order: -1; display: block; padding: 0.75rem 0.75rem 0.25rem; text-align: center; font-family: var(--v2-mono); font-size: 1.25rem; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.show-card:focus-visible { outline: 3px solid rgb(var(--brand)); outline-offset: 4px; }
+
+/* 3. The ways in: a glass bar over the foot of the hand. */
+.hero-full > .ways { position: relative; z-index: 20; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.25rem; width: min(100% - 2rem, 58rem); max-width: none; margin: -1.5rem auto 1.5rem; padding: 0.375rem; border-radius: 1.25rem; overflow: visible; contain: none; list-style: none;
+  background: rgb(var(--surface) / 0.7); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow: 0 0 0 1px rgb(var(--ink) / 0.12), 0 1px 0 rgb(var(--show-edge) / 0.14) inset, 0 24px 44px -22px rgb(0 0 0 / 0.6); }
+.hero-full > .ways .way { min-width: 0; min-height: 3.5rem !important; justify-content: center !important; gap: 0.5rem !important; padding: 0.5rem !important; border: 0 !important; border-radius: 0.95rem !important; background: transparent !important; box-shadow: none !important; font-size: 0.8125rem; line-height: 1.15; white-space: normal; }
+.hero-full > .ways .way:hover, .hero-full > .ways .way:focus-visible { background: rgb(var(--ink) / 0.08) !important; }
+.hero-full > .ways .way-icon { width: 1.75rem; height: 1.75rem; background: none; box-shadow: none; color: rgb(var(--brand)); }
+.hero-full > :is(p, a):last-child { position: relative; z-index: 20; margin: -0.5rem auto 1rem; }
+@media (max-width: 1023.98px) {
+  .hero-full > .ways { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 639.98px) {
+  .hero-full { min-height: calc(100svh - var(--hdr) - 4.5rem); }
+  .hero-full .hero-in { padding-top: 1.5rem !important; padding-bottom: 1.5rem !important; }
+  .hero-full .hero-search { margin-top: 1.125rem; }
+  .show-hand { --w: 44vw; height: calc(var(--w) * 1.62); }
+  .show-hand > li { transform: translate3d(calc(var(--i) * var(--w) * 0.56), calc(var(--a) * var(--a) * var(--w) * 0.05), calc(var(--a) * -60px)) rotateY(calc(var(--i) * -14deg)) rotateZ(calc(var(--i) * 6deg)); }
+  .hero-full > .ways .way { flex-direction: column !important; gap: 0.125rem !important; font-size: 0.75rem; text-align: center !important; }
+  .hero-full > .ways .way-icon { width: 1.375rem; height: 1.375rem; }
+}
+/* A short laptop keeps the headline, the search and the products on one screen. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .hero-full .hero-in { padding-top: 1.5rem !important; padding-bottom: 1.25rem !important; }
+  .hero-full .hero-h1, .hero-full .hero-h1.hero-h1-long { font-size: 3.1rem !important; }
+  .hero-full .hero-search { margin-top: 1rem; }
+  .hero-full .hero-meta { margin-top: 0.75rem; }
+}
+
+/* 4. Every page: a soft light at the top, panels with an edge that catches it. */
+body { isolation: isolate; }
+body::before { content: ""; position: absolute; inset: 0 0 auto; height: 52rem; z-index: -1; pointer-events: none;
+  background: radial-gradient(56% 100% at 50% 0%, rgb(var(--show-1) / 0.13), transparent 72%), radial-gradient(46% 90% at 94% 0%, rgb(var(--show-3) / 0.24), transparent 70%), radial-gradient(42% 80% at 3% 6%, rgb(var(--show-2) / 0.28), transparent 72%); }
+/* On paper the same light is a tint, not a wash. */
+:root[data-theme="light"] body::before { opacity: 0.5; }
+.card, .card-surface, .set-tile { background-image: linear-gradient(180deg, rgb(var(--show-edge) / 0.04), transparent 42%); box-shadow: var(--show-lift) !important; border-radius: 16px; }
+:is(.pc-link, .hg-link) { background-image: linear-gradient(180deg, rgb(var(--show-edge) / 0.05), transparent 40%); border-radius: 18px; box-shadow: var(--show-lift); }
+/* The photo's plate is lit from above, with the product's own weight on it. */
+:is(.pc-plate, .plate, .hg-plate) { background: radial-gradient(90% 70% at 50% 28%, #fff 30%, #eff1f6 74%, #dde1ea) !important; }
+.btn-primary { background-image: linear-gradient(180deg, rgb(255 255 255 / 0.22), transparent 55%), linear-gradient(100deg, rgb(var(--show-b1)), rgb(var(--show-b2))) !important; color: rgb(var(--show-bi)) !important; box-shadow: 0 1px 0 rgb(255 255 255 / 0.3) inset, 0 12px 20px -14px rgb(var(--show-b2) / 0.9); }
+
+/* The giveaway: the prize lit on its own stage, in the open. */
+.home-flow > .home-give { order: 1; }
+.home-give > :first-child { position: relative; isolation: isolate; overflow: hidden; border-radius: 24px; border: 0; padding: clamp(1.25rem, 3vw, 2.25rem); color: #fff;
+  background: radial-gradient(60% 130% at 10% 40%, rgb(232 176 74 / 0.5), transparent 62%), radial-gradient(60% 120% at 94% 0%, rgb(var(--show-g) / 0.7), transparent 66%), linear-gradient(120deg, #2a1d10, #16192c 55%, #0d1426) !important;
+  box-shadow: 0 0 0 1px rgb(255 226 160 / 0.22) inset, 0 30px 50px -34px rgb(0 0 0 / 0.9) !important; }
+.home-give > :first-child::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: conic-gradient(from 200deg at 11% 46%, transparent 0 8%, rgb(255 236 190 / 0.13) 11%, transparent 15% 24%, rgb(255 236 190 / 0.1) 28%, transparent 33% 46%, rgb(255 236 190 / 0.12) 50%, transparent 55% 100%); }
+.home-give .text-brand-strong { color: #ffd98a; }
+.home-give .bg-brand-soft { background: rgb(255 255 255 / 0.12); }
+.home-give .text-muted, .home-give .text-ink { color: rgb(255 255 255 / 0.86); }
+.home-give li { color: #fff; background: rgb(255 255 255 / 0.12); }
+.home-give img { width: clamp(5.5rem, 12vw, 9.5rem); height: auto; aspect-ratio: 1; box-shadow: 0 28px 34px -14px rgb(0 0 0 / 0.8); }
+.home-give :is(.gw-title, .font-display) { font-size: clamp(1.25rem, 2.6vw, 2rem); line-height: 1.12; letter-spacing: -0.025em; font-weight: 700; }
+.home-give .btn-primary { background-image: linear-gradient(180deg, #ffe6ac, #e5ab45) !important; color: #201404 !important; }
+
+/* 5. Motion. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The deal: each product slides up from the table into the hand, the middle one first. */
+  .show-card { animation: show-deal 0.9s calc(var(--a) * 90ms + 60ms) var(--show-ease) backwards; }
+  @media (hover: hover) and (pointer: fine) {
+    .show-card:hover { translate: 0 -6%; scale: 1.05; }
+    .show-hand > li:hover { z-index: 9; }
+    :is(.pc-link, .hg-link, .set-tile) { transition: translate 0.35s var(--show-ease), border-color 0.16s ease, background-color 0.16s ease; }
+    :is(.pc-link, .hg-link, .set-tile):hover { translate: 0 -6px; }
+  }
+  @supports (animation-timeline: view()) {
+    /* The first screen, tied to the hero's own way out of the window: the hand opens and rises, the words sink behind it, the light swells. */
+    .show-hand > li { animation: show-open linear both; animation-timeline: --hero; animation-range: exit-crossing 0% exit-crossing 90%; }
+    .show-card::after { animation: show-sheen linear both; animation-timeline: --hero; animation-range: exit-crossing 0% exit-crossing 90%; }
+    .hero-full .hero-in { animation: show-words linear both !important; animation-timeline: --hero !important; animation-range: exit-crossing 0% exit-crossing 90% !important; }
+
+    /* Below it: a heading slides in, products are dealt up from the page one after another. A grid's items follow their own way in;
+       a sideways row's follow the section's, because inside a scroller "in view" means the scroller. */
+    .home-flow section:not(.hero) { view-timeline: --sec block; }
+    .home-flow section h2 { animation: show-slide linear both; animation-timeline: --sec; animation-range: cover 0 cover 18rem; }
+    :is(.pc-link, .set-tile, .hg-link) { transform-origin: 50% 100%; animation: show-tile linear both; animation-timeline: view(); animation-range: entry 0 entry 15rem; }
+    :is(.pc-link, .set-tile, .hg-link):nth-child(2n), li:nth-child(2n) > :is(.pc-link, .set-tile, .hg-link) { animation-range: entry 2rem entry 18rem; }
+    .scroller :is(.pc-link, .set-tile, .hg-link) { animation: none; }
+    .home-give { animation: show-rise linear both; animation-timeline: view(); animation-range: entry 0 entry 20rem; }
+    .home-give img { animation: show-tilt linear both; animation-timeline: view(); animation-range: cover; }
+  }
+}
+@keyframes show-deal { from { transform: translateY(70%) rotate(calc(var(--i, 0) * -9deg)); } }
+@keyframes show-open { to { transform: translate3d(calc(var(--i) * var(--w) * 1.08), calc(var(--w) * -0.08 + var(--a) * var(--w) * 0.03), calc(var(--a) * 30px)) rotateY(calc(var(--i) * 9deg)) rotateZ(calc(var(--i) * 2deg)); } }
+@keyframes show-sheen { from { background-position: 100% 0; } to { background-position: -30% 0; } }
+@keyframes show-words { to { transform: translateY(7svh) scale(0.95); } }
+@keyframes show-slide { from { transform: translateX(1.25rem); } }
+@keyframes show-tile { from { transform: perspective(900px) translateY(3.25rem) rotateX(-20deg) scale(0.94); } }
+@keyframes show-rise { from { transform: translateY(4rem) scale(0.95); } }
+@keyframes show-tilt { from { transform: perspective(700px) rotateY(-28deg) rotate(-5deg); } to { transform: perspective(700px) rotateY(22deg) rotate(4deg); } }
+/* This site's own details: the links under the counts, and the shelves its own names draw (.sd was the old slide-in). */
+.hero-full .hero-line { margin-top: 0.5rem; max-width: 46rem; }
+.hero-full .hero-corner { order: -1; }
+.home-flow { gap: 3.5rem; }
+/* The shapes the other sites already had: the hero and its rows. */
+.hero-full { position: relative; z-index: 1; isolation: isolate; margin: -1.5rem -1rem 0; }
+@media (min-width: 640px) { .hero-full { margin-inline: -1.5rem; } }
+.hero-full .hero-in { display: flex; flex-direction: column; position: relative; padding-inline: 1rem; }
+.hero-full .hero-meta { display: flex; flex-wrap: wrap; align-items: center; max-width: none; gap: 0.25rem 1.25rem; }
+.hero-full .hero-pill { margin-top: 0; }
+.hero-full > .ways > li { display: flex; min-width: 0; }
+.hero-full > .ways .way { display: flex; flex: 1; align-items: center; font-weight: 600; color: rgb(var(--ink)); }
+.hero-full > .ways .way-icon { display: flex; flex: none; align-items: center; justify-content: center; }
+.hero-full > .ways:not(:has(> :nth-child(6))) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 639.98px) { .hero-full > .ways .way { padding-inline: 0.125rem !important; } }
+/* show:end */
