@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "lorcana",
- "generatedAt": "2026-12-24T14:03:40.558Z",
+ "generatedAt": "2026-12-25T13:57:43.870Z",
  "links": {
   "US": {
    "deals": "https://www.lorcanacompare.com/black-friday",
@@ -9,20 +9,6 @@
   }
  },
  "items": [
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Winterspell Booster Box Case",
-   "url": "https://www.lorcanacompare.com/card/disney-lorcana-winterspell-booster-box-case",
-   "cents": 51500,
-   "currency": "USD",
-   "store": "ProSoul Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/664820_200w.jpg",
-   "refCents": 101576,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 49
-  },
   {
    "kind": "deal",
    "cluster": "cards",
@@ -41,20 +27,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Into the Inkdark Booster Box",
-   "url": "https://www.lorcanacompare.com/card/disney-lorcana-into-the-inkdark-booster-box",
-   "cents": 14376,
-   "currency": "USD",
-   "store": "Minted TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/723336_200w.jpg",
-   "refCents": 18580,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 23
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "Ursula's Return Illumineer's Trove",
    "url": "https://www.lorcanacompare.com/card/disney-lorcana-ursulas-return-illumineers-trove",
    "cents": 5000,
@@ -62,6 +34,20 @@
    "store": "Do Big Things Collectibles",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/543861_200w.jpg",
    "refCents": 6431,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 22
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Into the Inkdark Booster Box",
+   "url": "https://www.lorcanacompare.com/card/disney-lorcana-into-the-inkdark-booster-box",
+   "cents": 14376,
+   "currency": "USD",
+   "store": "Minted TCG",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/723336_200w.jpg",
+   "refCents": 18493,
    "refLabel": "TCGplayer market price",
    "savingPct": 22
   },
@@ -89,9 +75,23 @@
    "currency": "USD",
    "store": "On-Board Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/690384_200w.jpg",
-   "refCents": 17851,
+   "refCents": 17901,
    "refLabel": "TCGplayer market price",
-   "savingPct": 10
+   "savingPct": 11
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "The First Chapter Illumineer's Trove",
+   "url": "https://www.lorcanacompare.com/card/disney-lorcana-the-first-chapter-illumineers-trove",
+   "cents": 38500,
+   "currency": "USD",
+   "store": "Littleroot Games",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/482411_200w.jpg",
+   "refCents": 41994,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 8
   },
   {
    "kind": "preorder",
