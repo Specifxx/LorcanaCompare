@@ -18,17 +18,17 @@ export function KitTile({ k, facet }: { k: Kit; facet?: "grade" | "scale" }) {
       data-gp={best.find((o) => o.market === "US")?.cents ?? ""}
       data-gs={(facet === "grade" ? k.scale : k.grade) ?? ""}
       data-gk={inStock > 0 ? "1" : "0"}
-      className="group card flex flex-col overflow-hidden p-2 transition-colors hover:border-ink/40">
-      <div className="plate pc-plate aspect-square">
+      className="group pc-link flex flex-col">
+      <div className="plate pc-plate aspect-square" data-k="kit">
         {k.image ? (
-          <img src={kitImage(k.image, 400)} alt={`${k.name} box`} loading="lazy" decoding="async" className="h-full w-full object-contain p-1.5 transition-transform group-hover:scale-[1.02]" />
+          <img src={kitImage(k.image, 400)} alt={`${k.name} box`} loading="lazy" decoding="async" width={400} height={400} className="pc-img h-full w-full object-contain" />
         ) : (
           <div className="flex h-full items-center justify-center p-3 text-center text-xs text-neutral-500">No image yet</div>
         )}
       </div>
-      <div className="card-body flex flex-1 flex-col gap-1 px-1 pb-1 pt-2.5">
-        <p className="line-clamp-2 text-sm font-semibold leading-5 text-ink group-hover:text-brand">{k.name}</p>
-        <div className="mt-auto pt-1.5">
+      <div className="card-body pc-body flex flex-1 flex-col gap-1">
+        <p className="pc-name line-clamp-2 text-ink">{k.name}</p>
+        <div className="pc-state mt-auto pt-1">
           <StockPill state={inStock > 0 ? "open" : "soldout"} size="sm">
             {inStock > 0 ? (
               <>
@@ -39,9 +39,9 @@ export function KitTile({ k, facet }: { k: Kit; facet?: "grade" | "scale" }) {
             )}
           </StockPill>
         </div>
-        <div className="flex flex-col gap-0.5">
-          <span className="tabular text-base font-bold text-ink"><KitPrice best={best} /></span>
-          <span className="text-[11px] font-semibold text-brand">Compare {stores} price{stores === 1 ? "" : "s"} →</span>
+        <div className="pc-row flex flex-col gap-0.5">
+          <span className="pc-price tabular text-ink"><KitPrice best={best} /></span>
+          <span className="pc-more text-xs font-semibold text-brand">Compare {stores} price{stores === 1 ? "" : "s"} →</span>
         </div>
       </div>
     </Link>
@@ -56,8 +56,8 @@ export function KitGrid({ items, rail, facet }: { items: Kit[]; rail?: boolean; 
   const sets = bar ? [...new Set(items.map((k) => (facet === "grade" ? k.scale : k.grade)).filter((x): x is string => !!x))].sort() : [];
   return (
     <>
-      {bar && <GridControls gridId={id!} sets={sets} setsLabel={facet === "grade" ? "scales" : "grades"} />}
-      <div id={id} className={`grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6${rail ? " phone-rail scroller" : ""}`}>
+      {bar && <GridControls gridId={id!} total={items.length} sets={sets} setsLabel={facet === "grade" ? "scales" : "grades"} />}
+      <div id={id} className={`wall grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5${rail ? " phone-rail scroller" : ""}`}>
         {items.map((k) => <KitTile key={k.jan} k={k} facet={facet} />)}
       </div>
     </>
