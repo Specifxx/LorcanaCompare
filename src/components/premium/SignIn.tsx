@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { GOOGLE_CLIENT_ID, emailSignInLink, readStored, signInWithGoogle, untilLine, writeStored } from "@/lib/premium-member";
 import { OAuthButtons } from "./OAuthButtons";
 import { SITE } from "@/site.config";
@@ -10,21 +10,6 @@ import { MemberRewards } from "@/components/account/MemberRewards";
 // /account: sign in ON this site (owner, 2026-11-19). "Continue with Google" (Google's own button where this site has its own Google client), or
 // Google and Discord through RiftCompare's sign-in; with its own client the ID token goes to RiftCompare's API, which checks it with Google and
 // answers with this site's sign-in token. Or an emailed 20-minute link from our alert sender. Nothing here needs a password.
-
-declare global {
-  interface Window {
-    google?: {
-      accounts: {
-        id: {
-          initialize(o: { client_id: string; callback: (r: { credential?: string }) => void; ux_mode?: "popup"; auto_select?: boolean; itp_support?: boolean; context?: string }): void;
-          renderButton(el: HTMLElement, o: Record<string, unknown>): void;
-        };
-      };
-    };
-  }
-}
-
-const GSI_SRC = "https://accounts.google.com/gsi/client";
 
 /** Where to go after signing in: a same-site path from ?next=, else /premium. */
 function nextPath(): string {
@@ -80,7 +65,6 @@ export function SignIn() {
 }
 
 function SignInForm() {
-  const btn = useRef<HTMLDivElement>(null);
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -88,36 +72,16 @@ function SignInForm() {
 
   useEffect(() => {
     if (readStored()) setSignedIn(true);
-    if (!GOOGLE_CLIENT_ID || !btn.current) return;
-    const el = btn.current;
-    const draw = () => {
-      if (!window.google) return;
-      window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        ux_mode: "popup",
-        itp_support: true,
-        context: "signin",
-        callback: async (r) => {
-          if (!r.credential) return;
-          setBusy(true);
-          setMsg({ ok: true, text: "Signing you in…" });
-          const res = await signInWithGoogle(r.credential);
-          setBusy(false);
-          if (res.ok) location.replace(nextPath());
-          else setMsg({ ok: false, text: res.message });
-        },
-      });
-      window.google.accounts.id.renderButton(el, { type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "pill", width: Math.min(360, el.clientWidth || 320) });
-    };
-    if (window.google) draw();
-    else {
-      const s = document.createElement("script");
-      s.src = GSI_SRC;
-      s.async = true;
-      s.onload = draw;
-      document.head.appendChild(s);
-    }
   }, []);
+
+  async function withGoogle(token: string) {
+    setBusy(true);
+    setMsg({ ok: true, text: "Signing you in…" });
+    const res = await signInWithGoogle(token);
+    setBusy(false);
+    if (res.ok) location.replace(nextPath());
+    else setMsg({ ok: false, text: res.message });
+  }
 
   // A Google or Discord round trip that failed comes back here with ?error= (RiftCompare's sister sign-in).
   useEffect(() => {
@@ -151,8 +115,7 @@ function SignInForm() {
           You&rsquo;re already signed in on this device. <a className="font-semibold underline" href="/watches">My watches</a>
         </p>
       )}
-      {GOOGLE_CLIENT_ID && <div ref={btn} className="mt-6 flex min-h-[44px] justify-center" />}
-      <OAuthButtons site={SITE.key} google={!GOOGLE_CLIENT_ID} className={GOOGLE_CLIENT_ID ? "mt-3" : "mt-6"} />
+      <OAuthButtons site={SITE.key} googleClientId={GOOGLE_CLIENT_ID} onGoogle={withGoogle} className="mt-6" />
       <div className="my-5 flex items-center gap-3 text-xs text-muted">
         <span className="h-px flex-1 bg-ink-700" />
         or

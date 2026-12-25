@@ -46,16 +46,16 @@ export default function Kits() {
         <div className="mt-2"><CheckedAgo at={kitsUpdatedAt()} /></div>
         <div className="mt-4 max-w-xl"><KitSearch /></div>
       </header>
-      <nav aria-label="Grades" className="flex flex-wrap gap-2">
+      <nav aria-label="Grades" className="scroller type-row sm:flex-wrap">
         {hubs.map((h) => (
-          <Link key={h.slug} href={`/kits/grade/${h.slug}`} className="chip text-sm hover:border-brand">
+          <Link key={h.slug} href={`/kits/grade/${h.slug}`} className="type-pill !pl-4">
             {h.label} <span className="text-muted">· {h.items.length}</span>
           </Link>
         ))}
       </nav>
-      <nav aria-label="Scales" className="-mt-4 flex flex-wrap gap-2">
+      <nav aria-label="Scales" className="-mt-4 scroller type-row sm:flex-wrap">
         {scaleHubs().map((h) => (
-          <Link key={h.slug} href={`/kits/scale/${h.slug}`} className="chip text-sm hover:border-brand">
+          <Link key={h.slug} href={`/kits/scale/${h.slug}`} className="type-pill !pl-4">
             {h.scale} <span className="text-muted">· {h.items.length}</span>
           </Link>
         ))}

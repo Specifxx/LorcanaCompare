@@ -9,6 +9,8 @@ import { SEALED_ORDER as ORDER, SEALED_PLURAL as PLURAL, sealedHref } from "@/li
 import Link from "@/components/Link";
 import { AnswerLine } from "@/components/AnswerLine";
 import { homeLine } from "@/lib/home-line";
+import { PageFan } from "@/components/list/PageFan";
+import { TypeArt } from "@/components/list/TypeArt";
 import { TileGrid } from "@/components/ProductTile";
 import { SealedSearch } from "@/components/SealedSearch";
 
@@ -26,13 +28,17 @@ export default function Sealed() {
   const groups = ORDER.map((t) => ({ t, items: byValue(sealed.filter((p) => p.sealedType === t)) })).filter((g) => g.items.length);
   return (
     <div className="flex flex-col gap-8">
-      <header>
+      <header className="page-fan-host list-head">
+        <PageFan srcs={byValue(sealed).map((p) => p.image)} />
         <h1 className="list-h1 font-display text-3xl font-black">{heading}</h1>
         <AnswerLine lines={homeLine(heading)} tail="Newest sets first within each type." className="mt-2 max-w-3xl text-muted" />
-        <div className="mt-3">
-          <SealedSearch placeholder={`Search sealed: a set, a code or “booster box”`} />
-        </div>
       </header>
+      <div className="flex flex-col gap-4">
+        <ul className="scroller type-row">
+          {groups.filter((g) => sealedHref(g.t)).map((g) => <li key={g.t}><Link href={sealedHref(g.t)!} className="type-pill"><TypeArt type={g.t} />{PLURAL[g.t] ?? g.t}</Link></li>)}
+        </ul>
+        <SealedSearch placeholder={`Search sealed: a set, a code or “booster box”`} />
+      </div>
       {/* On a phone each type is one sideways row (2026-11-23: the page was 23,800 px of two-column tiles); the grid from sm up. */}
       {groups.map((g) => (
         <section key={g.t}>

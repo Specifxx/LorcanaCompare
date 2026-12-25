@@ -3,6 +3,7 @@ import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { abs, canon } from "@/lib/site";
 import { refCents, sets, summaryOf } from "@/lib/data";
+import { imageAt } from "@/lib/image";
 import { money } from "@/lib/format";
 import { fitTitle, fitDescription } from "@/lib/seo-title";
 import { sealedHubs, sealedInSet, setAnswerInput } from "@/lib/hubs";
@@ -12,6 +13,8 @@ import { longDate } from "@/lib/preorders";
 import { sourceNameServer } from "@/lib/sources";
 import { cheapestUsStore, typeNoun } from "@/lib/type-list";
 import { SETS_EXTRA_TYPE } from "@/content/type-notes";
+import { PageFan } from "@/components/list/PageFan";
+import { TypeArt } from "@/components/list/TypeArt";
 import { JsonLd } from "@/components/JsonLd";
 import type { Product } from "@/lib/site-types";
 
@@ -46,25 +49,34 @@ export default function Sets() {
   return (
     <div>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `${SITE.gameShort} sets`, numberOfItems: listed.length, itemListElement: listed.map(({ s }, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, url: abs(`/sets/${s.slug}`) })) }} />
-      <h1 className="list-h1 mb-6 font-display text-3xl font-black">{heading}</h1>
-      {answer ? <AnswerLine lead={lead} lines={byMarket((m) => newestSetAnswer(answer, m, `${heading} ${lead}`))} tail={rest} className="-mt-3 mb-6 max-w-3xl text-sm text-muted" /> : <p className="-mt-3 mb-6 max-w-3xl text-sm text-muted">{rest}</p>}
-      <div className="overflow-x-auto rounded-xl border border-ink-700/60">
-        <table className="w-full text-sm">
-          <thead className="bg-ink-850 text-left text-xs uppercase text-muted">
-            <tr><th className="px-3 py-2">Set</th><th className="px-3 py-2">Released</th><th className="px-3 py-2">Booster box</th>{SETS_EXTRA_TYPE && <th className="px-3 py-2">{SETS_EXTRA_TYPE.label}</th>}<th className="px-3 py-2">Cheapest box, US store</th><th className="px-3 py-2 text-right">Sealed products</th></tr>
+      <header className="page-fan-host list-head">
+        <PageFan srcs={listed.map((x) => ofType(x.items, "Booster Box")?.image)} />
+        <h1 className="list-h1 font-display text-3xl font-black">{heading}</h1>
+        {answer ? <AnswerLine lead={lead} lines={byMarket((m) => newestSetAnswer(answer, m, `${heading} ${lead}`))} tail={rest} className="mt-3 max-w-3xl text-sm text-muted" /> : <p className="mt-3 max-w-3xl text-sm text-muted">{rest}</p>}
+      </header>
+      <div className="set-table">
+        <table className="w-full">
+          <thead>
+            <tr><th>Set</th><th>Released</th><th>Booster box</th>{SETS_EXTRA_TYPE && <th>{SETS_EXTRA_TYPE.label}</th>}<th>Cheapest box, US store</th><th className="st-n">Sealed products</th></tr>
           </thead>
           <tbody>
             {listed.map(({ s, items }) => {
               const box = ofType(items, "Booster Box");
               const store = box ? cheapestUsStore(summaryOf(box.id).best) : null;
+              const photo = (box?.image ? box : items.find((p) => p.image))?.image;
               return (
-                <tr key={s.id} className="border-t border-ink-800">
-                  <td className="px-3 py-2"><Link className="link" href={`/sets/${s.slug}`}>{s.name}</Link>{s.upcoming && <span className="tag ml-2">Upcoming</span>}</td>
-                  <td className="whitespace-nowrap px-3 py-2 text-muted">{s.releasedOn}</td>
-                  <td className="px-3 py-2 font-semibold"><Price p={box} /></td>
-                  {SETS_EXTRA_TYPE && <td className="px-3 py-2 font-semibold"><Price p={ofType(items, SETS_EXTRA_TYPE.type)} /></td>}
-                  <td className="px-3 py-2 text-muted">{store ? `${money(store.cents)} at ${sourceNameServer(store)}` : "—"}</td>
-                  <td className="px-3 py-2 text-right">{items.length}</td>
+                <tr key={s.id}>
+                  <td className="st-name">
+                    <Link href={`/sets/${s.slug}`}>
+                      <span className="st-art" data-k="box">{photo ? <img src={imageAt(photo, "400w")!} alt={`${s.name} sealed product`} loading="lazy" decoding="async" width={72} height={72} /> : null}</span>
+                      <span>{s.name}</span>
+                    </Link>
+                  </td>
+                  <td className="st-date">{s.releasedOn}{s.upcoming && <span className="tag ml-2">Upcoming</span>}</td>
+                  <td className="st-price"><Price p={box} /></td>
+                  {SETS_EXTRA_TYPE && <td className="st-extra"><Price p={ofType(items, SETS_EXTRA_TYPE.type)} /></td>}
+                  <td className="st-store">{store ? `${money(store.cents)} at ${sourceNameServer(store)}` : null}</td>
+                  <td className="st-n">{items.length}</td>
                 </tr>
               );
             })}
@@ -74,7 +86,7 @@ export default function Sets() {
       <section className="mt-8">
         <h2 className="mb-3 font-display text-lg font-bold">One product type, every set in order</h2>
         <div className="flex flex-wrap gap-2">
-          {hubs.map((h) => <Link key={h.slug} href={`/sealed/${h.slug}`} className="chip">{SITE.gameShort} {typeNoun(h.label)} in order</Link>)}
+          {hubs.map((h) => <Link key={h.slug} href={`/sealed/${h.slug}`} className="type-pill"><TypeArt type={h.slug} />{SITE.gameShort} {typeNoun(h.label)} in order</Link>)}
         </div>
       </section>
     </div>

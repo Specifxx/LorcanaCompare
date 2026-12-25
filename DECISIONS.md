@@ -3881,6 +3881,23 @@ chart's TCGplayer line is still converted, and labelled so: two currencies canno
   day its price last moved (`productLastmod`), a set, pre-order or type page its newest product's, a list rebuilt from the day's prices the
   import's time, and anything with no recorded change no date at all.
 
+## The sign-in page: a Google button that is there from the start (2026-12-25)
+
+Owner: "continue with Google always takes a couple milliseconds longer to load … it needs to be the same size". Google's script draws its button inside an iframe, late and at most 400px wide. So our own "Continue with Google" link, the same size as Discord's, is in the page from the start and works by itself (the redirect sign-in); once Google's in-page button has loaded it is laid over the link at the same size (`GoogleLayer.tsx`), and nothing moves. `tests/signin-page.test.ts`.
+
+## The product lists: the photo is the tile (2026-12-25)
+
+Owner: "the other pages can be designed so it's much nicer … probably a better one for SEO as well … we got to redesign all the other pages". On
+the sealed, type, set and sets pages: a product is its photo on a lit plate, no box around the plate, and the plate's floor takes the colour of the
+product's shape (`shapeOf`, `components/list/TypeArt.tsx`). Product types are pills with a small drawing of the shape (ours, never a maker's box). One
+slim bar that stays under the header holds the search, the set, the price and the sort. `WallView` switches between pictures and a price list (CSS from
+`html[data-wall]`, remembered in the browser). The sets page keeps its table, with each set's
+box in front of its name; on a phone each row is a small card. All of the styling is one block in `globals.css`, `wall:start … wall:end`.
+
+On a type page the products now come before the release-order table.
+
+Unchanged: every URL, title, h1, h2 (the type links' heading is now for screen readers) and JSON-LD, the ads and their places, the filters and what they do (the bar gains a search by name).
+
 ## 2026-12-25: /premium is a member's dashboard (owner)
 
 Owner: "for users who are already premium ... Can we design the premium dashboard a bit better? And like when they click premium, they

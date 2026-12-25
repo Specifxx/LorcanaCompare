@@ -3,6 +3,7 @@ import type { Product } from "@/lib/site-types";
 import { imageAt } from "@/lib/image";
 import { money, pct } from "@/lib/format";
 import { refCents, setById, summaryOf } from "@/lib/data";
+import { shapeOf } from "@/components/list/TypeArt";
 import { shortName } from "@/lib/names";
 import { StockPill } from "./StockPill";
 import { GridControls } from "./GridControls";
@@ -36,19 +37,19 @@ export function ProductTile({ p, change }: { p: Product; change?: number | null 
       data-qv-name={name}
       data-qv-sub={[set, p.number].filter(Boolean).join(" · ") || undefined}
       data-qv-img={p.image ? imageAt(p.image, "400w")! : undefined}
-      className="group card flex flex-col overflow-hidden p-2 transition-colors hover:border-ink/40"
+      className="group pc-link flex flex-col"
     >
-      <div className="plate pc-plate aspect-[5/7]">
+      <div className={`plate pc-plate ${p.kind === "sealed" ? "aspect-square" : "aspect-[5/7]"}`} data-k={p.kind === "sealed" ? shapeOf(p.sealedType ?? "") : undefined}>
         {p.image ? (
-          <img src={imageAt(p.image, "400w")!} alt={`${name} ${p.kind === "card" ? "card" : ""}`} loading="lazy" decoding="async" className="h-full w-full object-contain p-1.5 transition-transform group-hover:scale-[1.02]" />
+          <img src={imageAt(p.image, "400w")!} alt={`${name} ${p.kind === "card" ? "card" : ""}`} loading="lazy" decoding="async" width={400} height={400} className="pc-img h-full w-full object-contain" />
         ) : (
           <div className="flex h-full items-center justify-center p-3 text-center text-xs text-neutral-500">No image yet</div>
         )}
       </div>
-      <div className="card-body flex flex-1 flex-col gap-1 px-1 pb-1 pt-2.5">
-        <p className="line-clamp-2 text-sm font-semibold leading-5 text-ink group-hover:text-brand">{name}</p>
-        <p className="truncate text-xs text-muted">{set}{p.number ? ` · ${p.number}` : ""}</p>
-        <div className="mt-auto pt-1.5">
+      <div className="card-body pc-body flex flex-1 flex-col gap-1">
+        <p className="pc-name line-clamp-2 text-ink">{name}</p>
+        <p className="pc-set truncate text-xs text-muted">{set}{p.number ? ` · ${p.number}` : ""}</p>
+        <div className="pc-state mt-auto pt-1">
           <StockPill state={stores > 0 ? "open" : "soldout"} size="sm">
             {stores > 0 ? (
               <>
@@ -59,13 +60,13 @@ export function ProductTile({ p, change }: { p: Product; change?: number | null 
             )}
           </StockPill>
         </div>
-        <div className="flex flex-col gap-0.5">
+        <div className="pc-row flex flex-col gap-0.5">
           {/* The week's change sits beside the price it describes: on a 2-up phone card it no longer runs off the edge. */}
           <span className="flex flex-wrap items-baseline justify-between gap-x-2">
-            <span className="tabular text-base font-bold text-ink">{money(ref)}</span>
+            <span className="pc-price tabular text-ink">{money(ref)}</span>
             {ch != null && <span className={`tabular text-xs font-semibold ${ch >= 0 ? "text-up" : "text-down"}`}>{pct(ch)}</span>}
           </span>
-          <span className="text-[11px] font-semibold text-brand">Compare {e.listedSources} price{e.listedSources === 1 ? "" : "s"} →</span>
+          <span className="pc-more text-xs font-semibold text-brand">Compare {e.listedSources} price{e.listedSources === 1 ? "" : "s"} →</span>
         </div>
       </div>
     </Link>
@@ -80,8 +81,8 @@ export function TileGrid({ items, rail, controls }: { items: Product[]; rail?: b
   const sets = bar ? [...new Set(items.map((p) => setById(p.setId)?.name).filter((x): x is string => !!x))].sort() : [];
   return (
     <>
-      {bar && <GridControls gridId={id!} sets={sets} />}
-      <div id={id} className={`grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6${rail ? " phone-rail scroller" : ""}`}>
+      {bar && <GridControls gridId={id!} total={items.length} sets={sets} />}
+      <div id={id} className={`wall grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5${rail ? " phone-rail scroller" : ""}`}>
         {items.map((p) => <ProductTile key={p.id} p={p} />)}
       </div>
     </>
