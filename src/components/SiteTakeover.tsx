@@ -30,11 +30,11 @@ type EbayMarket = "US" | "UK" | "AU" | "CA";
 const ebayMarketOf = (m: Market): EbayMarket => (m === "UK" || m === "AU" || m === "CA" ? m : "US");
 
 /** Boxes, cases and collections only, cases first: never a single card (owner, 2026-12-18; lib/sealed-tier.ts). */
-export function engineTakeoverTiles(d: AdPayload | null, store: KitStore, market: Market, fx: Record<string, number> | undefined): KitTile[] {
+export function engineTakeoverTiles(d: AdPayload | null, store: KitStore, market: Market): KitTile[] {
   if (!d) return [];
   const sealed = casesFirst(d.ads.tcgplayer.filter((t) => t.image && t.url));
   if (store === "tcgplayer") {
-    return sealed.map((t) => ({ key: String(t.id), href: goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, "takeover-tcg"), image: t.image, name: t.name, price: tcgAdPrice(t.cents, market, fx) }));
+    return sealed.map((t) => ({ key: String(t.id), href: goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, "takeover-tcg"), image: t.image, name: t.name, price: tcgAdPrice(t.cents, market) }));
   }
   // eBay: the import's own live listing of that sealed product where it has one, else a tagged search for it.
   const em = ebayMarketOf(market);
@@ -48,7 +48,7 @@ export function engineTakeoverTiles(d: AdPayload | null, store: KitStore, market
 }
 
 function EngineTakeover() {
-  const { market, fx } = useMarket();
+  const { market } = useMarket();
   const em = ebayMarketOf(market);
   const cfg: KitConfig = {
     on: SITE_TAKEOVER_ON,
@@ -60,7 +60,7 @@ function EngineTakeover() {
     holdout: 0,
     siteName: SITE.name,
     what: `sealed ${SITE.game}`,
-    converted: market !== "US",
+    inUsd: market !== "US",
     allHref: (s) =>
       s === "ebay"
         ? goHref({ url: ebaySearchUrl(`${SITE.game} booster box`, em), source: "ebay", market: em }, undefined, "takeover-ebay")
@@ -74,7 +74,7 @@ function EngineTakeover() {
       load={(s) =>
         loadRails().then((d) => {
           loadedSearch = d?.adSearch?.tcgplayerUrl ?? loadedSearch;
-          return engineTakeoverTiles(d, s, market, fx);
+          return engineTakeoverTiles(d, s, market);
         })
       }
     />

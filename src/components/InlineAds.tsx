@@ -17,7 +17,7 @@ import { goHref, ebaySearchUrl } from "@/lib/affiliate";
 import type { AdTile } from "@/lib/card-ads";
 import { ebayTilesFor, searchMarketOf, type AdPayload } from "@/lib/ad-pick";
 import { money } from "@/lib/format";
-import { tcgAdPrice, TCG_FX_NOTE } from "@/lib/ad-price";
+import { tcgAdPrice, TCG_USD_NOTE } from "@/lib/ad-price";
 import { useMarket } from "./ClientPrefs";
 import { GUTTER_SHOWN, loadRails } from "./GutterAds";
 import { CORE_QUIET } from "@/lib/core-quiet";
@@ -74,7 +74,7 @@ function InlineAdsOn({ page = "page" }: { page?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<AdPayload | null>(null);
   const [gone, setGone] = useState(false);
-  const { market, fx } = useMarket();
+  const { market } = useMarket();
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -129,11 +129,11 @@ function InlineAdsOn({ page = "page" }: { page?: string }) {
             headline={`${SITE.gameShort} on TCGplayer · market prices`}
             cta="Browse on TCGplayer"
             ctaHref={goHref({ url: data.adSearch.tcgplayerUrl, source: "tcgplayer", market: "US" }, undefined, `${page}-banner-tcg-all`)}
-            note={`Ad: ${SITE.name} may earn a commission from TCGplayer purchases, at no cost to you.${market !== "US" ? ` ${TCG_FX_NOTE}` : ""}`}
+            note={`Ad: ${SITE.name} may earn a commission from TCGplayer purchases, at no cost to you.${market !== "US" ? ` ${TCG_USD_NOTE}` : ""}`}
             tiles={tcg}
             tileHref={(t) => goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, `${page}-banner-tcg`)}
             line="Market price"
-            price={(t) => tcgAdPrice(t.cents, market, fx)}
+            price={(t) => tcgAdPrice(t.cents, market)}
           />
         </>
       ) : (
@@ -168,7 +168,7 @@ export function phoneTcgTiles(data: AdPayload): AdTile[] {
 }
 
 function PhoneTcgAds({ page = "page" }: { page?: string }) {
-  const { market, fx } = useMarket();
+  const { market } = useMarket();
   const [narrow, setNarrow] = useState<boolean | null>(null);
   const [data, setData] = useState<AdPayload | null | undefined>(undefined);
   useEffect(() => {
@@ -201,7 +201,7 @@ function PhoneTcgAds({ page = "page" }: { page?: string }) {
             <span className="text-[10px] leading-3 text-muted">Ad</span>
             <span className="text-sm font-bold tracking-tight">Popular sealed on TCGplayer</span>
           </p>
-          <p className="truncate text-[11px] text-muted">Most popular first · {us ? "market prices" : "prices ≈ converted from US$"}</p>
+          <p className="truncate text-[11px] text-muted">Most popular first · {us ? "market prices" : "prices in US$"}</p>
         </div>
         <a href={goHref({ url: data.adSearch.tcgplayerUrl, source: "tcgplayer", market: "US" }, undefined, `${page}-phone-tcg-all`)} rel="sponsored nofollow noopener" target="_blank" className="shrink-0 whitespace-nowrap rounded-full bg-fg px-3 py-1.5 text-xs font-semibold text-ink-950 hover:opacity-85">
           Browse →
@@ -209,7 +209,7 @@ function PhoneTcgAds({ page = "page" }: { page?: string }) {
       </div>
       <ul role="list" className="pick-scroll mt-2.5 flex h-[148px] shrink-0 gap-3 overflow-x-auto overflow-y-hidden">
         {tiles.map((t, i) => {
-          const price = tcgAdPrice(t.cents, market, fx);
+          const price = tcgAdPrice(t.cents, market);
           return (
             <li key={t.id} className="w-[112px] shrink-0">
               <a href={goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, `${page}-phone-tcg`)} rel="sponsored nofollow noopener" target="_blank" className="group flex h-full flex-col" aria-label={`${t.name}, ${price}, on TCGplayer (sponsored)`}>
