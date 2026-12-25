@@ -37,12 +37,12 @@ export default function PostPage({ params }: { params: { slug: string } }) {
       {p.faq && <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: p.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />}
       <Breadcrumbs items={[{ name: "Guides", href: "/blog" }, { name: p.title }]} />
       <p className="eyebrow tabular">{p.updated ? `Updated ${p.updated}` : p.date}</p>
-      <h1 className="mt-2 font-display text-3xl font-black leading-[1.1] md:text-4xl">{p.title}</h1>
+      <h1 className="pp-title mt-2 font-display font-black">{p.title}</h1>
       <ShareButton path={`/blog/${p.slug}`} name={p.title} medium="guide" text={`${p.title}, on ${SITE.name}`} className="mt-3" />
       <p className="mt-4 max-w-[68ch] text-lg leading-8 text-muted">{p.description}</p>
       {(p.image || blogPhotoUrls(p.slug).length > 0) && (
         // The post's real product photos (hotlinked), else its drawn cover in public/blog: no optimiser, no function.
-        <BlogThumb slug={p.slug} image={p.image ?? { src: "", alt: p.title }} className="mt-8 aspect-[1200/630] w-full rounded-xl border border-line object-cover" />
+        <BlogThumb slug={p.slug} image={p.image ?? { src: "", alt: p.title }} className="guide-photo mt-8 w-full object-cover" />
       )}
       <div className="prose-site mt-8" dangerouslySetInnerHTML={{ __html: renderPost(p.html) }} />
       <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE} className="my-6" />
