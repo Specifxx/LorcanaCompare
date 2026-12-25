@@ -24,7 +24,20 @@ test("the look's CSS: no image, and no animation outside prefers-reduced-motion:
   }
 });
 
-test("the art stays in the page's column and out of the layout: absolute, clipped, never clickable", () => {
-  const hud = /\.hero-band > \.hud \{([^}]*)\}/.exec(look)?.[1] ?? "";
-  for (const rule of ["position: absolute", "inset: 0", "overflow: clip", "pointer-events: none"]) assert.ok(hud.includes(rule), rule);
+// The full-screen hero (owner, 2026-12-25; DECISIONS.md): `show:start ... show:end` at the end of globals.css.
+const show = css.slice(css.indexOf("/* show:start"), css.indexOf("/* show:end */"));
+
+test("the hero fills the window with the words, the search, a hand of products and the ways in", () => {
+  const page = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+  assert.match(show, /\.hero-full \{[^}]*min-height: calc\(100svh - var\(--hdr\)\)/);
+  for (const part of ["<Hero hand={<HeroHand ", "<WaysIn ", 'className="hero-h1"', "<SearchBox big />", "<MarketChooser "]) assert.ok(page.includes(part), part);
+});
+
+test("the scroll motion hides nothing and stops for reduced motion", () => {
+  const start = show.indexOf("@media (prefers-reduced-motion: no-preference)");
+  assert.ok(start > 0);
+  assert.doesNotMatch(show.slice(0, start), /\banimation\s*:(?!\s*none)/, "an animation outside the motion block");
+  for (const [, name, body] of show.matchAll(/@keyframes ([\w-]+) \{((?:[^{}]*\{[^{}]*\})*[^{}]*)\}/g)) {
+    for (const [, prop] of body.matchAll(/([a-z-]+)\s*:/g)) assert.ok(["transform", "background-position"].includes(prop), `${name} animates ${prop}`);
+  }
 });
