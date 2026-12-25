@@ -1,3 +1,4 @@
+import { HomePeek } from "@/components/plans/HomePeek";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { SearchBox } from "@/components/SearchBox";
@@ -185,6 +186,9 @@ export default function Home() {
           <KitGrid items={rankKits(featuredKits()).slice(0, 6)} rail />
         </Section>
       )}
+
+      {/* The look inside Premium (owner, 2026-12-25: "premium features … locked behind an opacity screen"), after the first products. */}
+      <div className="sd"><HomePeek /></div>
 
       {/* Guides high on the page, on phones too (owner, 2026-12-20: "blogs and guides are our biggest lever to get visitors"):
           right after the products (products first, 2026-11-13), each with its real product photos (content/blog/photos.ts).

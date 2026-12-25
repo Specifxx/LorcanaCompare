@@ -13,6 +13,7 @@ import { isActivePath } from "./NavLink";
 import { MarketChooser } from "./ClientPrefs";
 import { ThemeToggle } from "./ThemeToggle";
 import { MenuAccount } from "@/components/premium/MenuAccount";
+import { PremiumMenuList } from "@/components/plans/PremiumMenu";
 
 /**
  * The menu button and its sheet (the engine's phone menu, from MTG Compare): a native modal <dialog> (showModal: the page behind is
@@ -81,6 +82,7 @@ export function MenuSheet({ groups, pathname, onClose: close }: { groups: NavGro
       <MenuAccount onNavigate={close} />
 
       <nav aria-label="Sections" className="mt-1">
+        <PremiumMenuList onNavigate={close} />
         {groups.map((g) => (
           <section key={g.title} className="border-b border-line py-3">
             <p className="eyebrow mb-1.5 px-2">{g.title}</p>

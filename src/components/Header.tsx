@@ -13,6 +13,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { SearchBox } from "./SearchBox";
 import { CartHeaderLink } from "@/components/cart/CartHeaderLink";
 import { AccountHeaderLink, PremiumHeaderLink } from "@/components/premium/AccountHeaderLink";
+import { PremiumMenu } from "@/components/plans/PremiumMenu";
 
 /**
  * The desktop nav (lg and up), in order: Cards, Sealed, Gunpla (SITE.kits), Deals, More, Guides. Cards, Sealed and Gunpla open a
@@ -77,10 +78,10 @@ export function Header() {
           <SearchBox size="sm" />
         </div>
         <ThemeToggle className="hidden sm:inline-flex" />
-        {/* Premium (owner, 2026-11-19: "premium should also be visible"): the gold pill from 480px (owner, 2026-12-15; under 480px the row has no room, so it stays atop the menu), the star alone where the row is tight. Sign in must
-            never be pushed off the row (owner, 2026-11-19), so the sections row starts at xl (2026-12-06: the left sidebar is gone, so laptops get the sections in the header; the menu carries them below),
-            and the pill and the eBay item step aside where the row is full. */}
-        <PremiumHeaderLink className="hidden min-[480px]:inline-flex" word="hidden md:inline xl:hidden min-[1700px]:inline" />
+        {/* Premium (owner, 2026-12-25: a drop-down with every feature, on every site): the menu from xl, a star to the plans below it.
+            On a phone the same list opens inside the menu (MobileMenu.tsx). */}
+        <PremiumMenu className="hidden xl:block" />
+        <PremiumHeaderLink className="hidden min-[480px]:inline-flex xl:hidden" word="hidden md:inline" />
         <MarketPicker />
         {/* The cart list (components/cart, owner 2026-11-06): every width, with its count. */}
         {/* Sign in / account (owner, 2026-11-19: "the login/signup button should be visible for all sites"): every width. */}

@@ -7,7 +7,7 @@
 // each rendered copy for a day, serving it stale for another day while one render refreshes it. No ISR write, no data-cache
 // entry per page, nothing prerendered at build. The header never covers /go (a redirect per click) or /api.
 const CDN_CACHE = "public, s-maxage=86400, stale-while-revalidate=86400";
-const CDN_PAGES = ["/card/:slug", "/kit/:slug", "/sets/:slug", "/sealed/:type", "/cards/rarity/:slug", "/cards/:facet", "/cards/:facet/:slug", "/games/:slug", "/kits/grade/:grade", "/kits/scale/:scale", "/preorders/:slug"];
+const CDN_PAGES = ["/premium/:tool", "/card/:slug", "/kit/:slug", "/sets/:slug", "/sealed/:type", "/cards/rarity/:slug", "/cards/:facet", "/cards/:facet/:slug", "/games/:slug", "/kits/grade/:grade", "/kits/scale/:scale", "/preorders/:slug"];
 
 // Sealed only (owner, 2026-12-18, DECISIONS.md): the card hubs, the card tools and the guides that were card price tables.
 const RETIRED = [
