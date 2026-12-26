@@ -3964,3 +3964,14 @@ Owner, 26 Dec: posts must link to "a Boxing Day like landing page … very nice,
 The site is sealed only, so the set page a pre-order page links to is its boxes and packs. The link said "card list". It says what is there now.
 
 Same day (owner: "make each thumbnail a different graphic rather than a standard one"): this site's link picture is its own drawing (`public/bd26/link.jpg`), under a new file name so no app keeps the first one. Never reuse another site's.
+
+## 2026-12-26 · The phone header is one row, and Premium is one steady button
+
+Owner: "Premium is still super glitchy on mobile phones and also I don't want two rows for the header. Fix pls".
+
+- The header was already one row on a phone; only the button changes here.
+- What glitched: the button was a `<button>` until the account answered, then a wider link in its place, so it moved under the finger
+  and a tap in between was lost; and its panel was fixed inside a blurred header, which is the box such a child is placed in.
+- `PremiumMenu` is now ONE link for everyone, the same width before and after the account answers (this browser remembers the last
+  plan). For a visitor a tap opens the list; a member goes to the dashboard. A tap before the scripts arrive still leads there. The
+  list hangs from `<body>` and on a phone is a sheet under the header with its own scroll. `tests/premium-menu-phone.test.ts`.
