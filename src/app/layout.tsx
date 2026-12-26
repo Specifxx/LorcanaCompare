@@ -1,3 +1,4 @@
+import { KEEP_PAGE_SCRIPT } from "@/lib/keep-page";
 import { SiteSponsorAds } from "@/components/advertise/SiteSponsorAds";
 import { BX_BOOT_SCRIPT } from "@/lib/bx-boot";
 import { BxTracker } from "@/components/BxTracker";
@@ -92,6 +93,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     // The boot scripts stamp data-theme and data-season on this element before React hydrates; React must not report that.
     <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} data-festive={CHRISTMAS_FESTIVE_LAYER ? "on" : undefined} suppressHydrationWarning>
       <head>
+        {/* A script file that fails to load never blanks the page (lib/keep-page.ts): first, so it hears every failure. */}
+        <script dangerouslySetInnerHTML={{ __html: KEEP_PAGE_SCRIPT }} />
         {/* Boxes and cases programme holdout (lib/bx-boot.ts): 80% on, 20% hold, from 22 Dec; `bx-only` blocks hide for the hold. The
             Vercel queue first, so an event sent on mount is never dropped. */}
         <script dangerouslySetInnerHTML={{ __html: VA_QUEUE + BX_BOOT_SCRIPT }} />
