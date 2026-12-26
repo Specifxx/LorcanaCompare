@@ -224,9 +224,10 @@ export default function CardPage({ params }: { params: { slug: string } }) {
         </div>
         <div className="order-1 flex min-w-0 flex-col gap-6 md:order-2">
           <header>
-            <div className="flex items-start gap-3">
+            {/* The Share button wraps under the name on a narrow phone rather than sitting on top of it. */}
+            <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
               {p.image && <img src={imageAt(p.image, "200w")!} alt={name} className="pp-photo w-28 shrink-0 md:hidden" width={112} height={157} />}
-              <h1 className="min-w-0 flex-1 font-display pp-title">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
+              <h1 className="min-w-[11rem] flex-1 font-display pp-title">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
               <ShareButton path={`/card/${p.slug}`} name={`${name}${p.number ? ` ${p.number}` : ""}`} medium={p.kind === "sealed" ? "sealed" : "card"} offers={e.offers} compact className="mt-1" />
             </div>
             {/* One quotable sentence (lib/answer-lines.ts productAnswer): who checked, the day, and the cheapest store in the visitor's own
