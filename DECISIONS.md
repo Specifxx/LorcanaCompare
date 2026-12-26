@@ -3924,6 +3924,12 @@ that we got the homepage right."
 - **Unchanged:** addresses, titles, headings, structured data, price tables, paid rows and their order, ads.
 - Styles are one block, `stage:start ... stage:end`, near the end of `globals.css`.
 
+## 2026-12-26: No star rating on the home page (owner)
+
+Bill: "I think we can get rid of our rating from our website homepages - i think its pointless for now. 39 is too few and a rating
+under 4.5 isnt particularly good". The home page no longer shows the score or the reviews beside it. Visitors can still rate the site
+from the footer, and the scores keep being collected, so the block can come back when the number helps.
+
 
 ## 2026-12-26: One lost script file no longer blanks the page
 
