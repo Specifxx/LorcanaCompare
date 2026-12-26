@@ -4,6 +4,7 @@ import { setRead } from "@/lib/buyer-read";
 import { historyThrough as _ht, priceOf as _po, refCents as _rc } from "@/lib/data";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
+import { PageFan } from "@/components/list/PageFan";
 import { notFound, permanentRedirect } from "next/navigation";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
@@ -133,7 +134,8 @@ export default function SetPage({ params }: { params: { slug: string } }) {
       )}
       <div>
       <Breadcrumbs items={[{ name: "Sets", href: "/sets" }, { name: s.name }]} />
-      <header>
+      <header className="page-fan-host list-head">
+        <PageFan srcs={sealed.slice(0, 3).map((p) => p.image)} />
         <p className="text-xs uppercase tracking-wide text-brand-400">{s.upcoming ? "Upcoming" : "Released"} {s.releasedOn}</p>
         <h1 className="list-h1 font-display text-3xl font-black">{heading}</h1>
         <ShareButton path={`/sets/${s.slug}`} name={`${s.name} prices`} medium="set" text={`${s.name}: every price compared on ${SITE.name}`} className="mt-3" />
