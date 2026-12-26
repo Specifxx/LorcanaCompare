@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "lorcana",
- "generatedAt": "2026-12-25T13:57:43.870Z",
+ "generatedAt": "2026-12-26T13:12:45.587Z",
  "links": {
   "US": {
    "deals": "https://www.lorcanacompare.com/black-friday",
@@ -27,27 +27,13 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Ursula's Return Illumineer's Trove",
-   "url": "https://www.lorcanacompare.com/card/disney-lorcana-ursulas-return-illumineers-trove",
-   "cents": 5000,
-   "currency": "USD",
-   "store": "Do Big Things Collectibles",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/543861_200w.jpg",
-   "refCents": 6431,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 22
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "Into the Inkdark Booster Box",
    "url": "https://www.lorcanacompare.com/card/disney-lorcana-into-the-inkdark-booster-box",
    "cents": 14376,
    "currency": "USD",
    "store": "Minted TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723336_200w.jpg",
-   "refCents": 18493,
+   "refCents": 18386,
    "refLabel": "TCGplayer market price",
    "savingPct": 22
   },
@@ -75,9 +61,23 @@
    "currency": "USD",
    "store": "On-Board Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/690384_200w.jpg",
-   "refCents": 17901,
+   "refCents": 17944,
    "refLabel": "TCGplayer market price",
    "savingPct": 11
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Reign of Jafar Booster Box",
+   "url": "https://www.lorcanacompare.com/card/disney-lorcana-reign-of-jafar-booster-box",
+   "cents": 13999,
+   "currency": "USD",
+   "store": "Impact Gaming Center",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/623064_200w.jpg",
+   "refCents": 15395,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 9
   },
   {
    "kind": "deal",
