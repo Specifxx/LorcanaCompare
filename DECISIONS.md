@@ -3958,3 +3958,7 @@ Owner, 26 Dec: posts must link to "a Boxing Day like landing page … very nice,
 - Never a "was" price, a countdown or a converted price: a higher price says so ("Cheaper on Black Friday").
 - `/bd26/share.jpg` is one fixed picture (the open box, "Boxing Day", the site's name) and names no price. The cut-out product photos in
   `public/bd26/` are drawn once for this page, like the other share pictures; product pages still hotlink theirs.
+
+## 2026-12-26: Pre-order pages link to the set's boxes, not a "card list"
+
+The site is sealed only, so the set page a pre-order page links to is its boxes and packs. The link said "card list". It says what is there now.
