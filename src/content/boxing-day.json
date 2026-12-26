@@ -1,0 +1,13 @@
+{
+  "game": "Disney Lorcana",
+  "poster": [706239,578093,607758,701135,623065],
+  "lights": ["60 90 230","255 190 90","160 70 210"],
+  "items": [
+    {"id":701135,"name":"Illumineer's Quest: The Great Hunny Rescue","slug":"illumineers-quest-the-great-hunny-rescue","r":{"US":[22.29,"Gamers Guild AZ",27.75],"CA":[34.9,"The Mana Lounge",44.99],"UK":[34,"Thirsty Meeples",34],"EU":[34.99,"GamerzParadize",39.99],"AU":[75.95,"Gameology",75.95]}},
+    {"id":623065,"name":"Illumineer's Quest: Palace Heist","slug":"disney-lorcana-illumineers-quest-palace-heist","r":{"US":[19.99,"The Hub TCG",15.99],"CA":[28.9,"The Mana Lounge",34.99],"UK":[30,"Collecteebles",30],"EU":[31.99,"Gamers Academy",31.99],"AU":[54.99,"Games Empire",54.99]}},
+    {"id":706239,"name":"Hyperia City Booster Box","slug":"disney-lorcana-hyperia-city-booster-box","r":{"US":[119.99,"Games and Stuff",114.99],"CA":[129.95,"Forest City Collectibles",134.95],"UK":[100,"Dice Saloon",100],"EU":[132.9,"SpellNexus",129.99],"AU":[175,"Just Card Stuff",175]}},
+    {"id":607758,"name":"Archazia's Island Booster Box","slug":"disney-lorcana-archazias-island-booster-box","r":{"US":[129.99,"Impact Gaming Center",129.99],"CA":[119,"DeJouer",149.95],"UK":[82.5,"Pokevend Store",82.5],"EU":[119.95,"ManaTrust",119.95],"AU":[169.99,"PokéBox",175]}},
+    {"id":578093,"name":"Azurite Sea Booster Box","slug":"disney-lorcana-azurite-sea-booster-box","r":{"US":[114.99,"CardsHQ",109.99],"CA":[126.39,"Wizard Tower",139.95],"UK":[89.95,"Collectors Kingdom",89.95],"EU":[74.9,"Fire and Dice",74.9],"AU":[150,"Pro Gamers",150]}},
+    {"id":555130,"name":"Shimmering Skies Booster Box","slug":"disney-lorcana-shimmering-skies-booster-box","r":{"US":[130,"Gnome Games",127.5],"CA":[149.95,"Le Somerset",149.95],"UK":[90,"Pokevend Store",90],"EU":[114.9,"Psydeck",105],"AU":[160,"Mega Games Penrith",160]}}
+  ]
+}
