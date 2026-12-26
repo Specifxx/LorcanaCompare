@@ -23,7 +23,6 @@ import { CORE_SALES, salesInSeason } from "@/lib/sale-seasons";
 import { featuredKits, kits, kitsOn } from "@/lib/kits";
 import { KitGrid } from "@/components/KitTile";
 import { SealedHero } from "@/components/SealedHero";
-import { SiteReviews } from "@/components/site-reviews/SiteReviews";
 import { sealedHero } from "@/lib/sealed-hero";
 import { GameTiles } from "@/components/GameTiles";
 import { InlineAds } from "@/components/InlineAds";
@@ -232,11 +231,8 @@ export default function Home() {
       )}
 
       {/* The one ad block, mid-page (owner, 2026-11-25: "Why are the display ads at the very bottom of the site?"): after the
-          prices, kits and deals, before the reviews, guides and questions; never under the hero or above a price. */}
+          prices, kits and deals, before the questions; never under the hero or above a price. */}
       <InlineAds page="home" />
-
-      {/* The site's own star score and approved reviews (owner, 2026-11-03), loaded in the browser; nothing until there is a rating. */}
-      <SiteReviews />
 
       <section className="sd max-w-3xl">
         <h2 className="sec-h mb-3 font-display text-2xl font-bold tracking-tight">Frequently asked questions</h2>
