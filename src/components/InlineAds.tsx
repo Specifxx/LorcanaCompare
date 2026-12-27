@@ -19,7 +19,8 @@ import { ebayTilesFor, searchMarketOf, type AdPayload } from "@/lib/ad-pick";
 import { money } from "@/lib/format";
 import { tcgAdPrice, TCG_USD_NOTE } from "@/lib/ad-price";
 import { useMarket } from "./ClientPrefs";
-import { GUTTER_SHOWN, loadRails } from "./GutterAds";
+import { GUTTER_ADS_ON, GUTTER_SHOWN, loadRails } from "./GutterAds";
+import { PHONE_TOP_ON } from "./PhoneTopAd";
 import { CORE_QUIET } from "@/lib/core-quiet";
 
 /** The banner's height, reserved in the server HTML: head 44 + tiles 148 + note 14 + padding and gaps. */
@@ -64,8 +65,8 @@ function Banner({ brand, headline, cta, ctaHref, note, tiles, tileHref, line, pr
 /** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): under the bar of 2 clicks per 100 viewers or A$20 a week outside a sale. DECISIONS.md, 2026-12-03. */
 export const INLINE_ADS_ON = (false) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 
-export function InlineAds(props: { page?: string }) {
-  if (!INLINE_ADS_ON) return PHONE_TCG_ON ? <PhoneTcgAds page={props.page} /> : null;
+export function InlineAds(props: { page?: string; own?: AdTile[]; about?: AdAbout | null; className?: string }) {
+  if (!INLINE_ADS_ON) return PHONE_TCG_ON ? <PhoneTcgAds {...props} /> : null;
   return <InlineAdsOn {...props} />;
 }
 
@@ -167,14 +168,31 @@ export function phoneTcgTiles(data: AdPayload): AdTile[] {
   return tcg.length >= 2 ? tcg.slice(0, PHONE_TCG_MAX) : [];
 }
 
-function PhoneTcgAds({ page = "page" }: { page?: string }) {
+/** Whose page a mount is on (owner, 2026-12-27: "smarter ad placements"): that set's own products lead, the popular ones fill the row up, and
+ *  the headline names the set once ABOUT_MIN of the tiles really are from it. `skip`: the product the page is already about. */
+export type AdAbout = { id: number; name: string; skip?: number };
+export const ABOUT_MIN = 3;
+export function aboutTiles(popular: AdTile[], own: AdTile[] = [], about?: AdAbout | null): AdTile[] {
+  if (!about) return popular;
+  const lead = own.filter((t) => t.setId === about.id);
+  return [...lead, ...popular.filter((t) => !lead.some((x) => x.id === t.id))].filter((t) => t.id !== about.skip);
+}
+export function phoneTcgHeadline(tiles: AdTile[], about?: AdAbout | null): string {
+  return about && tiles.filter((t) => t.setId === about.id).length >= ABOUT_MIN ? about.name : "Popular sealed";
+}
+
+/** Hidden only where another TCGplayer block really shows. The rails and the phone top strip went off on 21 Dec 2026 but this one still gave
+ *  way to both, so phones and wide windows had no in-page ad at all (found 2026-12-27). Literals, so Tailwind's scanner sees the classes. */
+export const phoneTcgHide = (): string => [PHONE_TOP_ON && !CORE_QUIET ? "max-md:hidden" : "", GUTTER_ADS_ON ? "min-[1748px]:hidden" : ""].filter(Boolean).join(" ");
+
+function PhoneTcgAds({ page = "page", own, about, className = "" }: { page?: string; own?: AdTile[]; about?: AdAbout | null; className?: string }) {
   const { market } = useMarket();
   const [narrow, setNarrow] = useState<boolean | null>(null);
   const [data, setData] = useState<AdPayload | null | undefined>(undefined);
   useEffect(() => {
     if (document.documentElement.matches(".capacitor-native")) return setNarrow(false);
     const mq = window.matchMedia(`(min-width: ${GUTTER_SHOWN}px)`);
-    const update = () => setNarrow(!mq.matches);
+    const update = () => setNarrow(!GUTTER_ADS_ON || !mq.matches);
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
@@ -187,10 +205,10 @@ function PhoneTcgAds({ page = "page" }: { page?: string }) {
       live = false;
     };
   }, [narrow]);
-  const tiles = data ? phoneTcgTiles(data) : [];
+  const tiles = data ? phoneTcgTiles({ ...data, ads: { ...data.ads, tcgplayer: aboutTiles(data.ads.tcgplayer, own, about) } }) : [];
+  const headline = phoneTcgHeadline(tiles, about);
   if (narrow === false || data === null || (data && tiles.length === 0)) return null;
-  // Phones (below md) have the top strip instead (components/PhoneTopAd.tsx, owner 2026-12-10): one TCGplayer block a page.
-  const box = CORE_QUIET ? "phone-tcg-ads min-[1748px]:hidden" : "phone-tcg-ads max-md:hidden min-[1748px]:hidden"; // core-quiet: phones see this strip while the top strip is off
+  const box = `phone-tcg-ads ${phoneTcgHide()} ${className}`;
   if (!data) return <div className={box} style={{ height: PHONE_TCG_H }} aria-hidden="true" />;
   const us = market === "US";
   return (
@@ -199,9 +217,9 @@ function PhoneTcgAds({ page = "page" }: { page?: string }) {
         <div className="min-w-0">
           <p className="flex items-center gap-1.5">
             <span className="text-[10px] leading-3 text-muted">Ad</span>
-            <span className="text-sm font-bold tracking-tight">Popular sealed on TCGplayer</span>
+            <span className="min-w-0 truncate text-sm font-bold tracking-tight">{headline} on TCGplayer</span>
           </p>
-          <p className="truncate text-[11px] text-muted">Most popular first · {us ? "market prices" : "prices in US$"}</p>
+          <p className="truncate text-[11px] text-muted">{headline === "Popular sealed" ? "Most popular first" : "This set first"} · {us ? "market prices" : "prices in US$"}</p>
         </div>
         <a href={goHref({ url: data.adSearch.tcgplayerUrl, source: "tcgplayer", market: "US" }, undefined, `${page}-phone-tcg-all`)} rel="sponsored nofollow noopener" target="_blank" className="shrink-0 whitespace-nowrap rounded-full bg-fg px-3 py-1.5 text-xs font-semibold text-ink-950 hover:opacity-85">
           Browse →

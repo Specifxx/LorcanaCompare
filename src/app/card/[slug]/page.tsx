@@ -35,6 +35,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { AdSlot } from "@/components/AdSlot";
 import { InlineAds } from "@/components/InlineAds";
 import { adSearch, cardAds } from "@/lib/card-ads";
+import { ADS_ON } from "@/lib/traffic-gate";
 import { amazonSearchUrls } from "@/lib/affiliate";
 import { amazonCarries, amazonCells } from "@/lib/amazon-live";
 import { fetchRowsFor } from "@/lib/fetchtcg";
@@ -287,6 +288,8 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             <div className="mt-3"><EbayCallout offers={e.offers} productId={p.id} query={`${SITE.ebay.query} ${name} ${p.number ?? ""}`.trim()} /></div>
             {SITE.priceAlerts && <PriceAlert site={SITE.key} productId={p.id} prices={lowestByMarket(e.offers)} />}
           </section>
+          {/* The page's one ad block, right after the prices (2026-12-27: it sat at the very end, where few got to); never above them or beside a buy button. */}
+          <InlineAds page="card" own={ADS_ON ? cardAds({ setId: p.setId, kind: "sealed", exclude: p.id, limit: 8 }).tcgplayer : undefined} about={set ? { id: set.id, name: set.name, skip: p.id } : null} />
           {openSet.length > 0 && (
             <div data-open-set="">
               <SealedQuickBuy
@@ -346,7 +349,6 @@ export default function CardPage({ params }: { params: { slug: string } }) {
           <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: geoFaq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
         </section>
       )}
-      <InlineAds page="card" />
     </article>
   );
 }
