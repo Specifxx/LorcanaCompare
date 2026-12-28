@@ -1,4 +1,3 @@
-import { HomePeek } from "@/components/plans/HomePeek";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { SearchBox } from "@/components/SearchBox";
@@ -6,12 +5,11 @@ import { MarketChooser } from "@/components/ClientPrefs";
 import { CreatorsBubble } from "@/components/creators/CreatorsBubble";
 import { ChristmasGifts } from "@/components/ChristmasGifts";
 import { TileGrid } from "@/components/ProductTile";
-import { byValue, deals, latestReleasedSet, meta, products } from "@/lib/data";
-import { ago, money } from "@/lib/format";
+import { byValue, latestReleasedSet, meta, products } from "@/lib/data";
+import { ago } from "@/lib/format";
 import { LiveAgo } from "@/components/LiveAgo";
 import { posts } from "@/lib/posts";
 import { BlogThumb } from "@/components/BlogThumb";
-import { shortName } from "@/lib/names";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
@@ -22,16 +20,19 @@ import { inSeason as bfSeason } from "@/lib/black-friday";
 import { CORE_SALES, salesInSeason } from "@/lib/sale-seasons";
 import { featuredKits, kits, kitsOn } from "@/lib/kits";
 import { KitGrid } from "@/components/KitTile";
-import { SealedHero } from "@/components/SealedHero";
 import { sealedHero } from "@/lib/sealed-hero";
 import { GameTiles } from "@/components/GameTiles";
 import { InlineAds } from "@/components/InlineAds";
 import { Hero, WaysIn, type Way } from "@/components/home/Hero";
 import { HeroHand } from "@/components/home/HeroHand";
-import { heroHand } from "@/lib/hero-hand";
+import { heroHand, heroRain } from "@/lib/hero-hand";
+import { HERO_CARDS } from "@/content/hero-cards";
+import { BrowseAds, HeroAd } from "@/components/HomeAds";
+import { homeAdsForPage } from "@/lib/home-ad-tiles";
+import { HomeMoving } from "@/components/home/HomeMoving";
 import { Section } from "@/components/Section";
 import { adSearch, cardAds } from "@/lib/card-ads";
-import { rankBy, rankKits, rankProducts } from "@/lib/home-demand";
+import { rankKits, rankProducts } from "@/lib/home-demand";
 import { AnswerLine } from "@/components/AnswerLine";
 import { homeLine } from "@/lib/home-line";
 
@@ -68,13 +69,9 @@ const waysIn = (): Way[] => [
   { href: "/preorders", label: "Pre-orders", icon: "calendar" },
 ];
 
-// The page, in RiftCompare's order (owner, 2026-11-03: "the way they structure
-// it, today's top deals, chase cards, what people say, and then the blog
-// posts"): a centred hero with the search, the region pills and trending
-// chips; today's top deals; sealed; the newest set's chase cards; what people
-// say; guides; the FAQ. Nothing else: the tools, movers, pre-order and set
-// grids, the hub chip rows and the ad strips that used to follow the hero are
-// gone from here (the rail links them): "less is more" (owner, same day).
+// The page (owner, 2026-12-28; DECISIONS.md): the full-screen hero with cards falling through its light; the two browse ads; ONE section of
+// moving prices, in place of the sealed shelf, the Premium look and the day's deals; the most popular products with the ways to the rest;
+// the kits where the site has them; guides; the ad block; the questions. Nothing else: "less is more" (owner, 2026-11-03).
 export default function Home() {
   const m = meta();
   const latest = latestReleasedSet();
@@ -85,17 +82,26 @@ export default function Home() {
   // inserts), ordered by what visitors opened and bought (lib/home-rank.ts, data/demand.json). It replaces the newest set's chase
   // cards, which stay on that set's page.
   const popularItems = rankProducts(byValue(products().filter((p) => (p.kind === "card" && !SITE.sealedOnly) || (p.kind === "sealed" && p.sealedType !== "Insert")))).slice(0, 12);
-  // Most likely to earn first (owner, 2026-11-18; lib/home-rank.ts): demand × value over three times as many deals.
-  const topDeals = rankBy(deals(18), (d) => d.p).slice(0, 6);
   const shelf = featuredSealed(6);
-  const sealedLinks = sealedHubs();
-  // The sealed shelf: one tabbed, swipeable row (components/SealedHero.tsx) on every site.
+  // One grid of products: the most popular, then the newest boxes it does not already hold (the list the page's ItemList names).
+  const shown = [...popularItems, ...shelf.filter((x) => !popularItems.some((y) => y.id === x.id))];
+  // The newest boxes, packs and pre-orders with their stores' prices: the hero's products and the pre-order links.
   const hero = sealedHero();
+  const inHand = heroHand([...hero.featured, ...hero.packs]);
+  const ads = homeAdsForPage();
+  const today = (m?.updatedAt ?? new Date().toISOString()).slice(0, 10);
   const storeCount = SITE.stores.length;
+  const hubs = sealedHubs();
+  const more = [
+    ...["booster-box", "booster-pack"].flatMap((slug) => hubs.filter((h) => h.slug === slug).map((h) => ({ href: `/sealed/${h.slug}`, label: h.label }))),
+    ...hero.preorders.map((s) => ({ href: s.href, label: `${s.name} pre-orders` })),
+    { href: "/tools/deal-finder", label: "Today's deals" },
+    ...(bfSeason(today) ? [{ href: "/black-friday", label: "Black Friday deals" }, { href: "/cyber-monday", label: "Cyber Monday deals" }] : []),
+    ...salesInSeason(CORE_SALES, today).map((x) => ({ href: `/${x.slug}`, label: x.linkLabel })),
+  ];
   const heading = SITE.sealedOnly ? "Booster Box Prices" : "Card Prices";
   const lead = `Buy ${SITE.gameShort} ${SITE.sealedOnly ? `booster boxes, decks${SITE.kits ? ` and ${SITE.kits.label}` : ""}` : "cards"} at the best price`;
   const line = homeLine(`${SITE.gameShort} ${heading} ${lead}`);
-  const today = (m?.updatedAt ?? new Date().toISOString()).slice(0, 10);
   const faqs = [
     { q: `What is ${SITE.name}?`, a: `${SITE.name} is a free ${SITE.game} price comparison site. It compares prices for every ${SITE.gameShort} ${SITE.sealedOnly ? "booster box, case and deck" : "card and sealed product"} across TCGplayer, eBay and ${storeCount} online game stores in the US, UK, Canada, Australia and Europe, and updates them every day.` },
     SITE.sealedOnly
@@ -110,14 +116,14 @@ export default function Home() {
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: SITE_URL, publisher: { "@id": `${SITE_URL}/#org` }, potentialAction: { "@type": "SearchAction", target: `${SITE_URL}/cards?q={q}`, "query-input": "required name=q" } }} />
       {/* The products on this page, by their own URLs: the most popular, then the sealed shelf (SEO audit, 2026-11-03; 2026-11-20). */}
       {shelf.length + popularItems.length > 0 && (
-        <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `Most popular ${SITE.gameShort} ${SITE.sealedOnly ? "sealed" : "card and sealed"} prices`, itemListElement: [...popularItems, ...shelf.filter((x) => !popularItems.some((y) => y.id === x.id))].map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE_URL}/card/${p.slug}`, name: p.name })) }} />
+        <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `Most popular ${SITE.gameShort} ${SITE.sealedOnly ? "sealed" : "card and sealed"} prices`, itemListElement: shown.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE_URL}/card/${p.slug}`, name: p.name })) }} />
       )}
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
 
       {/* The hero: one full screen (owner, 2026-12-25; DECISIONS.md, "The full-screen hero"): the words, the search and the region on a lit
           stage, today's most-opened products in a hand under them, the ways in at its foot. The h1, the words and the links are the ones
           it always carried; the phone keeps the headline, the bold line and the products (its header has the search and the region). */}
-      <Hero hand={<HeroHand items={heroHand([...hero.featured, ...hero.packs])} />} ways={<WaysIn links={waysIn()} label={`Popular ${SITE.gameShort} pages`} />}>
+      <Hero art={heroRain(HERO_CARDS, [...hero.featured, ...hero.packs])} ad={<HeroAd data={ads} />} hand={<HeroHand items={inHand} />} ways={<WaysIn links={waysIn()} label={`Popular ${SITE.gameShort} pages`} />}>
         <div className="hidden sm:contents"><CreatorsBubble /></div>
         <ChristmasGifts />
         <p className="home-more hero-pill">{SITE.gameShort} price comparison</p>
@@ -160,22 +166,22 @@ export default function Home() {
         </p>
       </Hero>
 
+      {/* Two wide browse ads right under the hero (owner, 2026-12-28: "the ad positions to the very, very top"); nothing while the traffic
+          gate keeps the ads off. */}
+      <BrowseAds data={ads} />
+
       {/* Multi-game sites (SITE.lines): one tile per game, straight under the hero. */}
       <GameTiles />
 
-      {/* BOXES FIRST (owner, 2026-12-17: "put a lot of focus on boxes and cases and try to make people click those buy links"): the
-          sealed shelf (booster boxes newest first, then each set on pre-order) now leads, straight under the hero, ahead of the most
-          popular cards. ~91% of TCGplayer commission came from sealed pages. */}
-      {hero.featured.length + hero.preorders.length > 0 && (
-        <div className="sd">
-          <SealedHero data={hero} game={SITE.gameShort} sealedHref={sealedLinks.some((h) => h.slug === "booster-box") ? "/sealed/booster-box" : "/sealed"} />
-        </div>
-      )}
+      {/* One section of moving prices in place of the sealed shelf, the Premium look and the day's deals (owner, 2026-12-28: "have all of
+          that inside the see what's moving before you buy"). */}
+      <HomeMoving />
 
-      {/* Most popular first, straight under the hero and the game tiles (owner, 2026-11-20). */}
+      {/* Most popular (owner, 2026-11-20), with the ways the sealed shelf and the deals row used to give under it. */}
       {popularItems.length > 0 && (
         <Section className="sd" title={`Most popular ${SITE.gameShort} prices`} href={SITE.sealedOnly ? "/sealed" : "/cards"} sub="What shoppers open and buy most right now, each with every store's price." linkLabel={SITE.sealedOnly ? "All sealed" : "All cards"}>
-          <TileGrid items={popularItems} rail />
+          <TileGrid items={shown} rail />
+          <MoreLinks links={more} />
         </Section>
       )}
 
@@ -185,9 +191,6 @@ export default function Home() {
           <KitGrid items={rankKits(featuredKits()).slice(0, 6)} rail />
         </Section>
       )}
-
-      {/* The look inside Premium (owner, 2026-12-25: "premium features … locked behind an opacity screen"), after the first products. */}
-      <div className="sd"><HomePeek /></div>
 
       {/* Guides high on the page, on phones too (owner, 2026-12-20: "blogs and guides are our biggest lever to get visitors"):
           right after the products (products first, 2026-11-13), each with its real product photos (content/blog/photos.ts).
@@ -208,30 +211,8 @@ export default function Home() {
         </Section>
       )}
 
-      {/* Today's top deals sit below the products (owner, 2026-11-16; Most popular replaced the chase cards 2026-11-20). */}
-      {topDeals.length > 0 && (
-        <Section className="sd" title="Today's top deals" href="/tools/deal-finder" sub="In-stock listings below TCGplayer market, refreshed daily." linkLabel="Browse all deals">
-          {bfSeason(today) && <p className="home-more mb-3 text-sm"><Link className="link" href="/black-friday">Black Friday deals</Link> · <Link className="link" href="/cyber-monday">Cyber Monday deals</Link>, updated daily →</p>}
-          {salesInSeason(CORE_SALES, today).map((s) => (
-            <p key={s.slug} className="mb-3 text-sm"><Link className="link" href={`/${s.slug}`}>{s.linkLabel}, updated daily →</Link></p>
-          ))}
-          <div className="home-deals sd-stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {topDeals.map((d) => (
-              <Link key={`${d.p.id}${d.offer.source}`} href={`/card/${d.p.slug}`} className="card group flex min-w-0 items-center gap-3 p-3 transition-colors hover:border-ink/40">
-                <span className="plate h-20 w-14 shrink-0">{d.p.image && <img src={d.p.image} alt={d.p.name} className="h-full w-full object-contain p-0.5" loading="lazy" />}</span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold group-hover:text-brand">{shortName(d.p.name)}</p>
-                  <p className="text-xs text-muted">Market {money(d.market)}</p>
-                  <p className="tabular text-sm"><b className="text-open">{money(d.offer.cents, d.offer.currency)}</b> <span className="text-xs text-muted" title="How far under TCGplayer's market price (recent US sales) this store price is">({d.saving}% under TCGplayer)</span></p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </Section>
-      )}
-
       {/* The one ad block, mid-page (owner, 2026-11-25: "Why are the display ads at the very bottom of the site?"): after the
-          prices, kits and deals, before the questions; never under the hero or above a price. */}
+          prices, kits and guides, before the questions; never under the hero or above a price. */}
       <InlineAds page="home" />
 
       <section className="sd max-w-3xl">
@@ -245,5 +226,18 @@ export default function Home() {
       </section>
       <p className="sr-only">{products().length} products tracked</p>
     </div>
+  );
+}
+
+/** The way to the rest of a list: plain links under it, wrapping on a phone. */
+function MoreLinks({ links }: { links: { href: string; label: string }[] }) {
+  return (
+    <p className="mt-5 flex flex-wrap gap-x-5 text-sm">
+      {links.map((l) => (
+        <Link key={l.href} href={l.href} className="link inline-flex min-h-11 items-center font-semibold">
+          {l.label} →
+        </Link>
+      ))}
+    </p>
   );
 }

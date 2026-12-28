@@ -1,22 +1,34 @@
 import Link from "@/components/Link";
 import type { CSSProperties, ReactNode } from "react";
+import type { RainPhoto } from "@/lib/hero-hand";
 
 // The home page's hero: ONE FULL SCREEN (owner, 2026-12-25: "just one massive screen, and it filled up the entire screen";
 // DECISIONS.md). The words and the search on a lit stage, `hand` (today's most-opened products, HeroHand) under them, `ways` as a glass
-// bar over its foot. At most one small pill above the headline, never an ad. Server components; the light and motion are globals.css
-// `show:start`.
+// bar over its foot. Since 2026-12-28 cards fall through the light at every depth (`art`, lib/hero-hand.ts heroRain) and two products for
+// sale stand beside the words (`ad`, HomeAds.tsx HeroAd), a small sign for the giveaway at the top right (`sign`) where the site has one.
+// Server components; the light and motion are globals.css `show:start`: no script.
 
 /** Each part's place in the entrance (globals.css .rise: 70ms apart). */
 export const riseAt = (i: number) => ({ "--i": i }) as CSSProperties;
 
-export function Hero({ children, hand, ways }: { children?: ReactNode; hand?: ReactNode; ways?: ReactNode }) {
+export function Hero({ children, hand, ways, sign, ad, art = [] }: { children?: ReactNode; hand?: ReactNode; ways?: ReactNode; sign?: ReactNode; ad?: ReactNode; art?: readonly RainPhoto[] }) {
+  const light = art[0] && !art[0].box ? art[0].src.replace(/_400w\.jpg$/, "_200w.jpg") : null;
   return (
     <section className="hero hero-full">
+      {/* All decorative: phones draw three of the cards, and reduced motion holds them still. */}
       <div className="show-stage" aria-hidden="true">
+        {light && <img src={light} alt="" aria-hidden="true" width={286} height={400} decoding="async" className="show-glow" />}
         <div className="show-beam" />
         <div className="show-floor" />
+        <div className="show-rain">
+          {art.map((c) => (
+            <img key={c.src} src={c.src} data-box={c.box || undefined} alt="" aria-hidden="true" width={190} height={265} loading="lazy" decoding="async" className="show-drop" />
+          ))}
+        </div>
       </div>
+      {sign}
       <div className="hero-in">{children}</div>
+      {ad}
       {hand}
       {ways}
     </section>

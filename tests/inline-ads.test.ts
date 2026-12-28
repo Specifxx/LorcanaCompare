@@ -45,7 +45,7 @@ test("one block per page, in the page's content and never in the layout or the q
   assert.ok(card.indexOf("<InlineAds") > card.indexOf("<PriceTable"), "below the price table (2026-11-19, core-update quality pass)");
   const home = read("src/app/page.tsx");
   // Mid-page since 2026-11-25 (owner: the ads sat at the very foot of the page): after the products and deals, before the questions.
-  assert.ok(home.indexOf("<InlineAds") > home.indexOf("Today's top deals"), "after the products and deals, never under the hero");
+  assert.ok(home.indexOf("<InlineAds") > home.indexOf('title="Guides"'), "after the products and guides, never under the hero");
   assert.ok(home.indexOf("<InlineAds") < home.indexOf("Frequently asked questions"), "before the questions");
 });
 
