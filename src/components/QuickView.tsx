@@ -20,11 +20,8 @@ import { closeQuickViewUrl, onQuickViewHistory, openQuickViewUrl } from "@/lib/q
 
 import type { FetchRows } from "@/lib/fetchtcg";
 import type { CardAds } from "@/lib/card-ads";
-import { goHref } from "@/lib/affiliate";
-import { ebayTilesFor } from "@/lib/ad-pick";
-import { money } from "@/lib/format";
 import { SITE } from "@/site.config";
-import { useMarket } from "./ClientPrefs";
+import { QuickCheapest, QuickEbayListings, QuickTcgListings } from "./QuickListings";
 interface Head {
   slug: string;
   name: string;
@@ -49,7 +46,7 @@ interface Data {
   sub: string;
   img: string | null;
   fetchTcg?: FetchRows | null;
-  /** The ad pair's tiles; absent in a response the CDN kept from before. */
+  /** The eBay and TCGplayer listings, this product's own first; absent in a response the CDN kept from before. */
   ads?: CardAds;
   adSearch?: { ebayQuery: string; tcgplayerUrl: string };
 }
@@ -87,7 +84,6 @@ function load(slug: string): Promise<Data | null> {
 }
 
 export function QuickView() {
-  const { market } = useMarket();
   const [head, setHead] = useState<Head | null>(null);
   const [data, setData] = useState<Data | null | "loading">(null);
 
@@ -168,82 +164,66 @@ export function QuickView() {
   const name = got?.name || head.name;
   const sub = got?.sub || head.sub;
   const img = head.img || got?.img || null;
-  const ebay = got?.ads ? ebayTilesFor(got.ads, market) : null;
-  const eTiles = ebay ? ebay.tiles.filter((t) => t.image).slice(0, 4) : [];
-  // The eBay ad tiles: live listings from the day's import (no extra eBay call), boxed, labelled Ad. One block, placed by screen size
-  // (2026-12-22): they stood above the price rows, so the first screen of the panel had no whole shop button on a phone or a laptop.
-  // From md they stand under the photo, two across; on a phone they follow the rows. The paid eBay and TCGplayer rows still lead the table.
-  const adTiles = (cls: string, grid: string) => eTiles.length > 0 && (
-              <div className={cls} data-ad="">
-                <div className="mb-2 flex items-center gap-2">
-                  <span className="text-sm font-extrabold tracking-tight" aria-label="eBay">
-                    <span className="text-[#e53238]">e</span><span className="text-[#0064d2]">b</span><span className="text-[#f5af02]">a</span><span className="text-[#86b817]">y</span>
-                  </span>
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">Ad · live listings on eBay</span>
-                </div>
-                <ul role="list" className={grid}>
-                  {eTiles.map((t) => (
-                    <li key={t.id}>
-                      <a href={goHref({ url: t.url, source: "ebay", market: ebay!.market }, t.id, "quickview-ebay")} rel="sponsored nofollow noopener" target="_blank" title={`${t.name} · ${money(t.cents, t.currency)}`} className="flex h-full flex-col rounded-lg border border-ink-700 bg-ink-950 p-2 transition-colors hover:border-[#0064d2]/60">
-                        <span className="relative block aspect-[3/4] w-full overflow-hidden rounded bg-ink-850">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={t.image!} alt={t.name} width={120} height={160} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain p-1" />
-                        </span>
-                        <span className="mt-1.5 block text-sm font-extrabold tabular-nums text-fg">{money(t.cents, t.currency)}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-1.5 text-[11px] leading-snug text-muted">Ad: {SITE.name} may earn a commission from eBay purchases, at no cost to you.{ebay!.market !== market ? " Listings from eBay US." : ""}</p>
-              </div>
-            );
+  const loading = data === "loading";
+  const hasHistory = !!got && ((got.history?.length ?? 0) >= 2 || Object.keys(got.lows ?? {}).length > 0);
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={name}>
       <button type="button" aria-label="Close" tabIndex={-1} className="qv-backdrop absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={close} />
       <div className="qv-panel relative flex max-h-[92vh] w-full max-w-3xl flex-col lg:max-w-5xl overflow-hidden rounded-t-2xl border border-ink-700/60 bg-ink-900 shadow-2xl sm:rounded-2xl">
-        <button ref={closeRef} type="button" onClick={close} aria-label="Close" className="absolute right-2 top-2 z-10 grid h-11 w-11 place-items-center rounded-full text-muted hover:bg-ink-800 hover:text-fg">
+        <button ref={closeRef} type="button" onClick={close} aria-label="Close" className="absolute right-2 top-2 z-10 grid h-11 w-11 place-items-center rounded-full bg-surface/90 text-muted hover:bg-ink-800 hover:text-fg">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
             <path d="M6 6l12 12M18 6 6 18" />
           </svg>
         </button>
-        {/* RiftCompare's open layout (copied 2026-12-06, owner): the big image on the left, the name, the eBay ad tiles and the
-            price rows on the right. Phones stack it: image on top, then everything else. */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 lg:grid lg:grid-cols-[13rem_1fr] lg:gap-5">
-          <div className="flex items-start gap-3 pr-10 lg:sticky lg:top-0 lg:block lg:self-start lg:pr-0">
-            <div className="grid aspect-[3/4] w-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-ink-850 lg:w-full">
-              {img ? <img src={img} alt="" className="h-full w-full object-contain p-2" /> : <span className="p-2 text-center text-[11px] text-muted">No image yet</span>}
-            </div>
-            {/* Phones (2026-12-22): the name and Share sit beside a small photo, so the price rows start on the first screen. */}
-            <div className="min-w-0 flex-1 lg:contents">
-              <h2 className="text-lg font-bold leading-snug text-fg lg:hidden">{name || <span className="qv-shimmer inline-block h-5 w-40 rounded" />}</h2>
-              {sub && <p className="mt-0.5 text-sm text-muted lg:hidden">{sub}</p>}
-              {name && <ShareButton path={href} name={name} medium="card" offers={got?.offers} className="mt-2 lg:mt-3" />}
-            </div>
-            {adTiles("mt-4 hidden lg:block", "grid grid-cols-2 gap-2")}
-          </div>
-          <div className="min-w-0">
-            <h2 className="hidden text-xl font-bold leading-snug text-fg lg:block lg:pr-10">{name || <span className="qv-shimmer inline-block h-5 w-48 rounded" />}</h2>
-            {sub && <p className="mt-0.5 hidden text-sm text-muted lg:block">{sub}</p>}
-
-            {/* From md the eBay tiles stand under the photo; on a phone they follow the rows (below). */}
-            <h3 className="mb-2 mt-3 text-base font-semibold text-fg lg:mb-3 lg:mt-4">Compare prices</h3>
-            {data === "loading" ? (
-              <Skeleton />
-            ) : data ? (
-              <>
-                {/* No ad box above the rows (owner, 2026-12-05): eBay and TCGplayer are ordinary rows at the top of the price table. */}
-                <PriceTable offers={data.offers} shipTo={data.shipTo} fx={data.fx} productId={data.id} page="quickview" maxRows={10} amazon={data.amazon} tableId={null} fetchTcg={data.fetchTcg ?? null} image={data.img} cartTitle={data.name} checkedAt={data.checkedAt ?? null} />
-              </>
-            ) : (
-              <p className="rounded-xl border border-ink-700/60 p-4 text-sm text-muted">Prices did not load. The full page has every price.</p>
-            )}
-            {adTiles("mt-4 lg:hidden", "grid grid-cols-2 gap-2 sm:grid-cols-4")}
-            {/* The price history sits below the rows (owner, 2026-11-17: moved from the top); the rows above it are untouched. */}
-            {got && ((got.history?.length ?? 0) >= 2 || Object.keys(got.lows ?? {}).length > 0) && (
-              <div className="mt-4 shrink-0 rounded-xl border border-ink-700 p-3 [min-height:12rem]">
-                <PriceHistory tcg={got.history} lows={got.lows} fx={got.fx} through={got.through ?? Math.floor(Date.now() / 86_400_000)} days={365} compact />
+        {/* The owner's sketch (2026-12-28): the photo and name with TCGplayer's listings under them on the left; eBay's live listings, the
+            price history, then the price rows on the right. Below lg the two columns are one list (`contents`), in the same order by the
+            `order` classes: photo and cheapest price, eBay, TCGplayer, the history, the rows. */}
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 sm:p-5 lg:grid lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:items-start lg:gap-5">
+          <div className="contents lg:block">
+            <div className="flex shrink-0 items-start gap-3 pr-10 lg:block lg:pr-0">
+              <div className="grid aspect-square w-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-white lg:mx-auto lg:w-full lg:max-w-[min(100%,26vh)]">
+                {img ? <img src={img} alt="" className="h-full w-full object-contain p-2" /> : <span className="p-2 text-center text-xs text-neutral-600">No image yet</span>}
               </div>
+              <div className="min-w-0 flex-1 lg:mt-3">
+                <h2 className="text-lg font-bold leading-snug text-ink">{name || <span className="qv-shimmer inline-block h-5 w-40 rounded" />}</h2>
+                {sub && <p className="mt-0.5 text-sm text-muted">{sub}</p>}
+                {got ? <QuickCheapest offers={got.offers} /> : loading && <div className="qv-shimmer mt-1 h-6 w-44 max-w-full rounded" aria-hidden="true" />}
+                {name && <ShareButton path={href} name={name} medium="card" offers={got?.offers} className="mt-2" />}
+              </div>
+            </div>
+            {got ? (
+              <QuickTcgListings ads={got.ads} searchUrl={got.adSearch?.tcgplayerUrl} className="order-2 shrink-0 lg:mt-4" />
+            ) : (
+              loading && <div className="qv-shimmer order-2 h-[5.75rem] shrink-0 rounded-xl lg:mt-4 lg:h-[21rem]" aria-hidden="true" />
             )}
+          </div>
+          <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
+            {got ? (
+              <QuickEbayListings ads={got.ads} query={got.adSearch?.ebayQuery ?? name} productId={got.id} className="order-1 shrink-0" />
+            ) : (
+              loading && <div className="qv-shimmer order-1 h-[13rem] shrink-0 rounded-xl lg:h-[14rem]" aria-hidden="true" />
+            )}
+            {hasHistory ? (
+              <div className="order-3 min-h-[13rem] shrink-0 rounded-xl border border-line p-3">
+                <PriceHistory tcg={got!.history} lows={got!.lows} fx={got!.fx} through={got!.through ?? Math.floor(Date.now() / 86_400_000)} days={365} compact />
+              </div>
+            ) : (
+              loading && <div className="qv-shimmer order-3 h-[13rem] shrink-0 rounded-xl" aria-hidden="true" />
+            )}
+            <div className="order-4 shrink-0">
+              <h3 className="mb-2 text-base font-semibold text-ink">Compare prices</h3>
+              {data === "loading" ? (
+                <Skeleton />
+              ) : data ? (
+                <>
+                  {/* eBay, TCGplayer and Amazon are ordinary rows at the top of the price table (owner, 2026-12-05). */}
+                  <PriceTable offers={data.offers} shipTo={data.shipTo} fx={data.fx} productId={data.id} page="quickview" maxRows={10} amazon={data.amazon} tableId={null} fetchTcg={data.fetchTcg ?? null} image={data.img} cartTitle={data.name} checkedAt={data.checkedAt ?? null} />
+                  <p className="mt-2 text-xs leading-snug text-muted">Affiliate links: {SITE.name} may earn a commission from eBay and TCGplayer purchases, at no cost to you.</p>
+                </>
+              ) : (
+                <p className="rounded-xl border border-line p-4 text-sm text-muted">Prices did not load. The full page has every price.</p>
+              )}
+            </div>
           </div>
         </div>
         <div className="border-t border-ink-800 p-3 sm:p-4 sm:px-5">

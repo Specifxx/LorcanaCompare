@@ -85,10 +85,11 @@ export function PriceHistory({
   const xs = lines.days.slice(range.start);
   const view = series.map((s) => ({ ...s, ys: s.ys.slice(range.start) }));
   const n = xs.length;
-  const H = compact ? 180 : 240;
   const fmt = (v: number) => money(Math.round(v), cur);
   const tickVals = ticks(range.lo, range.hi);
   const W = measured ?? FALLBACK_W;
+  // In the quick view the chart stands above the price rows (owner, 2026-12-28), so it is short, and shorter on a phone.
+  const H = compact ? (W < 420 ? 110 : 140) : 240;
   const padL = Math.max(44, Math.ceil(Math.max(...tickVals.map((t) => fmt(t).length)) * 6.6) + 10);
   const plotW = Math.max(1, W - padL - PAD.r);
   const X = (i: number) => padL + (n <= 1 ? 0 : (i / (n - 1)) * plotW);

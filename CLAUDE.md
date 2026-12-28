@@ -83,6 +83,11 @@ git-ignored `data/amazon-live/`; `lib/amazon-live.ts` gives the card page its Am
 are never committed, never a sort, cheapest, deal, feed or quick view. Credentials `AMAZON_CREATORS_AU_*` (GitHub + Vercel)
 serve every store; a store without API access is skipped. `tests/amazon-api.test.ts`; the ops monitor reads the status.
 
+## Quick view order (owner, 2026-12-28)
+
+Listings lead it: TCGplayer's under the photo on the left; eBay's at the top on the right, then the price history, then the price rows
+(`components/QuickListings.tsx`). Never move them below the rows. An empty block is not drawn; no Amazon in them.
+
 ## Matching
 
 `src/lib/import/match.ts`: a wrong match is worse than none. Every card match
