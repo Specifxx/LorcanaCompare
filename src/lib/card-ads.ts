@@ -177,6 +177,21 @@ export function cardAds(scope: AdScope = {}): CardAds {
   return ads;
 }
 
+/** `own` (this product's listings) first, then `rest`; each TCGplayer tile at its lowest listing, the price its row in the table shows. Pure. */
+export function quickTiles(own: CardAds, rest: CardAds, lowest: (id: number) => number | undefined, limit: number): CardAds {
+  const all = topUp(own, rest, limit);
+  return { ebay: all.ebay, tcgplayer: all.tcgplayer.map((t) => ({ ...t, cents: lowest(t.id) ?? t.cents })) };
+}
+
+/** The quick view's listings (owner, 2026-12-28): the product's own eBay and TCGplayer listings, then its set's, then the newest sets'. */
+export function quickViewAds(p: Pick<Product, "id" | "setId" | "kind">, limit = 8): CardAds {
+  const own = selectCardAds(rows().filter((r) => r.p.id === p.id), { limit });
+  const rest = cardAds({ setId: p.setId, kind: p.kind, exclude: p.id, fill: true, limit });
+  lowMemo ??= new Map(rows().flatMap((r) => (r.tcgplayer ? [[r.p.id, r.tcgplayer.cents] as const] : [])));
+  return quickTiles(own, rest, (id) => lowMemo!.get(id), limit);
+}
+let lowMemo: Map<number, number> | null = null;
+
 /**
  * The TCGplayer side rails (owner, 2026-12-08: "for the TCGplayer banner ads … all be sealed products instead of cards, and most
  * popular first at the top for both sides"): sealed products only (no inserts), each with TCGplayer's own in-stock row and market

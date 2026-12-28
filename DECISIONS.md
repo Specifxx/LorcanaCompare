@@ -4023,3 +4023,18 @@ place of, the gradients, medals and graphics of 25 Dec. The same change on every
 - **Dashboard:** a plain heading, and the tools as a list of names.
 - **The header's own Premium link** below the menu's width is plain text; its gold pill and star, and the bordered box around "Premium", are gone.
 - Plans, prices, what each plan includes, checkout, and every address are unchanged. `tests/premium-quiet.test.ts` keeps the look.
+
+## 2026-12-28 · The quick view opens with eBay's and TCGplayer's listings (owner)
+
+"why did they add listings at the very bottom of the quick view now? They should be at the very, very top of the quick view". His sketch, on
+every site; for quick views only it replaces 2026-11-17 (price history below the rows) and 2026-12-22 (eBay tiles under the photo, and
+under the rows on a phone).
+
+- **Computer:** left, the photo, the name, one line "Cheapest price $X Store" and TCGplayer's listings; right, eBay's live listings (up to
+  eight, about four in view), the price history, then the price rows. **Phone:** the same as one list: photo and cheapest price, eBay, TCGplayer, a
+  shorter chart, the rows.
+- **What is listed** (`quickViewAds`, `lib/card-ads.ts`): this product's own listing first, then its set's, then the newest sets'. All from the
+  day's import; no new eBay call. A TCGplayer tile shows its lowest listing, the figure the table's TCGplayer row shows, always US$.
+- A visitor sees their own eBay's listings; with fewer than four, eBay US's follow in US$. A block with nothing to list is not drawn.
+- The cheapest line is the row the table crowns (`priceRows().cheapest`), so a US$ price is never compared with another currency.
+- Clicks: `quickview-ebay` as before, `quickview-tcgplayer` new. The paid rows in the table are unchanged. `tests/quick-listings.test.ts`.

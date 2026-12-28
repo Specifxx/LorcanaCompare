@@ -37,7 +37,7 @@ test("one block per page, in the page's content and never in the layout or the q
   const withBlock = ["src/app/page.tsx", "src/app/card/[slug]/page.tsx", "src/app/sets/[slug]/page.tsx", "src/app/cards/page.tsx", "src/app/sealed/page.tsx", "src/app/sealed/[type]/page.tsx"];
   for (const f of withBlock) assert.equal((read(f).match(/<InlineAds /g) ?? []).length, 1, f);
   for (const f of ["src/app/layout.tsx", "src/components/PriceTable.tsx", "src/components/CardBuy.tsx"]) assert.doesNotMatch(read(f), /InlineAds|CompactCardAds|card-ads/, f);
-  // The quick view carries no ad box above its rows (owner, 2026-12-05): eBay and TCGplayer are ordinary rows of the price table.
+  // The quick view has its own listings at the top (owner, 2026-12-28; tests/quick-listings.test.ts), never the pages' block.
   assert.doesNotMatch(read("src/components/QuickView.tsx"), /InlineAds|CompactCardAds|QuickAds/);
   assert.equal(fs.existsSync("src/components/QuickAds.tsx"), false, "the quick view's ad carousel is removed");
   assert.equal(fs.existsSync("src/components/CardAds.tsx"), false, "the old strips are replaced, not duplicated");
