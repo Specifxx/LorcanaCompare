@@ -4038,3 +4038,27 @@ under the rows on a phone).
 - A visitor sees their own eBay's listings; with fewer than four, eBay US's follow in US$. A block with nothing to list is not drawn.
 - The cheapest line is the row the table crowns (`priceRows().cheapest`), so a US$ price is never compared with another currency.
 - Clicks: `quickview-ebay` as before, `quickview-tcgplayer` new. The paid rows in the table are unchanged. `tests/quick-listings.test.ts`.
+
+## 2026-12-28 — The home page's top: ads under the hero, falling cards, one section of moving prices (owner)
+
+The owner, on every site: "let's also move the ad positions to the very, very top … right under the hero", "I like more of like the falling
+cards … blur and unblurred kind of effect", "let's bring back the pop-up ads for non-premium users" and "have all of that inside the see
+what's moving before you buy". Ported from DexCompare; Gundam, Lorcana, YGO and Cyberpunk Compare share the files.
+
+- **Behind the traffic gate:** today it keeps this site's ads and pop-ups off, so the ads and the panel below are built and nothing of
+  them is drawn, fetched or left as a gap. They appear at the first release after the gate opens.
+- **Ads** (`HomeAds.tsx`, `HomeAdsKit.tsx`, `lib/home-ad-tiles.ts`): two wide cards right under the hero, TCGplayer (US$ market price) and eBay
+  (the import's own listings, else tagged searches with no price), and one product of each inside the hero, a slim strip on a phone. Never
+  Amazon, no new eBay call. The browser asks `/api/home-ads` once (CDN, six hours). `from=` home-browse-tcg, home-browse-ebay,
+  home-hero-tcg, home-hero-ebay.
+- **"Suggested for you"** (`SuggestedForYou.tsx`): every visitor who isn't Premium, never on a visit's first page, no timer, no backdrop, one
+  prompt a visit, never over a buy button. `from=` tcg-suggest, ebay-suggest; event `suggest`.
+- **Hero:** the hand no longer leaves over what follows it: it opens inside the hero. Eight real cards (`content/hero-cards.ts`, TCGplayer's
+  own photos, hotlinked) fall behind the words, three on a phone. CSS only, a still picture under reduced motion. This replaces the "no Disney
+  or Ravensburger artwork" line of 2026-11-26 for the hero only; an empty list drops the site's box photos instead.
+- **"See what's moving before you buy"** (`HomeMoving.tsx`, `lib/home-moving.ts`): movers, vanishing stock, price gaps, biggest savings, price
+  drops, one at a time as the page scrolls, by tap or by keyboard. A board with under three real rows is not drawn; under two boards in a
+  market shows the US ones, named as such. The three Gold tools keep two free rows. It replaces the boxes-first shelf, the look
+  inside Premium and the day's deals; the newest boxes join the Most popular grid and the links they gave sit under it.
+- No giveaway sign: this site has no giveaway page.
+- Title, description, h1, canonical, JSON-LD and caching are unchanged. `tests/home-ads.test.ts`, `tests/home-moving.test.ts`, `tests/suggest-panel.test.ts`.

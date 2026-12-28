@@ -16,6 +16,8 @@ import "@/components/vault/vault.css";
 import "@/components/site-reviews/site-reviews.css";
 // The site's own look on top of the shared one (src/content/site.css; empty on a site that needs none).
 import "@/content/site.css";
+// The home page's ads (components/HomeAdsKit.tsx).
+import "@/components/home-ads.css";
 import { SITE } from "@/site.config";
 import { ensureLiveData } from "@/lib/live-data";
 import { BottomNav } from "@/components/BottomNav";
@@ -38,6 +40,7 @@ import { ShareArrival } from "@/components/ShareArrival";
 import { PhoneDockAds } from "@/components/PhoneDock";
 import { GutterAds } from "@/components/GutterAds";
 import { SiteTakeover } from "@/components/SiteTakeover";
+import { SuggestedForYou } from "@/components/SuggestedForYou";
 import { PhoneTopAd } from "@/components/PhoneTopAd";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
 import { SinceLastVisit } from "@/components/SinceLastVisit";
@@ -132,6 +135,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Footer />
           {/* The takeover pop-up (owner, 2026-12-16): browser only, never Premium (SiteTakeover.tsx, lib/takeover-kit.ts). */}
           <SiteTakeover />
+          {/* "Suggested for you" (owner, 2026-12-28): browser only, never Premium, behind the traffic gate (lib/suggest-panel.ts). */}
+          <SuggestedForYou />
           <QuickView />
           {/* Rate us (owner, 2026-11-03): the corner card, asking only after real use; RiftCompare keeps the ratings. */}
           <RateCard />
