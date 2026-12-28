@@ -1,3 +1,4 @@
+import { MoreRow } from "@/components/MoreRow";
 import { fitDescription } from "@/lib/seo-title";
 import { abs } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
@@ -53,10 +54,12 @@ export default function SealedHub({ params }: { params: { type: string } }) {
       </header>
       <section>
         <h2 className="sr-only">Other sealed products</h2>
-        <ul className="scroller type-row">
-          <li><Link href="/sealed" className="type-pill"><TypeArt />All sealed</Link></li>
-          {sealedHubs().filter((x) => x.slug !== h.slug).map((x) => <li key={x.slug}><Link href={`/sealed/${x.slug}`} className="type-pill"><TypeArt type={x.slug} />{x.label}</Link></li>)}
-        </ul>
+        <MoreRow>
+          <ul className="scroller type-row">
+            <li><Link href="/sealed" className="type-pill"><TypeArt />All sealed</Link></li>
+            {sealedHubs().filter((x) => x.slug !== h.slug).map((x) => <li key={x.slug}><Link href={`/sealed/${x.slug}`} className="type-pill"><TypeArt type={x.slug} />{x.label}</Link></li>)}
+          </ul>
+        </MoreRow>
       </section>
       <TileGrid items={items} controls={`sealed-${h.slug}`} />
       {list}

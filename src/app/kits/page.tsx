@@ -1,3 +1,4 @@
+import { MoreRow } from "@/components/MoreRow";
 import { fitDescription } from "@/lib/seo-title";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -46,20 +47,24 @@ export default function Kits() {
         <div className="mt-2"><CheckedAgo at={kitsUpdatedAt()} /></div>
         <div className="mt-4 max-w-xl"><KitSearch /></div>
       </header>
-      <nav aria-label="Grades" className="scroller type-row sm:flex-wrap">
-        {hubs.map((h) => (
-          <Link key={h.slug} href={`/kits/grade/${h.slug}`} className="type-pill !pl-4">
-            {h.label} <span className="text-muted">· {h.items.length}</span>
-          </Link>
-        ))}
-      </nav>
-      <nav aria-label="Scales" className="-mt-4 scroller type-row sm:flex-wrap">
-        {scaleHubs().map((h) => (
-          <Link key={h.slug} href={`/kits/scale/${h.slug}`} className="type-pill !pl-4">
-            {h.scale} <span className="text-muted">· {h.items.length}</span>
-          </Link>
-        ))}
-      </nav>
+      <MoreRow>
+        <nav aria-label="Grades" className="scroller type-row sm:flex-wrap">
+          {hubs.map((h) => (
+            <Link key={h.slug} href={`/kits/grade/${h.slug}`} className="type-pill !pl-4">
+              {h.label} <span className="text-muted">· {h.items.length}</span>
+            </Link>
+          ))}
+        </nav>
+      </MoreRow>
+      <MoreRow>
+        <nav aria-label="Scales" className="-mt-4 scroller type-row sm:flex-wrap">
+          {scaleHubs().map((h) => (
+            <Link key={h.slug} href={`/kits/scale/${h.slug}`} className="type-pill !pl-4">
+              {h.scale} <span className="text-muted">· {h.items.length}</span>
+            </Link>
+          ))}
+        </nav>
+      </MoreRow>
       {/* On a phone each grade is one sideways row (2026-11-23: the hub was 29,100 px tall); the grid from sm up. */}
       {showNew && (
         <section>

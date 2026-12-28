@@ -1,3 +1,4 @@
+import { MoreRow } from "@/components/MoreRow";
 import { fitDescription } from "@/lib/seo-title";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -37,16 +38,20 @@ export default function GradePage({ params }: { params: { grade: string } }) {
         <h1 className="list-h1 font-display text-3xl font-black">{h.label} {SITE.kits.label} prices</h1>
         <p className="mt-2 text-muted">{h.items.length} kits, the ones most shops have in stock first. Open a kit to compare every shop.</p>
       </header>
-      <nav aria-label="Grades" className="scroller type-row sm:flex-wrap">
-        {gradeHubs().map((g) => (
-          <Link key={g.slug} href={`/kits/grade/${g.slug}`} aria-current={g.slug === h.slug ? "page" : undefined} className="type-pill !pl-4">{g.label}</Link>
-        ))}
-      </nav>
-      <nav aria-label="Scales" className="-mt-4 scroller type-row sm:flex-wrap">
-        {scaleHubs().map((g) => (
-          <Link key={g.slug} href={`/kits/scale/${g.slug}`} className="type-pill !pl-4">{g.scale}</Link>
-        ))}
-      </nav>
+      <MoreRow>
+        <nav aria-label="Grades" className="scroller type-row sm:flex-wrap">
+          {gradeHubs().map((g) => (
+            <Link key={g.slug} href={`/kits/grade/${g.slug}`} aria-current={g.slug === h.slug ? "page" : undefined} className="type-pill !pl-4">{g.label}</Link>
+          ))}
+        </nav>
+      </MoreRow>
+      <MoreRow>
+        <nav aria-label="Scales" className="-mt-4 scroller type-row sm:flex-wrap">
+          {scaleHubs().map((g) => (
+            <Link key={g.slug} href={`/kits/scale/${g.slug}`} className="type-pill !pl-4">{g.scale}</Link>
+          ))}
+        </nav>
+      </MoreRow>
       <KitGrid items={h.items.slice(0, TILES)} facet="grade" />
       {rest.length > 0 && (
         <section>
