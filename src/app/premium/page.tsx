@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { InlineAds } from "@/components/InlineAds";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SitePlans } from "@/components/premium/SitePlans";
-import { planPhotos } from "@/lib/plan-photos";
 import { PREMIUM_PRICE_LINE } from "@/lib/premium-member";
 import { fitDescription } from "@/lib/seo-title";
 import { SITE_URL } from "@/lib/site";
@@ -23,7 +22,7 @@ export default function PremiumPage() {
     <>
       <Breadcrumbs items={[{ name: "Premium" }]} />
       <div className="mt-4">
-        <SitePlans photos={planPhotos()} />
+        <SitePlans />
       </div>
       <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-muted">
         Free for everyone: price alerts and the weekly biggest-drops email. Premium does not change which stores are shown or in what order. One
