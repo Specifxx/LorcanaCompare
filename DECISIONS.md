@@ -3990,3 +3990,13 @@ The owner, 27 Dec: "boxing day is now over so the sites should now go back to de
 - **Kept off:** the top banner, the side rails and the eBay strips. Tags are unchanged (`<page>-phone-tcg`), so clicks compare by date: before 27 Dec
   against after. No A/B test. Still behind the traffic gate
   (`ADS_ON`): nothing shows until the site has the visitors for it.
+
+## 2026-12-28 · Links to our other sites stop counting for Google
+
+The owner's card, 28 Dec: "Yes, one site per game" (YGO, SWU, Fab, Gundam cards and release-date product pages hidden from Google only;
+links between our sites stop counting; all stay open, and it can be undone). Why: a dozen of our sites carry the same prices of the same
+products and mostly link to each other, and Google has taken most of them out whole. That this is the cause is our best reading, not proven.
+
+- **Links between our own sites are `nofollow`** (the footer cluster and `/our-sites`). They look and work the same for people. Rift Compare's change waits for
+  February (its release push). Undo: take `nofollow` off again; the tests that pin it say where.
+- This site itself stays in Google as it is.
