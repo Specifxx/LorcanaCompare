@@ -4097,6 +4097,15 @@ TCGplayer's price whenever it was the cheapest. People reuse this file on their 
   does not change. It is for our own pages: not open to other origins and not advertised.
 - The alert feed is unchanged. `tests/price-api.test.ts` checks every price in the file against a store's own listing.
 
+## 2026-12-29: the new-year guide, with blocks that move as you scroll (owner)
+
+Bill asked for new-year guides on every site with scroll animations on the posts themselves. Ours: `/blog/lorcana-booster-boxes-ranked-by-price`. All 14 main-set boxes ranked by end-of-year price, with Core legality beside each, because the cheapest boxes are not Core legal.
+
+- `lib/story.ts` + `styles/story.css`: a photo shelf, a timeline, bars and figures in plain HTML with CSS scroll timelines. No script; every word and
+  number is in the page with motion off; only transform and (on a computer) blur move, and reduced motion turns it off. `blog/[slug]/layout.tsx`
+  imports the stylesheet, because the tests render the page itself.
+- Prices in the text are dated figures from our own daily history, so the comparison stays true when prices move. No forecast.
+
 ## 2026-12-29 · "See what's moving" changes calmly, in place (owner)
 
 "the scoll animation that swaps the tabs from deals to movers etc is way too crazy and shifts way too fast and doesnt look modern." The boards

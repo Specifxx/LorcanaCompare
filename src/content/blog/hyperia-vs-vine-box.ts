@@ -48,6 +48,7 @@ export const post: Post = {
 <li><b>Check it is the English booster box</b> and not a case, a Trove or a single pack.</li>
 <li><b>Buy sealed product from a store you trust.</b> Our <a href="/blog/how-to-spot-fake-lorcana-cards">guide to spotting fake Lorcana cards</a> covers what to check.</li>
 </ol>
+<p>See where every other box sits in <a href="/blog/lorcana-booster-boxes-ranked-by-price">all 14 Lorcana booster boxes ranked by price</a>.</p>
 `,
   faq: [
     { q: "Is Hyperia City or Attack of the Vine! cheaper?", a: "Hyperia City's booster box is {{price:706239}} on TCGplayer's market price today, against {{price:690384}} for Attack of the Vine!. On 17 December 2026 Hyperia City was the cheaper box by about $60." },
