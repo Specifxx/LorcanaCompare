@@ -9,7 +9,8 @@ import { post as fakeCards } from "./fake-cards";
 import { post as blackFriday } from "./black-friday";
 import { post as inkdarkPrices } from "./inkdark-preorder-prices";
 import { post as vineBox } from "./attack-of-the-vine-box-price";
+import { post as ranked2026 } from "./boxes-ranked-2026";
 
 // Sealed only (2026-12-18): the card-list posts (each set's most valuable cards, the most expensive cards, cards by movie, the
 // rarities, card values, the Iconic era and the Hyperia City card list) are retired; their URLs 301 (next.config.js RETIRED).
-export const POSTS: Post[] = [hyperiaVsVine, troveVsBox, inkdarkPrices, vineBox, blackFriday, fakeCards, giftGuide, inkdark, whereToBuy, boxOrSingles];
+export const POSTS: Post[] = [ranked2026, hyperiaVsVine, troveVsBox, inkdarkPrices, vineBox, blackFriday, fakeCards, giftGuide, inkdark, whereToBuy, boxOrSingles];
