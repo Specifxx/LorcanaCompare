@@ -1,3 +1,5 @@
+import { heroTries, HomeStory } from "@/components/home/HomeStory";
+import { SearchTries } from "@/components/home/SearchTries";
 import Link from "@/components/Link";
 import { CompareTag } from "@/components/home/CompareTag";
 import { SITE } from "@/site.config";
@@ -144,7 +146,10 @@ export default function Home() {
             className="home-more hero-sub hero-line"
           />
         )}
-        <div className="hero-search relative z-30 hidden sm:block"><SearchBox big /></div>
+        <div className="hero-search relative z-30">
+          <SearchBox big />
+          <SearchTries words={heroTries()} />
+        </div>
         <div className="hero-markets hidden sm:block">
           <MarketChooser className="justify-center" bare />
         </div>
@@ -173,6 +178,9 @@ export default function Home() {
 
       {/* Multi-game sites (SITE.lines): one tile per game, straight under the hero. */}
       <GameTiles />
+
+      {/* What the site does, shown while the page scrolls (owner, 2026-12-29). */}
+      <HomeStory className="mt-10 sm:mt-16" />
 
       {/* One section of moving prices in place of the sealed shelf, the Premium look and the day's deals (owner, 2026-12-28: "have all of
           that inside the see what's moving before you buy"). */}
