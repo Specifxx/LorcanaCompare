@@ -29,7 +29,7 @@ export function GET() {
     ...sets().filter((s) => s.productCount > 0).slice(0, 40).map((s) => `- [${s.name} ${SITE.sealedOnly ? "booster box and sealed prices" : "card list and prices"}](${SITE_URL}/sets/${s.slug})`),
     "",
     "## Free price data and citing",
-    `- [Price file (JSON)](${SITE_URL}/prices.json): the cheapest in-stock store price per product and market, in each market's own currency, with a link to each product page. Free to use; open to every origin.`,
+    `- [Price file (JSON)](${SITE_URL}/prices.json): the cheapest in-stock independent store's price per product and market (never a marketplace's), in each market's own currency, with a link to each product page. Free to use; open to every origin.`,
     `- Prices are read about twice a day: quote the date the page shows. Suggested credit: "Source: ${SITE.name} (${SITE_URL}), prices as of <date>", linking the product page the price came from.`,
     "",
     "## Tools",
