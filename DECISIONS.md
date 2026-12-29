@@ -4136,3 +4136,11 @@ dynamic visual way", and "some suggestions in the search bar for people to click
   opens. It never sends the search. On a phone the box is not focused, because the keyboard would cover the list.
 - Counted as `home_moving` `story:step:N`, `story:open` and `story:try:N`. The shared files are the same on every site; `story-site.tsx` and
   `HomeStory.tsx` are each site's own. `tests/price-story.test.ts`.
+
+## 2026-12-29 · Amazon's API is shared out by buy clicks (owner)
+
+Bill: "We should give the API based on the ratio of buy clicks a site gets." Every site shares one Amazon allowance per country, and
+since about 8 December Amazon sizes it by what the API's links sell. The 28 days to 28 December set each site's share of about 3,300
+US calls and 1,000 calls in each other country (searches in one import plus price calls in one build). Here: US 60 searches and 10 price calls, 15 and 5 elsewhere (was 0). The product pages can show Amazon's own price again.
+The numbers are ceilings: an environment variable can only lower them, and prices, matching and links work as before. This replaces the
+splits of 2026-11-19 and later. To change it, take fresh buy-click totals for all sites and change every site together.
