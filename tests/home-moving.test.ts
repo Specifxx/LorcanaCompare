@@ -41,13 +41,18 @@ test("a board with too little in it is not drawn, and no product stands on both 
   assert.match(read("src/components/home/HomeMoving.tsx"), /boards\.length >= BOARDS_MIN/);
 });
 
-test("the boards shift with the page's own scroll: nothing pinned, no autoplay, never past an end", () => {
+test("the boards change calmly on one still stage: in place, one change at a time, none played on a fast flick (owner, 2026-12-29)", () => {
+  const stage = read("src/components/home/use-moving-stage.ts");
   assert.deepEqual([-1, 0, 0.2, 0.5, 0.99, 3].map((p) => boardAt(p, 6)), [0, 0, 1, 3, 5, 5]);
-  assert.doesNotMatch(boards, /setInterval|scrollIntoView|window\.scrollTo/);
+  assert.match(boards, /useMovingStage\(count, /);
+  assert.doesNotMatch(boards + stage, /setInterval|scrollIntoView|preventDefault\(\);\s*scroll/);
+  assert.match(stage, /const GAP_MS = 900;/, "a board stays long enough to be seen");
+  assert.match(stage, /set\(want\)/, "straight to the board the scroll rests on, never through the ones between");
+  assert.match(stage, /prefers-reduced-motion: reduce/, "plain tabs, nothing pinned");
   assert.ok(block.length > 500);
-  assert.doesNotMatch(block, /position: (sticky|fixed)|infinite/);
-  assert.match(boards, /if \(taken\.current\) return;/, "the visitor's own choice ends the shifting");
-  assert.match(boards, /prefers-reduced-motion: reduce/);
+  assert.match(block, /\.mv-pin\[data-pin="on"\] > \.mv-stage \{ position: sticky/);
+  assert.match(block, /@media \(scripting: none\)/, "every board shows without scripts");
+  assert.doesNotMatch(block, /position: fixed|infinite|@keyframes|animation|rotate/);
 });
 
 test("the tabs work by tap and by keyboard, and every row is a link in the server's HTML", () => {
