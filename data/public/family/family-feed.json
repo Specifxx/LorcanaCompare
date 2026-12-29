@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "lorcana",
- "generatedAt": "2026-12-28T16:50:45.752Z",
+ "generatedAt": "2026-12-29T15:13:48.692Z",
  "links": {
   "US": {
    "deals": "https://www.lorcanacompare.com/black-friday",
@@ -27,27 +27,27 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Into the Inkdark Booster Box",
-   "url": "https://www.lorcanacompare.com/card/disney-lorcana-into-the-inkdark-booster-box",
-   "cents": 14376,
-   "currency": "USD",
-   "store": "Minted TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/723336_200w.jpg",
-   "refCents": 18097,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 21
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "Rise of the Floodborn Booster Box",
    "url": "https://www.lorcanacompare.com/card/disney-lorcana-rise-of-the-floodborn-booster-box",
    "cents": 14000,
    "currency": "USD",
    "store": "Gnome Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/516276_200w.jpg",
-   "refCents": 17362,
+   "refCents": 17451,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 20
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Into the Inkdark Booster Box",
+   "url": "https://www.lorcanacompare.com/card/disney-lorcana-into-the-inkdark-booster-box",
+   "cents": 14376,
+   "currency": "USD",
+   "store": "Minted TCG",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/723336_200w.jpg",
+   "refCents": 17845,
    "refLabel": "TCGplayer market price",
    "savingPct": 19
   },
@@ -61,7 +61,7 @@
    "currency": "USD",
    "store": "On-Board Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/690384_200w.jpg",
-   "refCents": 18004,
+   "refCents": 18007,
    "refLabel": "TCGplayer market price",
    "savingPct": 11
   },
@@ -89,7 +89,7 @@
    "currency": "USD",
    "store": "Littleroot Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/482411_200w.jpg",
-   "refCents": 41994,
+   "refCents": 41740,
    "refLabel": "TCGplayer market price",
    "savingPct": 8
   },
@@ -103,7 +103,7 @@
    "currency": "USD",
    "store": "Brick & Board Games and Cards",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723336_200w.jpg",
-   "releaseDate": "2027-02-05"
+   "releaseDate": "2027-02-12"
   }
  ]
 }
