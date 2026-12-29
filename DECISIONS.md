@@ -4076,3 +4076,12 @@ what's moving before you buy". Ported from DexCompare; Gundam, Lorcana, YGO and 
   gradients stand in for them there; the falling cards, their blur-in and the scroll motion stay. A computer is unchanged.
 - Measured on a phone screen with a processor slowed four times: Gundam 13 to 60 frames a second at rest and 26 to 42 while scrolling the hero, Rift 10 to 60
   and 22 to 44. Never put a filter, mask or backdrop blur back on the stage under 1024px: `tests/hero-phone.test.ts`.
+
+## 2026-12-29: a set goes by its publisher's release day when TCGplayer's differs
+
+TCGplayer dates Into the Inkdark 5 February 2027. That is its prerelease day: the official product page says "Everywhere: Feb 12, 2027". The pre-orders
+page and the header of the set's own page said it releases on 5 February while the facts below said 12 February.
+
+- **`lib/set-releases.ts`** lists such sets by TCGplayer group id, with the publisher's day and its source; the import applies it, so every date label agrees.
+- The pre-order page's "When does it release?" answer says where the day comes from.
+- Only a day the publisher itself gives goes in. Never a shop's, a distributor's or a fan site's.
