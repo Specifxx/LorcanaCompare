@@ -192,7 +192,7 @@ test("a sale page opens with a deal in each of its first three countries, in tha
 
 test("today's own lines hold a price and a day in the first 200 characters, and name no paid row as a store", () => {
   // The heading and the bold line stand before it on the home page.
-  const before = `${SITE.gameShort} Booster Box Prices Buy ${SITE.gameShort} booster boxes, decks${SITE.kits ? ` and ${SITE.kits.label}` : ""} at the best price`;
+  const before = `${SITE.gameShort} Booster Box Prices Compare prices on ${SITE.gameShort} booster boxes${SITE.kits ? `, decks and ${SITE.kits.label}` : " and decks"}`;
   const home = homeLine(before);
   assert.ok(home.US, "the server HTML carries the US line");
   for (const [m, parts] of Object.entries(home)) {

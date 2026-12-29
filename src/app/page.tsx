@@ -1,4 +1,5 @@
 import Link from "@/components/Link";
+import { CompareTag } from "@/components/home/CompareTag";
 import { SITE } from "@/site.config";
 import { SearchBox } from "@/components/SearchBox";
 import { MarketChooser } from "@/components/ClientPrefs";
@@ -100,7 +101,7 @@ export default function Home() {
     ...salesInSeason(CORE_SALES, today).map((x) => ({ href: `/${x.slug}`, label: x.linkLabel })),
   ];
   const heading = SITE.sealedOnly ? "Booster Box Prices" : "Card Prices";
-  const lead = `Buy ${SITE.gameShort} ${SITE.sealedOnly ? `booster boxes, decks${SITE.kits ? ` and ${SITE.kits.label}` : ""}` : "cards"} at the best price`;
+  const lead = `Compare prices on ${SITE.gameShort} ${SITE.sealedOnly ? `booster boxes${SITE.kits ? `, decks and ${SITE.kits.label}` : " and decks"}` : "cards"}`;
   const line = homeLine(`${SITE.gameShort} ${heading} ${lead}`);
   const faqs = [
     { q: `What is ${SITE.name}?`, a: `${SITE.name} is a free ${SITE.game} price comparison site. It compares prices for every ${SITE.gameShort} ${SITE.sealedOnly ? "booster box, case and deck" : "card and sealed product"} across TCGplayer, eBay and ${storeCount} online game stores in the US, UK, Canada, Australia and Europe, and updates them every day.` },
@@ -126,7 +127,7 @@ export default function Home() {
       <Hero art={heroRain(HERO_CARDS, [...hero.featured, ...hero.packs])} ad={<HeroAd data={ads} />} hand={<HeroHand items={inHand} />} ways={<WaysIn links={waysIn()} label={`Popular ${SITE.gameShort} pages`} />}>
         <div className="hidden sm:contents"><CreatorsBubble /></div>
         <ChristmasGifts />
-        <p className="home-more hero-pill">{SITE.gameShort} price comparison</p>
+        <CompareTag>Price comparison site · {storeCount} stores</CompareTag>
         <h1 className="hero-h1">
           <span className="text-brand">{SITE.gameShort}</span> {heading}
         </h1>
