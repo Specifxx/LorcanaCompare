@@ -179,9 +179,6 @@ export default function Home() {
       {/* Multi-game sites (SITE.lines): one tile per game, straight under the hero. */}
       <GameTiles />
 
-      {/* What the site does, shown while the page scrolls (owner, 2026-12-29). */}
-      <HomeStory className="mt-10 sm:mt-16" />
-
       {/* One section of moving prices in place of the sealed shelf, the Premium look and the day's deals (owner, 2026-12-28: "have all of
           that inside the see what's moving before you buy"). */}
       <HomeMoving />
@@ -223,6 +220,10 @@ export default function Home() {
       {/* The one ad block, mid-page (owner, 2026-11-25: "Why are the display ads at the very bottom of the site?"): after the
           prices, kits and guides, before the questions; never under the hero or above a price. */}
       <InlineAds page="home" />
+
+      {/* What the site does, shown while the page scrolls: after the ads, the prices and the guides, which stay the page's
+          main focus (owner, 2026-12-29). */}
+      <HomeStory className="mt-10 sm:mt-16" />
 
       <section className="sd max-w-3xl">
         <h2 className="sec-h mb-3 font-display text-2xl font-bold tracking-tight">Frequently asked questions</h2>
