@@ -75,7 +75,7 @@ export default function EmbedPage() {
       <section className="card-surface flex flex-col gap-3 p-4" id="price-data">
         <h2 className="text-lg font-bold">Free price data</h2>
         <p className="text-sm text-muted">
-          Building a Discord bot, a deck or collection tool, a spreadsheet or a blog? Every product&apos;s cheapest in-stock price in each market is in one
+          Building a Discord bot, a deck or collection tool, a spreadsheet or a blog? Every product&apos;s cheapest in-stock price at an independent store, in each market, is in one
           JSON file: <a className="link" href={PRICE_API_PATH}>{SITE_URL}{PRICE_API_PATH}</a>. Free, no key, no signup, open to every origin, and
           refreshed with each daily release.
         </p>
