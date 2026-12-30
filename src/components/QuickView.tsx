@@ -39,6 +39,8 @@ interface Data {
   /** The cheapest store price per market, and the data's last day (absent in an older cached response). */
   lows?: Record<string, Series>;
   through?: number;
+  /** Days of store prices recorded per market: which Premium ranges exist (lib/history-access.ts). */
+  recorded?: Record<string, number>;
   /** When the prices were last checked (Meta.updatedAt): the rows show "In stock as of …" from it (BUG-08). */
   checkedAt?: string | null;
   amazon: Partial<Record<Market, string>> | null;
@@ -205,7 +207,7 @@ export function QuickView() {
             )}
             {hasHistory ? (
               <div className="order-3 min-h-[13rem] shrink-0 rounded-xl border border-line p-3">
-                <PriceHistory tcg={got!.history} lows={got!.lows} fx={got!.fx} through={got!.through ?? Math.floor(Date.now() / 86_400_000)} days={365} compact />
+                <PriceHistory tcg={got!.history} lows={got!.lows} fx={got!.fx} through={got!.through ?? Math.floor(Date.now() / 86_400_000)} recorded={got!.recorded} src={`/api/price-history/${encodeURIComponent(head.slug)}`} compact />
               </div>
             ) : (
               loading && <div className="qv-shimmer order-3 h-[13rem] shrink-0 rounded-xl" aria-hidden="true" />

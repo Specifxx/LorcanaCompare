@@ -1,4 +1,6 @@
 import { SetOption } from "@/components/SetOption";
+import { windowPoints } from "@/lib/history-access";
+import { freeLows, recordedByMarket } from "@/lib/history-chart";
 import { shippedOffers } from "@/lib/store-shipping";
 import { listingWords, markupOffers, productOffers } from "@/lib/stock-words";
 import { setOptions } from "@/lib/set-option";
@@ -259,7 +261,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
           <div className="order-2 min-w-0 empty:hidden lg:order-none" data-item="ebay"><QuickEbayListings page ads={ads} query={`${ebayQueryOf(set)} ${name}`.trim()} productId={p.id} /></div>
           <section id="history" className="order-4 min-w-0 lg:order-none scroll-mt-24 card-surface p-4">
             <h2 className="mb-2 font-display text-xl font-bold">Price history</h2>
-            <PriceHistory tcg={series} lows={storeLowsOf(p)} fx={m?.fx} through={historyThrough()} days={365} />
+            <PriceHistory tcg={windowPoints(series, historyThrough())} lows={freeLows(storeLowsOf(p), historyThrough())} recorded={recordedByMarket(storeLowsOf(p), historyThrough())} src={`/api/price-history/${p.slug}`} fx={m?.fx} through={historyThrough()} />
           </section>
           <section id="prices" className="order-6 min-w-0 lg:order-none scroll-mt-24">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
