@@ -4152,3 +4152,17 @@ since about 8 December Amazon sizes it by what the API's links sell. The 28 days
 US calls and 1,000 calls in each other country (searches in one import plus price calls in one build). Here: US 60 searches and 10 price calls, 15 and 5 elsewhere (was 0). The product pages can show Amazon's own price again.
 The numbers are ceilings: an environment variable can only lower them, and prices, matching and links work as before. This replaces the
 splits of 2026-11-19 and later. To change it, take fresh buy-click totals for all sites and change every site together.
+
+## 2026-12-30 · The item page follows the quick view (owner)
+
+"I want that structure for our item pages as well. Right now we have the best price on the item page. I don't like that ... We don't need to
+have that there. Yeah, have the same format, please."
+
+- Left: the photo and the name, TCGplayer's listings, the price alert. Right: eBay's live listings, the price history, then the price rows. A
+  block with nothing in it is not drawn. A phone reads one column: product, eBay, TCGplayer, history, alert, rows.
+- The best-price box and the jump links are gone. The one-line answer under the name stays (search and AI assistants quote it), with one link
+  down to the price rows.
+- The listings are the quick view's own blocks and data: no new call to eBay or TCGplayer, never a price row, a rank or "the cheapest".
+- Unchanged: addresses, titles, the h1, JSON-LD, the order of the price rows.
+- The phone's top buy block is gone from the product page; the bar at the bottom stays.
+- `tests/item-page-order.test.ts`.

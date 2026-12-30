@@ -1,7 +1,7 @@
 "use client";
 // The quick view's listings (owner, 2026-12-28: "they should be at the very, very top of the quick view"): eBay's live listings first on
 // the right, TCGplayer's under the photo on the left. Real listings from the day's import (no eBay call of their own), each in the
-// currency its seller charges, through /go with rel sponsored and a small "Ad" label. A block with nothing to list is not drawn.
+// currency its seller charges (the product pages draw them too since 2026-12-30: `page`, its own click tag), through /go with rel sponsored and a small "Ad" label. A block with nothing to list is not drawn.
 import { ebaySearchUrl, goHref } from "@/lib/affiliate";
 import { tcgAdPrice } from "@/lib/ad-price";
 import type { CardAds } from "@/lib/card-ads";
@@ -21,19 +21,20 @@ const EBAY_SITES: readonly Market[] = ["US", "UK", "AU", "CA"];
 /** A US$ price beside another market's prices says so. */
 const priceOf = (cents: number, currency: string, market: Market) => (currency === "USD" ? tcgAdPrice(cents, market) : money(cents, currency));
 
-export function QuickEbayListings({ ads, query, productId, className = "" }: { ads: CardAds | null | undefined; query: string; productId: number; className?: string }) {
+export function QuickEbayListings({ ads, query, productId, page = false, className = "" }: { ads: CardAds | null | undefined; query: string; productId: number; page?: boolean; className?: string }) {
   const { market } = useMarket();
   const tiles = quickEbayTiles(ads, market);
+  const tag = page ? "item-ebay" : "quickview-ebay";
   if (!tiles.length) return null;
   const site = (EBAY_SITES.includes(market) ? market : "US") as "US" | "UK" | "AU" | "CA";
   return (
     <div data-ad="" data-qv-ebay="" role="group" aria-label="Ad: eBay" className={`min-w-0 ${className}`}>
-      <div className="mb-2 flex items-center gap-2 lg:pr-11">
+      <div className={`mb-2 flex items-center gap-2 ${page ? "" : "lg:pr-11"}`}>
         <span className="text-base font-extrabold leading-none tracking-tight" aria-label="eBay">
           <span className="text-[#e53238]">e</span><span className="text-[#0064d2]">b</span><span className="text-[#f5af02]">a</span><span className="text-[#86b817]">y</span>
         </span>
         <span className={LABEL}>Ad · live listings</span>
-        <a href={goHref({ url: ebaySearchUrl(query, site), source: "ebay", market: site }, productId, "quickview-ebay")} rel={REL} target="_blank" className={ALL}>
+        <a href={goHref({ url: ebaySearchUrl(query, site), source: "ebay", market: site }, productId, tag)} rel={REL} target="_blank" className={ALL}>
           Search eBay →
         </a>
       </div>
@@ -42,7 +43,7 @@ export function QuickEbayListings({ ads, query, productId, className = "" }: { a
           const price = priceOf(t.cents, t.currency, market);
           return (
             <li key={`${on}-${t.id}`} className="w-[7.75rem] shrink-0 lg:w-[calc((100%-1.75rem)/4.15)]">
-              <a href={goHref({ url: t.url, source: "ebay", market: on }, t.id, "quickview-ebay")} rel={REL} target="_blank" title={`${t.name} · ${price}`} className="flex h-full flex-col rounded-lg border border-line bg-surface p-2 transition-colors hover:border-[#0064d2]/60">
+              <a href={goHref({ url: t.url, source: "ebay", market: on }, t.id, tag)} rel={REL} target="_blank" title={`${t.name} · ${price}`} className="flex h-full flex-col rounded-lg border border-line bg-surface p-2 transition-colors hover:border-[#0064d2]/60">
                 <span className="relative block h-24 w-full overflow-hidden rounded bg-white lg:h-28">
                   <img src={t.image!} alt={t.name} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain p-1" />
                 </span>
@@ -59,9 +60,10 @@ export function QuickEbayListings({ ads, query, productId, className = "" }: { a
 }
 
 /** This product's own TCGplayer listing first, then its set's: rows under the photo on a computer, one sideways row on a phone. */
-export function QuickTcgListings({ ads, searchUrl, className = "" }: { ads: CardAds | null | undefined; searchUrl?: string; className?: string }) {
+export function QuickTcgListings({ ads, searchUrl, page = false, className = "" }: { ads: CardAds | null | undefined; searchUrl?: string; page?: boolean; className?: string }) {
   const { market } = useMarket();
   const tiles = quickTcgTiles(ads);
+  const tag = page ? "item-tcgplayer" : "quickview-tcgplayer";
   if (!tiles.length) return null;
   return (
     <div data-ad="" data-qv-tcg="" role="group" aria-label="Ad: TCGplayer" className={`min-w-0 ${className}`}>
@@ -71,7 +73,7 @@ export function QuickTcgListings({ ads, searchUrl, className = "" }: { ads: Card
         </span>
         <span className={LABEL}>Ad · live listings</span>
         {searchUrl && (
-          <a href={goHref({ url: searchUrl, source: "tcgplayer", market: "US" }, undefined, "quickview-tcgplayer")} rel={REL} target="_blank" className={ALL}>
+          <a href={goHref({ url: searchUrl, source: "tcgplayer", market: "US" }, undefined, tag)} rel={REL} target="_blank" className={ALL}>
             See all →
           </a>
         )}
@@ -81,7 +83,7 @@ export function QuickTcgListings({ ads, searchUrl, className = "" }: { ads: Card
           const price = tcgAdPrice(t.cents, market);
           return (
             <li key={t.id} className="w-56 shrink-0 lg:w-full">
-              <a href={goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, "quickview-tcgplayer")} rel={REL} target="_blank" title={`${t.name} · ${price}`} className="flex h-full items-center gap-2.5 rounded-lg border border-line bg-surface p-1.5 pr-2.5 transition-colors hover:border-[#1f6fe5]/60">
+              <a href={goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, tag)} rel={REL} target="_blank" title={`${t.name} · ${price}`} className="flex h-full items-center gap-2.5 rounded-lg border border-line bg-surface p-1.5 pr-2.5 transition-colors hover:border-[#1f6fe5]/60">
                 <span className="block h-12 w-12 shrink-0 overflow-hidden rounded bg-white">
                   <img src={t.image!} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-contain p-0.5" />
                 </span>

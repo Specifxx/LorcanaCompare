@@ -26,15 +26,16 @@ import { PriceAlert } from "@/components/PriceAlert";
 import { WatchPrice } from "@/components/WatchPrice";
 import { SeenPrice } from "@/components/SinceLastVisit";
 import { lowestByMarket } from "@/lib/alert-feed";
-import { priceRows, totalCents } from "@/lib/price-rows";
-import { CardStickyBuyBar, CardTopBuy, CheckedAgo } from "@/components/CardBuy";
+import { CardStickyBuyBar, CheckedAgo } from "@/components/CardBuy";
+import { QuickEbayListings, QuickTcgListings } from "@/components/QuickListings";
+import { ebayQueryOf } from "@/lib/lines";
 import { EbayCallout } from "@/components/EbayCallout";
 import { PriceHistory } from "@/components/PriceHistory";
 import { TileGrid } from "@/components/ProductTile";
 import { JsonLd } from "@/components/JsonLd";
 import { AdSlot } from "@/components/AdSlot";
 import { InlineAds } from "@/components/InlineAds";
-import { adSearch, cardAds } from "@/lib/card-ads";
+import { adSearch, quickViewAds, cardAds } from "@/lib/card-ads";
 import { ADS_ON } from "@/lib/traffic-gate";
 import { amazonSearchUrls } from "@/lib/affiliate";
 import { amazonCarries, amazonCells } from "@/lib/amazon-live";
@@ -112,7 +113,8 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   const priced = priceOf(p.id);
   const e = { ...priced, offers: productOffers(priced.offers, upcoming) };
   const ref = refCents(p.id);
-  const best = priceRows(e.offers, "US").cheapest;
+  // The two listing blocks at the top: the quick view's own (app/api/quick), this product's listings first.
+  const ads = quickViewAds(p);
   const m = meta();
   const series = historyOf(p);
   const name = shortName(p.name);
@@ -202,54 +204,34 @@ export default function CardPage({ params }: { params: { slug: string } }) {
         />
       )}
       <Breadcrumbs items={[{ name: p.kind === "sealed" ? "Sealed" : "Cards", href: p.kind === "sealed" ? "/sealed" : "/cards" }, ...(set ? [{ name: set.name, href: `/sets/${set.slug}` }] : []), { name }]} />
-      <div className="grid gap-8 md:grid-cols-[minmax(0,320px)_1fr]">
-        {/* Phones: the name, price and Buy come first; the big image and the
-            details follow the prices (RiftCompare's card page, 2026-09-26). */}
-        <div className="order-2 flex flex-col gap-4 md:order-1">
-          {/* The photo in the lively look's frame (2026-11-26): a lit edge and four lock-on brackets, CSS only (.pp-frame). */}
-          {p.image && (
-            <div className="pp-frame hidden md:block">
-              <span className="pp-edge" aria-hidden="true" />
-              <img src={imageAt(p.image, "400w")!} alt={`${name} ${SITE.gameShort} card`} className="block w-full" width={400} height={560} />
-            </div>
-          )}
-          <dl className="card-surface grid grid-cols-2 gap-x-3 gap-y-1.5 p-4 text-sm">
-            {set && (<><dt className="text-muted">Set</dt><dd><Link className="link" href={`/sets/${set.slug}`}>{set.name}</Link></dd></>)}
-            {p.number && (<><dt className="text-muted">Number</dt><dd>{p.number}</dd></>)}
-            {p.rarity && (<><dt className="text-muted">Rarity</dt><dd>{rarityHref(p.rarity) ? <Link className="link" href={rarityHref(p.rarity)!}>{p.rarity}</Link> : p.rarity}</dd></>)}
-            {p.upc && (<><dt className="text-muted">{gtinLabel(p.upc)} barcode</dt><dd className="tabular-nums">{p.upc}</dd></>)}
-            <dt className="text-muted">TCGplayer ID</dt><dd className="tabular-nums">{p.id}</dd>
-            {p.sealedType && (<><dt className="text-muted">Type</dt><dd>{sealedHref(p.sealedType) ? <Link className="link" href={sealedHref(p.sealedType)!}>{p.sealedType}</Link> : p.sealedType}</dd></>)}
-            {Object.entries(p.attrs).slice(0, 8).map(([k, v]) => { const hubs = attrHref(k, v); return (<Fragment key={k}><dt className="text-muted">{k.replace(/([a-z])([A-Z])/g, "$1 $2")}</dt><dd>{hubs ? hubs.map((l, i) => <Fragment key={l.label}>{i > 0 ? ", " : ""}{l.href ? <Link className="link" href={l.href}>{l.label}</Link> : l.label}</Fragment>) : v}</dd></Fragment>); })}
-          </dl>
-        </div>
-        <div className="order-1 flex min-w-0 flex-col gap-6 md:order-2">
-          <header>
-            {/* The Share button wraps under the name on a narrow phone rather than sitting on top of it. */}
-            <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
-              {p.image && <img src={imageAt(p.image, "200w")!} alt={name} className="pp-photo w-28 shrink-0 md:hidden" width={112} height={157} />}
-              <h1 className="min-w-[11rem] flex-1 font-display pp-title">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
-              <ShareButton path={`/card/${p.slug}`} name={`${name}${p.number ? ` ${p.number}` : ""}`} medium={p.kind === "sealed" ? "sealed" : "card"} offers={e.offers} compact className="mt-1" />
-            </div>
-            {/* One quotable sentence (lib/answer-lines.ts productAnswer): who checked, the day, and the cheapest store in the visitor's own
-                market. It comes right after the heading in the HTML, because an assistant's index keeps about 200 characters from there
-                (2026-12-22), and stands under the prices on the page (`order`). */}
-            <div className="flex flex-col">
-              <AnswerLine lines={byMarket((mk) => productAnswer(answer, mk))} className="order-2 mt-2 text-sm text-muted" />
-              <div className="order-1 mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
-                {best ? (
-                  <p><span className="pp-price pp-price tabular font-display font-bold text-ink">{money(totalCents(best))}</span> <span className="text-sm text-muted">cheapest at {sourceNameServer(best)}{best.shippingCents == null ? " before shipping" : ""}</span>{ref ? <span className="ml-2 text-sm text-muted">· TCGplayer market {money(ref)}</span> : null}</p>
-                ) : (
-                  <p><span className="pp-price tabular font-display text-3xl font-bold text-ink">{money(ref)}</span> <span className="text-sm text-muted">TCGplayer market</span></p>
-                )}
-                <p className="text-sm">7d <span className={(e.change7d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={(e.change30d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></p>
-                <p className="text-sm text-muted">{listingWords(e.offers)}</p>
+      {/* The quick view's order (owner, 2026-12-30). Left: the photo, the name and TCGplayer's listings, then what to do with it, the alert and the
+          facts. Right: eBay's listings, the price history, the price rows, then the read. No best-price box. Phones: the two columns are
+          `contents`, so their parts are one list by `order`. */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-8" data-item-page="">
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-5">
+          <div className="order-1 flex min-w-0 items-start gap-4 lg:order-none lg:flex-col" data-item="head" data-top-buy="">
+            {p.image && (
+              <div className="pp-frame w-28 shrink-0 lg:w-full">
+                <span className="pp-edge" aria-hidden="true" />
+                <img src={imageAt(p.image, "400w")!} alt={`${name} ${SITE.gameShort} card`} className="block w-full" width={400} height={560} />
               </div>
+            )}
+            <div className="min-w-0 flex-1">
+              <h1 className="font-display pp-title">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
+              {/* One quotable sentence (lib/answer-lines.ts productAnswer): who checked, the day, and the cheapest store in the visitor's own
+                  market, right after the heading: an assistant's index keeps about 200 characters from there (2026-12-22). */}
+              <AnswerLine lines={byMarket((mk) => productAnswer(answer, mk))} className="mt-2 text-sm text-muted" />
+              <a href="#prices" className="link mt-2 inline-flex min-h-8 items-center text-sm font-semibold">See every store&rsquo;s price&nbsp;<span aria-hidden="true">↓</span></a>
             </div>
-            <CardTopBuy offers={e.offers} productId={p.id} ebayQuery={`${SITE.ebay.query} ${name} ${p.number ?? ""}`.trim()} checkedAt={m?.updatedAt ?? null} />
+          </div>
+          <div className="order-3 min-w-0 empty:hidden lg:order-none" data-item="tcg"><QuickTcgListings page ads={ads} searchUrl={adSearch(set?.name, set).tcgplayerUrl} /></div>
+          <div className="order-5 min-w-0 lg:order-none" data-item="actions">
+            <p className="text-sm text-muted">{ref ? <>TCGplayer market <b className="tabular-nums text-ink">{money(ref)}</b></> : "No TCGplayer market price yet"}{ref && (e.change7d != null || e.change30d != null) ? <> · 7d <span className={e.change7d == null ? "text-muted" : e.change7d >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={e.change30d == null ? "text-muted" : e.change30d >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></> : null}</p>
+            <p className="text-sm text-muted">{listingWords(e.offers)}</p>
             {/* One short row of actions (Fiverr usability review, 2026-11-25: "a lot of the buttons have a lot of text"). */}
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
               <VaultOwn id={p.id} name={`${name}${p.number ? ` ${p.number}` : ""}`} href={`/card/${p.slug}`} image={p.image ? imageAt(p.image, "200w") : null} prices={lowestByMarket(e.offers)} hint={false} />
+              <ShareButton path={`/card/${p.slug}`} name={`${name}${p.number ? ` ${p.number}` : ""}`} medium={p.kind === "sealed" ? "sealed" : "card"} offers={e.offers} compact />
             </div>
             {Object.keys(e.tcg).length > 1 && (
               <p className="mt-2 flex flex-wrap gap-2 text-xs">
@@ -260,15 +242,31 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             )}
             {SITE.priceAlerts && <WatchPrice site={SITE.key} productId={p.id} prices={lowestByMarket(e.offers)} />}
             {SITE.priceAlerts && <SeenPrice productId={p.id} prices={lowestByMarket(e.offers)} />}
-          </header>
-          {/* Jump links (owner, 2026-11-23 UX review, P1 13: a 9,500px product page needs anchors). Plain links, in the server HTML. */}
-          <nav aria-label="On this page" className="no-scrollbar -mt-2 flex gap-2 overflow-x-auto text-xs"><a href="#prices" className="chip">Prices</a><a href="#history" className="chip">History</a><a href="#facts" className="chip">Facts</a></nav>
-          <section id="prices" className="scroll-mt-24">
+          </div>
+          {/* The alert: after the prices on a phone, under TCGplayer's listings on a desktop. */}
+          <div className="order-7 min-w-0 empty:hidden lg:order-none">{SITE.priceAlerts && <PriceAlert site={SITE.key} productId={p.id} prices={lowestByMarket(e.offers)} />}</div>
+          <dl className="order-8 card-surface grid lg:order-none grid-cols-2 gap-x-3 gap-y-1.5 p-4 text-sm">
+            {set && (<><dt className="text-muted">Set</dt><dd><Link className="link" href={`/sets/${set.slug}`}>{set.name}</Link></dd></>)}
+            {p.number && (<><dt className="text-muted">Number</dt><dd>{p.number}</dd></>)}
+            {p.rarity && (<><dt className="text-muted">Rarity</dt><dd>{rarityHref(p.rarity) ? <Link className="link" href={rarityHref(p.rarity)!}>{p.rarity}</Link> : p.rarity}</dd></>)}
+            {p.upc && (<><dt className="text-muted">{gtinLabel(p.upc)} barcode</dt><dd className="tabular-nums">{p.upc}</dd></>)}
+            <dt className="text-muted">TCGplayer ID</dt><dd className="tabular-nums">{p.id}</dd>
+            {p.sealedType && (<><dt className="text-muted">Type</dt><dd>{sealedHref(p.sealedType) ? <Link className="link" href={sealedHref(p.sealedType)!}>{p.sealedType}</Link> : p.sealedType}</dd></>)}
+            {Object.entries(p.attrs).slice(0, 8).map(([k, v]) => { const hubs = attrHref(k, v); return (<Fragment key={k}><dt className="text-muted">{k.replace(/([a-z])([A-Z])/g, "$1 $2")}</dt><dd>{hubs ? hubs.map((l, i) => <Fragment key={l.label}>{i > 0 ? ", " : ""}{l.href ? <Link className="link" href={l.href}>{l.label}</Link> : l.label}</Fragment>) : v}</dd></Fragment>); })}
+          </dl>
+        </div>
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6" data-item="main">
+          <div className="order-2 min-w-0 empty:hidden lg:order-none" data-item="ebay"><QuickEbayListings page ads={ads} query={`${ebayQueryOf(set)} ${name}`.trim()} productId={p.id} /></div>
+          <section id="history" className="order-4 min-w-0 lg:order-none scroll-mt-24 card-surface p-4">
+            <h2 className="mb-2 font-display text-xl font-bold">Price history</h2>
+            <PriceHistory tcg={series} lows={storeLowsOf(p)} fx={m?.fx} through={historyThrough()} days={365} />
+          </section>
+          <section id="prices" className="order-6 min-w-0 lg:order-none scroll-mt-24">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
               <h2 className="font-display text-xl font-bold">Compare prices</h2>
               <CheckedAgo at={m?.updatedAt} />
             </div>
-<PriceTable {...shippedOffers(e.offers)} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} fetchTcg={fetchTcg} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checkedAt={m?.updatedAt ?? null} />
+            <PriceTable {...shippedOffers(e.offers)} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} fetchTcg={fetchTcg} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checkedAt={m?.updatedAt ?? null} />
               {options.length > 0 && <SetOption options={options} />}
               {sameSetCase && (
                 <Link href={`/card/${sameSetCase.slug}`} prefetch={false} data-case-link=""
@@ -286,8 +284,8 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             </p>
             {/* The eBay call-out sits under the stores, not above the cheapest one (owner, 2026-11-23 UX review, P1 10). */}
             <div className="mt-3"><EbayCallout offers={e.offers} productId={p.id} query={`${SITE.ebay.query} ${name} ${p.number ?? ""}`.trim()} /></div>
-            {SITE.priceAlerts && <PriceAlert site={SITE.key} productId={p.id} prices={lowestByMarket(e.offers)} />}
           </section>
+          <div className="order-7 flex min-w-0 flex-col gap-6 lg:order-none">
           {/* The page's one ad block, right after the prices (2026-12-27: it sat at the very end, where few got to); never above them or beside a buy button. */}
           <InlineAds page="card" own={ADS_ON ? cardAds({ setId: p.setId, kind: "sealed", exclude: p.id, limit: 8 }).tcgplayer : undefined} about={set ? { id: set.id, name: set.name, skip: p.id } : null} />
           {openSet.length > 0 && (
@@ -301,11 +299,8 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             </div>
           )}
           <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_CARD} />
-          <section id="history" className="scroll-mt-24 card-surface p-4">
-            <h2 className="mb-2 font-display text-xl font-bold">Price history</h2>
-            <PriceHistory tcg={series} lows={storeLowsOf(p)} fx={m?.fx} through={historyThrough()} days={365} />
-          </section>
-          <section id="facts" className="scroll-mt-24 prose-site max-w-none text-sm">
+          </div>
+          <section id="facts" className="order-9 min-w-0 lg:order-none scroll-mt-24 prose-site max-w-none text-sm">
             <h2>Is {name} worth it?</h2>
             {/* Written from this product's own prices, stock and history (lib/buyer-read.ts, 2026-11-23 SEO quality pass). */}
             {read.map((t, k) => <p key={k}>{t}</p>)}
