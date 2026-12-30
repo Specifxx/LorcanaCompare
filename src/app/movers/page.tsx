@@ -1,3 +1,4 @@
+import { PremiumLine } from "@/components/plans/PremiumLine";
 import { fitDescription } from "@/lib/seo-title";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
@@ -40,6 +41,7 @@ export default function Movers() {
         <List title="Risers this month" rows={mo.up} />
         <List title="Fallers this month" rows={mo.down} />
       </div>
+      <PremiumLine at="movers" />
       <p className="text-xs text-muted">Products worth $3 or more. Based on TCGplayer market price, recorded daily.</p>
     </div>
   );
