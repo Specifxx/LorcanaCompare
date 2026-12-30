@@ -10,7 +10,6 @@ import { sealedHubs, sealedInSet, setAnswerInput } from "@/lib/hubs";
 import { byMarket, newestSetAnswer } from "@/lib/answer-lines";
 import { AnswerLine } from "@/components/AnswerLine";
 import { longDate } from "@/lib/preorders";
-import { sourceNameServer } from "@/lib/sources";
 import { cheapestUsStore, typeNoun } from "@/lib/type-list";
 import { SETS_EXTRA_TYPE } from "@/content/type-notes";
 import { PageFan } from "@/components/list/PageFan";
@@ -75,7 +74,7 @@ export default function Sets() {
                   <td className="st-date">{s.releasedOn}{s.upcoming && <span className="tag ml-2">Upcoming</span>}</td>
                   <td className="st-price"><Price p={box} /></td>
                   {SETS_EXTRA_TYPE && <td className="st-extra"><Price p={ofType(items, SETS_EXTRA_TYPE.type)} /></td>}
-                  <td className="st-store">{store ? `${money(store.cents)} at ${sourceNameServer(store)}` : null}</td>
+                  <td className="st-store">{store ? `From ${money(store.cents)}` : null}</td>
                   <td className="st-n">{items.length}</td>
                 </tr>
               );

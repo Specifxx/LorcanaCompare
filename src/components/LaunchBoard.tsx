@@ -42,7 +42,7 @@ export function LaunchBoard({ setName, rows, msrp, checked, publisher }: { setNa
               <th className="py-2 pr-3">Product</th>
               <th className="hidden py-2 pr-3 sm:table-cell">In stock</th>
               <th className="hidden py-2 pr-3 sm:table-cell">Sold out</th>
-              <th className="py-2 text-right sm:pr-3 sm:text-left">Cheapest store</th>
+              <th className="py-2 text-right sm:pr-3 sm:text-left">Lowest price</th>
               {boxMsrp != null && <th className="hidden py-2 sm:table-cell">Box vs MSRP</th>}
             </tr>
           </thead>

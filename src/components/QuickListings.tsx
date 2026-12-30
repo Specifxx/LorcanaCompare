@@ -10,7 +10,6 @@ import { priceRows, totalCents } from "@/lib/price-rows";
 import { quickEbayTiles, quickTcgTiles } from "@/lib/quick-listings";
 import { useShipMode } from "@/lib/ship-mode";
 import type { Market, Offer } from "@/lib/site-types";
-import { sourceName } from "./PriceTable";
 import { useMarket } from "./ClientPrefs";
 
 const REL = "sponsored nofollow noopener";
@@ -108,12 +107,10 @@ export function QuickCheapest({ offers }: { offers: Offer[] }) {
   const { cheapest } = priceRows(offers, market, mode);
   if (!cheapest) return null;
   const delivered = mode === "total" && cheapest.shippingCents != null && (cheapest.shippingMaxCents ?? cheapest.shippingCents) > 0;
-  const from = delivered && cheapest.shippingMaxCents != null && cheapest.shippingMaxCents !== cheapest.shippingCents;
   return (
     <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5" data-qv-cheapest="">
-      <span className="text-xs text-muted">Cheapest price{from ? " from" : ""}</span>
+      <span className="text-xs text-muted">From</span>
       <b className="text-lg font-extrabold leading-6 tabular-nums text-ink">{money(mode === "price" ? cheapest.cents : totalCents(cheapest), cheapest.currency)}</b>
-      <span className="text-sm font-semibold text-ink [overflow-wrap:anywhere]">{sourceName(cheapest)}</span>
       {delivered && <span className="text-xs text-muted">with shipping</span>}
     </p>
   );

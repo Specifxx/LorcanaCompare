@@ -10,7 +10,6 @@ import { goHref } from "@/lib/affiliate";
 import { money } from "@/lib/format";
 import { MARKET_LABEL, type Offer } from "@/lib/site-types";
 import { useMarket } from "./ClientPrefs";
-import { sourceName } from "./PriceTable";
 
 export interface QuickBuyItem {
   id: number;
@@ -48,18 +47,18 @@ export function SealedQuickBuy({ items, title, upcoming = false, from = "set_qui
               <div className="min-w-0 flex-1">
                 <Link href={`/card/${p.slug}`} className="line-clamp-2 text-sm font-semibold hover:underline sm:line-clamp-1">{p.name}</Link>
                 <p className="text-xs text-muted">
-                  {o ? <><b className="text-base text-fg tabular-nums">{money(o.cents, o.currency)}</b> at {sourceName(o)}{o.preorder && !upcoming ? " · pre-order" : ""}</> : "No live price in your market yet"}
-                  {cheaper && <> · from {money(cheaper.cents, cheaper.currency)} at {sourceName(cheaper)}</>}
+                  {o ? <>{o.source === "tcgplayer" ? "" : "From "}<b className="text-base text-fg tabular-nums">{money(o.cents, o.currency)}</b>{o.source === "tcgplayer" ? " on TCGplayer" : ""}{o.preorder && !upcoming ? " · pre-order" : ""}</> : "No live price in your market yet"}
+                  {cheaper && <> · from {money(cheaper.cents, cheaper.currency)} at a store</>}
                   {" · "}
                   <Link href={`/card/${p.slug}`} className="link">compare {p.stores} store{p.stores === 1 ? "" : "s"}</Link>
                 </p>
               </div>
-              {o ? (
+              {o?.source === "tcgplayer" ? (
                 <a href={goHref(o, p.id, from)} rel="sponsored nofollow noopener" target="_blank" className={`btn-soft min-h-10 shrink-0 whitespace-nowrap`}>
                   Buy now <span aria-hidden="true">↗</span>
                 </a>
               ) : (
-                <Link href={`/card/${p.slug}`} className="btn-ghost min-h-10 shrink-0 px-3 py-1.5">Compare</Link>
+                <Link href={`/card/${p.slug}`} className={`${o ? "btn-soft" : "btn-ghost"} min-h-10 shrink-0 px-3 py-1.5`}>{o ? "See prices" : "Compare"}</Link>
               )}
             </li>
           );

@@ -339,7 +339,7 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
       </table>
       {delivered && (
         <p className="border-t border-line px-3 py-2.5 text-sm" data-cheapest-delivered>
-          <b className="text-ink">Cheapest delivered to {delivered.to}: {money(delivered.total, delivered.offer.currency)} at {sourceName(delivered.offer)}</b>{" "}
+          <b className="text-ink">Lowest delivered price to {delivered.to}: {money(delivered.total, delivered.offer.currency)}</b>{" "}
           <span className="text-muted">
             ({money(delivered.offer.cents, delivered.offer.currency)} {delivered.fee === 0 ? "with free delivery" : `+ ${money(delivered.fee, delivered.offer.currency)} delivery`}).
             Each shop&apos;s own checkout quote for one small kit{quoteDay ? `, asked ${new Date(`${quoteDay}T00:00:00Z`).toLocaleDateString("en-AU", { day: "numeric", month: "short", timeZone: "UTC" })}` : ""}; {delivered.quoted} of {delivered.of} shops quoted. A big box or another address can cost more.

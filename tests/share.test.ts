@@ -21,7 +21,7 @@ test("the price gap is one market's real spread between two sellers, in stock on
   assert.equal(priceGap([o("ebay", 400), o("ebay", 900)], "US"), null, "one seller is no comparison");
   assert.equal(priceGap([o("ebay", 400), o("tcgplayer", 400)], "US"), null);
   assert.equal(priceGap([], "US"), null);
-  assert.match(shareText("Card", g, (c) => `$${c / 100}`), /\$4 at TCGplayer, up to \$10 elsewhere \(60% less\)/);
+  assert.match(shareText("Card", g, (c) => `$${c / 100}`), /\$4 to \$10 at 2 sellers \(60% less\)/);
 });
 
 test("a shared list round-trips ids and quantities and refuses junk", () => {

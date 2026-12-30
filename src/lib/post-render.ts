@@ -11,7 +11,6 @@ import { byValue, priceOf, productById, products, productsInSet, refCents, setBy
 import { money, pct } from "./format";
 import { shortName } from "./names";
 import { escapeHtml } from "./html";
-import { sourceNameServer } from "./sources";
 import type { Product } from "./site-types";
 import { facetStats } from "./hubs";
 
@@ -56,7 +55,7 @@ function fill(html: string): string {
       const rows = byValue(productsInSet(Number(s)).filter((p) => p.kind === "sealed"))
         .map((p) => {
           const best = priceOf(p.id).offers.find((o) => o.inStock && o.source !== "tcgplayer");
-          return `<tr><td><a href="/card/${p.slug}">${escapeHtml(shortName(p.name))}</a></td><td>${money(refCents(p.id))}</td><td>${best ? `${money(best.cents, best.currency)} at ${escapeHtml(sourceNameServer(best))}` : "—"}</td></tr>`;
+          return `<tr><td><a href="/card/${p.slug}">${escapeHtml(shortName(p.name))}</a></td><td>${money(refCents(p.id))}</td><td>${best ? `${money(best.cents, best.currency)}` : "—"}</td></tr>`;
         })
         .join("");
       return `<table><thead><tr><th>Product</th><th>TCGplayer market</th><th>Cheapest store listing</th></tr></thead><tbody>${rows}</tbody></table>`;

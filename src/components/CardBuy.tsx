@@ -2,9 +2,9 @@
 // The card page's phone buy path, ported from RiftCompare (CardMobileBuy.tsx).
 // At 390px the price table started below the first screen, under the card
 // image. Below md:
-//   • CardTopBuy puts the cheapest in-stock listing in the visitor's market
-//     and its Buy button directly under the card name;
-//   • CardStickyBuyBar pins "$X at {store} · Buy" to the bottom of the screen
+//   • CardTopBuy puts the lowest in-stock price in the visitor's market
+//     and a button to the price table directly under the card name;
+//   • CardStickyBuyBar pins "From $X · N stores" and a button to the price table (no one store: owner, 2026-12-30) to the bottom of the screen
 //     once that block has scrolled away, and hides again whenever the price
 //     table itself is on screen.
 // Both read lib/price-rows.ts, the table's own order, so they can never
@@ -17,19 +17,13 @@ import { PAID_ALTERNATIVE_BAND, priceRows, totalCents } from "@/lib/price-rows";
 import type { AmazonCell } from "@/lib/amazon-live";
 import { MARKET_LABEL, type Market, type Offer } from "@/lib/site-types";
 import { useMarket } from "./ClientPrefs";
-import { PRICE_TABLE_ID, sourceName, StockAge } from "./PriceTable";
+import { PRICE_TABLE_ID, StockAge } from "./PriceTable";
 
 const TOP_BUY_ATTR = "data-top-buy";
 
 function postage(o: Offer) {
   if (o.shippingCents == null) return o.source === "tcgplayer" ? "" : " · + postage";
   return o.shippingCents === 0 ? " · free postage" : ` · + ${money(o.shippingCents, o.currency)} postage`;
-}
-
-function buyClass(o: Offer) {
-  // Paid links (eBay, TCGplayer, Amazon) wear the store rows' button, never eBay's blue or the loud green (owner, 2026-12-05).
-  if (o.source === "ebay") return "btn-ghost px-4 py-2";
-  return "btn-soft px-4 py-2";
 }
 
 const AMAZON_MAX_AGE_MS = 24 * 3600_000;
@@ -58,11 +52,11 @@ export function CardTopBuy({ offers, productId, ebayQuery, amazon = null, checke
         <div className="min-w-0">
           <div className="eyebrow">Cheapest in {MARKET_LABEL[market]}</div>
           <div className="text-lg font-bold tabular-nums text-fg">{money(totalCents(best), best.currency)}</div>
-          <div className="truncate text-xs text-muted">at {sourceName(best)} · {money(best.cents, best.currency)} item{postage(best)}</div>
+          <div className="truncate text-xs text-muted">{money(best.cents, best.currency)} item{postage(best)}</div>
           <StockAge at={best.checkedAt ?? checkedAt} preorder={best.preorder} />
         </div>
-        <a href={goHref(best, productId, "card_top")} rel="sponsored nofollow noopener" target="_blank" className={`${buyClass(best)} min-h-11 shrink-0`}>
-          Buy →
+        <a href={`#${PRICE_TABLE_ID}`} className="btn-soft min-h-11 shrink-0 px-4 py-2">
+          See all prices
         </a>
       </div>
       {/* A store that pays nothing is cheapest: name eBay or TCGplayer when
@@ -118,7 +112,7 @@ export function CardStickyBuyBar({ offers, productId }: { offers: Offer[]; produ
     };
   }, [show]);
   if (!best) return null;
-  const name = sourceName(best);
+  const open = new Set(offers.filter((o) => o.market === market && o.inStock && o.source !== "ebay" && o.source !== "tcgplayer" && o.source !== "amazon").map((o) => o.source)).size;
   return (
     <div
       aria-hidden={!show}
@@ -127,11 +121,12 @@ export function CardStickyBuyBar({ offers, productId }: { offers: Offer[]; produ
     >
       <div className="mx-auto flex max-w-xl items-center gap-2">
         <div className="min-w-0 flex-1 truncate text-sm">
+          <span className="text-muted">From </span>
           <span className="font-bold tabular-nums text-fg">{money(totalCents(best), best.currency)}</span>
-          <span className="text-muted"> at {name.length > 22 ? `${name.slice(0, 21)}…` : name}</span>
+          {open > 0 && <span className="text-muted"> · {open} {open === 1 ? "store" : "stores"} in stock</span>}
         </div>
-        <a href={goHref(best, productId, "card_bar")} tabIndex={show ? 0 : -1} rel="sponsored nofollow noopener" target="_blank" className={`${buyClass(best)} min-h-11 shrink-0`}>
-          Buy →
+        <a href={`#${PRICE_TABLE_ID}`} tabIndex={show ? 0 : -1} className="btn-soft min-h-11 shrink-0 px-4 py-2">
+          See all prices
         </a>
       </div>
     </div>
