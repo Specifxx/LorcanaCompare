@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { fitDescription } from "@/lib/seo-title";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
@@ -58,6 +59,7 @@ export default function PriceReport() {
         <h1 className="font-display text-3xl font-black">{heading}</h1>
         <AnswerLine lines={homeLine(heading)} tail={beatsAnswer(sealedBeat)} className="text-muted" />
         <p className="text-sm text-muted">From {SITE.stores.length} stores in {MARKETS.length} markets, rebuilt every day. Free to quote with a link.</p>
+        <TitleAds />
       </header>
 
       <section className="card-surface flex flex-col gap-3 p-4">

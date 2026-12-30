@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "@/components/Link";
@@ -72,6 +73,7 @@ export default function AttrHubPage({ params }: { params: { facet: string; slug:
           {over10 ? `; ${over10} of them are worth $10 or more` : ""}.
           {top ? <> The most valuable is <Link className="link" href={`/card/${top.slug}`}>{shortName(top.name)}</Link> at {money(refCents(top.id))}.</> : null} Open any card to compare every store and eBay.
         </p>
+        <TitleAds />
       </header>
       <TileGrid items={h.items.slice(0, 120)} controls="facet" />
       {h.items.length > 120 && <p className="text-sm text-muted">Showing the 120 most valuable of {h.items.length}. <Link className="link" href="/cards">Search every card</Link>.</p>}

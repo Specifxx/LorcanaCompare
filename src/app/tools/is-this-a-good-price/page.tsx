@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { fitDescription } from "@/lib/seo-title";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
@@ -44,6 +45,7 @@ export default function Page() {
       <p className="mt-2 text-muted">
         Paste the link to a {SITE.game} {things} at any store and see how its price compares with the cheapest and the typical in-stock price at every other store we read.
       </p>
+      <TitleAds />
       <LinkChecker />
 
       <h2 className="mt-10 font-display text-2xl font-black">How to use it</h2>

@@ -20,8 +20,6 @@ import { money } from "@/lib/format";
 import { tcgAdPrice, TCG_USD_NOTE } from "@/lib/ad-price";
 import { useMarket } from "./ClientPrefs";
 import { GUTTER_ADS_ON, GUTTER_SHOWN, loadRails } from "./GutterAds";
-import { PHONE_TOP_ON } from "./PhoneTopAd";
-import { CORE_QUIET } from "@/lib/core-quiet";
 
 /** The banner's height, reserved in the server HTML: head 44 + tiles 148 + note 14 + padding and gaps. */
 export const BANNER_H = 252;
@@ -148,7 +146,7 @@ function InlineAdsOn({ page = "page" }: { page?: string }) {
 }
 
 // The phone TCGplayer strip (owner, 2026-12-08: "TCGplayer earnings have dropped … the ads aren't showing on mobile phone"). The side
-// rails (GutterAds) are drawn from GUTTER_SHOWN px (mounted from 1440, hidden by globals.css up to 1747), so phones, tablets and small laptops saw no TCGplayer ad block at all once the banners and the
+// rails (GutterAds) are drawn from GUTTER_SHOWN px (mounted from 1440, hidden by globals.css up to 1679), so phones, tablets and small laptops saw no TCGplayer ad block at all once the banners and the
 // dock went off on 2026-12-03. Under GUTTER_SHOWN this renders, at the banners' own mount points (no new placement):
 //
 //   • ONE TCGplayer block: SEALED products on TCGplayer, most popular first (the rails' own picks, lib/card-ads.ts `sealedRailAds`
@@ -183,7 +181,7 @@ export function phoneTcgHeadline(tiles: AdTile[], about?: AdAbout | null): strin
 
 /** Hidden only where another TCGplayer block really shows. The rails and the phone top strip went off on 21 Dec 2026 but this one still gave
  *  way to both, so phones and wide windows had no in-page ad at all (found 2026-12-27). Literals, so Tailwind's scanner sees the classes. */
-export const phoneTcgHide = (): string => [PHONE_TOP_ON && !CORE_QUIET ? "max-md:hidden" : "", GUTTER_ADS_ON ? "min-[1748px]:hidden" : ""].filter(Boolean).join(" ");
+export const phoneTcgHide = (): string => (GUTTER_ADS_ON ? "min-[1680px]:hidden" : "");
 
 function PhoneTcgAds({ page = "page", own, about, className = "" }: { page?: string; own?: AdTile[]; about?: AdAbout | null; className?: string }) {
   const { market } = useMarket();

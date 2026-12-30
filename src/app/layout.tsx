@@ -42,7 +42,6 @@ import { PhoneDockAds } from "@/components/PhoneDock";
 import { GutterAds } from "@/components/GutterAds";
 import { SiteTakeover } from "@/components/SiteTakeover";
 import { SuggestedForYou } from "@/components/SuggestedForYou";
-import { PhoneTopAd } from "@/components/PhoneTopAd";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
 import { SinceLastVisit } from "@/components/SinceLastVisit";
 
@@ -122,8 +121,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div className="mx-auto flex w-full max-w-shell flex-1">
             <main id="main" className="relative min-w-0 flex-1">
               <div className="page py-6">
-                {/* Phones: the TCGplayer strip at the top, in the first screen (owner, 2026-12-10; components/PhoneTopAd.tsx). */}
-                <PhoneTopAd />
                 {SITE.priceAlerts && <SinceLastVisit />}
                 {children}
               </div>

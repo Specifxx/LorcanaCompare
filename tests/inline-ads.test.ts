@@ -34,7 +34,8 @@ test("two banners, eBay and TCGplayer apart: client-only, height reserved, label
 });
 
 test("one block per page, in the page's content and never in the layout or the quick view", () => {
-  const withBlock = ["src/app/page.tsx", "src/app/card/[slug]/page.tsx", "src/app/sets/[slug]/page.tsx", "src/app/cards/page.tsx", "src/app/sealed/page.tsx", "src/app/sealed/[type]/page.tsx"];
+  // Lists and sets carry the strip under their title instead (owner, 2026-12-30; tests/phone-tcg-ads.test.ts).
+  const withBlock = ["src/app/page.tsx", "src/app/card/[slug]/page.tsx"];
   for (const f of withBlock) assert.equal((read(f).match(/<InlineAds /g) ?? []).length, 1, f);
   for (const f of ["src/app/layout.tsx", "src/components/PriceTable.tsx", "src/components/CardBuy.tsx"]) assert.doesNotMatch(read(f), /InlineAds|CompactCardAds|card-ads/, f);
   // The quick view has its own listings at the top (owner, 2026-12-28; tests/quick-listings.test.ts), never the pages' block.
@@ -59,8 +60,8 @@ test("the side rails (owner, 2026-12-06): either side of the page, wide windows 
   assert.match(g, /"gutter-tcg"/);
   assert.doesNotMatch(g, /source: "(ebay|amazon)"/, "TCGplayer only");
   const css = read("src/app/globals.css");
-  assert.match(css, /\.gutter-ads-right \{ left: calc\(100% \+ /, "right of the page, past its right edge, never over it");
-  assert.match(css, /\.gutter-ads-left \{ right: calc\(100% \+ /, "left of the page, never over it");
+  assert.match(css, /\.gutter-ads-right \{ right: calc\(\(var\(--f\) - var\(--gw\)\) \/ 2\)/, "centred in the empty space right of the page, never over it");
+  assert.match(css, /\.gutter-ads-left \{ left: calc\(\(var\(--f\) - var\(--gw\)\) \/ 2\)/, "centred in the empty space left of the page, never over it");
   assert.match(css, /--gw: min\(160px, calc\(var\(--f\) - 28px\)\)/, "never wider than the space beside the page");
   assert.match(read("src/app/layout.tsx"), /<main [^>]*className="relative [^"]*">[\s\S]*<GutterAds \/>\s*<\/main>/);
 });
