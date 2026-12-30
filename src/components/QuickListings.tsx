@@ -2,6 +2,7 @@
 // The quick view's listings (owner, 2026-12-28: "they should be at the very, very top of the quick view"): eBay's live listings first on
 // the right, TCGplayer's under the photo on the left. Real listings from the day's import (no eBay call of their own), each in the
 // currency its seller charges (the product pages draw them too since 2026-12-30: `page`, its own click tag), through /go with rel sponsored and a small "Ad" label. A block with nothing to list is not drawn.
+// Each tile ends in a solid "View on eBay" button (owner, 2026-12-30: "get more eBay ads more attention").
 import { ebaySearchUrl, goHref } from "@/lib/affiliate";
 import { tcgAdPrice } from "@/lib/ad-price";
 import type { CardAds } from "@/lib/card-ads";
@@ -48,7 +49,7 @@ export function QuickEbayListings({ ads, query, productId, page = false, classNa
                 </span>
                 <span className="mt-1.5 line-clamp-2 h-8 text-xs leading-4 text-muted">{t.name}</span>
                 <span className="mt-0.5 whitespace-nowrap text-sm font-extrabold tabular-nums text-ink">{price}</span>
-                <span className="sr-only">, on eBay</span>
+                <span className="mt-1.5 flex h-8 items-center justify-center whitespace-nowrap rounded-md bg-[#0064d2] text-xs font-bold text-[#ffffff]">View on eBay</span>
               </a>
             </li>
           );
