@@ -14,6 +14,7 @@ import { amazonSearchUrls, ebaySearchUrl, goHref } from "@/lib/affiliate";
 import { amazonCells } from "@/lib/amazon-live";
 import { historyThrough, meta } from "@/lib/data";
 import { PriceHistory } from "@/components/PriceHistory";
+import { freeLows, recordedByMarket } from "@/lib/history-chart";
 import { abs, KITS_SHARE_IMAGE } from "@/lib/site";
 import { MARKET_LABEL, MARKETS, type Market, type Offer } from "@/lib/site-types";
 import { buyerRead } from "@/lib/buyer-read";
@@ -187,7 +188,7 @@ export default function KitPage({ params }: { params: { slug: string } }) {
           {Object.keys(lows).length > 0 && (
             <section className="card-surface p-4">
               <h2 className="mb-2 font-display text-xl font-bold">Price history</h2>
-              <PriceHistory lows={lows} fx={m?.fx} through={historyThrough()} days={365} />
+              <PriceHistory lows={freeLows(lows, historyThrough())} recorded={recordedByMarket(lows, historyThrough())} src={`/api/price-history/kit~${params.slug}`} fx={m?.fx} through={historyThrough()} />
             </section>
           )}
           <section className="prose-site max-w-none text-sm">

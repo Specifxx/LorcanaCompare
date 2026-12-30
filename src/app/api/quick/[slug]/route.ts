@@ -9,6 +9,8 @@ import { productOffers } from "@/lib/stock-words";
 import { shippedOffers } from "@/lib/store-shipping";
 import { NextResponse } from "next/server";
 import { historyOf, meta, priceOf, productBySlug, setById, storeLowsOf, historyThrough } from "@/lib/data";
+import { windowPoints } from "@/lib/history-access";
+import { freeLows, recordedByMarket } from "@/lib/history-chart";
 import { imageAt } from "@/lib/image";
 import { shortName } from "@/lib/names";
 import { adSearch, quickViewAds } from "@/lib/card-ads";
@@ -39,9 +41,11 @@ export function GET(_req: Request, { params }: { params: { slug: string } }) {
       // When the prices were last checked (Meta.updatedAt): the quick view's rows show "In stock as of …" from it (BUG-08).
       checkedAt: meta()?.updatedAt ?? null,
       // The price history chart above the rows: the card page's own series.
-      history: historyOf(p),
+      // The free 7 days only: this answer is one copy for everybody (lib/history-access.ts). A member's browser asks /api/price-history.
+      history: windowPoints(historyOf(p), historyThrough()),
       // The chart's local line (cheapest store price per market) and its right edge (2026-11-19).
-      lows: storeLowsOf(p),
+      lows: freeLows(storeLowsOf(p), historyThrough()),
+      recorded: recordedByMarket(storeLowsOf(p), historyThrough()),
       through: historyThrough(),
       // Fetch TCG's own AU listing, the rows the card page draws (owner, 2026-11-16: the quick view must list what the page lists).
       fetchTcg: p.kind === "card" ? fetchRowsFor({ name: p.name, number: p.number, setName: set?.name ?? null }) : null,
