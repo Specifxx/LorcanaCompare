@@ -48,7 +48,7 @@ export function pick(pages: readonly Page[], sent: Record<string, Sent>): string
 /** The sentence every product page carries, written for one made-up product: when it reads differently, all of them do. */
 export function productWords(): string {
   const offer = { source: "store", market: "US", currency: "USD", cents: 100, inStock: true } as Offer;
-  return fingerprint(partsText(productAnswer({ name: "Product", upcoming: false, refCents: null, offers: [offer], day: null, storeName: () => "Store" }, "US")));
+  return fingerprint(partsText(productAnswer({ name: "Product", upcoming: false, refCents: null, offers: [offer], day: null }, "US")));
 }
 
 /** The home page and the lists that show each day's prices. A sale page out of season is not in the sitemap, so not sent. */

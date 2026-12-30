@@ -3,7 +3,6 @@ import { JsonLd } from "@/components/JsonLd";
 import { SITE } from "@/site.config";
 import { money } from "@/lib/format";
 import { shortName } from "@/lib/names";
-import { sourceNameServer } from "@/lib/sources";
 import { typeNoun, type TypeRow } from "@/lib/type-list";
 import type { Hub } from "@/lib/hubs";
 
@@ -21,7 +20,7 @@ export function TypeInOrder({ hub, rows }: { hub: Hub; rows: TypeRow[] }) {
                 <td className="py-1 pr-3">{i + 1}</td>
                 <td className="py-1 pr-3"><Link className="link" href={`/card/${r.product.slug}`}>{shortName(r.product.name)}</Link></td>
                 <td className="py-1 pr-3">{r.marketCents ? money(r.marketCents) : "—"}</td>
-                <td className="py-1 pr-3">{r.store ? `${money(r.store.cents)} at ${sourceNameServer(r.store)}` : "—"}</td>
+                <td className="py-1 pr-3">{r.store ? money(r.store.cents) : "—"}</td>
                 <td className="whitespace-nowrap py-1">{r.releasedOn}{r.upcoming ? " (pre-order)" : ""}</td>
               </tr>
             ))}

@@ -144,7 +144,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
     ? [
         {
           q: `Where is ${fullName} cheapest right now?`,
-          a: `Cheapest ${priceKind} price in the US${day ? ` (checked ${day})` : ""}: ${money(usStores[0].cents)} at ${sourceNameServer(usStores[0])}${usSellers > 1 ? `, ${usSellers} sellers ${upcoming ? "taking orders" : "in stock"}` : ""}.`,
+          a: `Cheapest ${priceKind} price in the US${day ? ` (checked ${day})` : ""}: ${money(usStores[0].cents)}${usSellers > 1 ? `, ${usSellers} sellers ${upcoming ? "taking orders" : "in stock"}` : ""}.`,
         },
         ...(usStores.length > 1
           ? [{ q: `How much do US stores charge for ${fullName}?`, a: `From ${money(usStores[0].cents)} to ${money(usStores[usStores.length - 1].cents)} across ${usStores.length} ${priceKind} listings at the stores we track.` }]

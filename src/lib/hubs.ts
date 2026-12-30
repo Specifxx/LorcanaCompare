@@ -7,7 +7,6 @@ import type { SetInput } from "@/lib/answer-lines";
 import { byValue, priceOf, products, productsInSet, refCents, setById, sets, worthFeaturing } from "@/lib/data";
 import { shortName } from "@/lib/names";
 import { isPreorder, preorderSets, todayIso } from "@/lib/preorders";
-import { sourceNameServer } from "@/lib/sources";
 import { checkedDay } from "@/lib/type-list";
 import { PREORDER_COPY } from "@/content/preorders";
 import { slugify } from "@/lib/slug";
@@ -80,7 +79,6 @@ export const setAnswerInput = (s: SetInfo): SetInput => ({
   set: s.name,
   upcoming: isPreorder(s),
   day: checkedDay(),
-  storeName: sourceNameServer,
   products: sealedInSet(s.id).map((p) => ({ name: shortName(p.name), sealedType: p.sealedType, refCents: refCents(p.id), offers: priceOf(p.id).offers })),
 });
 

@@ -9,7 +9,6 @@ import { rankBy, rankProducts } from "@/lib/home-demand";
 import { shortName } from "@/lib/names";
 import { withGame } from "@/lib/preorders";
 import type { Market, Offer, Product } from "@/lib/site-types";
-import { sourceNameServer } from "@/lib/sources";
 import { checkedDay } from "@/lib/type-list";
 
 /** "Lorcana Hyperia City Booster Box": the game, the set, then the product without its set. A name the set's cannot be taken from
@@ -31,7 +30,7 @@ export function homeLine(before: string): MarketLines {
   const boxes = products().filter((p) => p.kind === "sealed" && p.sealedType === "Booster Box" && worthFeaturing(p.id) && !setById(p.setId)?.upcoming);
   const wanted = rankProducts(boxes).slice(0, 12).map((p): WantedBox => ({ ...named(p), offers: priceOf(p.id).offers }));
   const day = checkedDay();
-  return byMarket((m) => wantedAnswer(wanted, m, day, sourceNameServer, before));
+  return byMarket((m) => wantedAnswer(wanted, m, day, before));
 }
 
 /** The middle of a few stores moves with one wrong listing; of five or more it does not. */
@@ -69,7 +68,7 @@ export function topDeal(): Deal | undefined {
   return rankBy(open, (x) => x.p).find((x) => worthNaming(x, "US"));
 }
 /** The Deal Finder. */
-export const dealLine = (d = topDeal()): Part[] => dealAnswer(d ? { name: spoken(d.p), cents: d.offer.cents, store: sourceNameServer(d.offer).trim(), pct: d.saving } : null, checkedDay());
+export const dealLine = (d = topDeal()): Part[] => dealAnswer(d ? { name: spoken(d.p), cents: d.offer.cents, pct: d.saving } : null, checkedDay());
 
 const asMoved = (m: Pick<Mover, "p" | "cents" | "change"> | undefined, name = spoken): Moved | null => (m ? { name: name(m.p), cents: m.cents, change: m.change } : null);
 /** /movers: the week's first riser and first faller, as its lists show them. */

@@ -7,7 +7,6 @@ import { meta, refCents, setById, summaryOf } from "@/lib/data";
 import type { Hub } from "@/lib/hubs";
 import { money } from "@/lib/format";
 import { shortName } from "@/lib/names";
-import { sourceNameServer } from "@/lib/sources";
 import type { Offer, Product } from "@/lib/site-types";
 
 export interface TypeRow { product: Product; set: string; releasedOn: string; upcoming: boolean; marketCents: number | null; store: Offer | null }
@@ -50,7 +49,7 @@ export function typeAnswer(hub: Hub, rows: readonly TypeRow[], day: string | nul
   const best = bySale(rows)[0];
   const note = TYPE_NOTES[hub.slug];
   const msrp = note ? ` MSRP is ${money(note.msrpCents)} (${note.msrpSource}).` : "";
-  return best ? `${count}${msrp} The cheapest in stock in the US${day ? ` (checked ${day})` : ""} is ${shortName(best.product.name)}: ${money(best.store!.cents)} at ${sourceNameServer(best.store!)}.` : `${count}${msrp}`;
+  return best ? `${count}${msrp} The cheapest in stock in the US${day ? ` (checked ${day})` : ""} is ${shortName(best.product.name)}: ${money(best.store!.cents)}.` : `${count}${msrp}`;
 }
 
 export function typeFaq(hub: Hub, rows: readonly TypeRow[], day: string | null): { q: string; a: string }[] {
@@ -71,7 +70,7 @@ export function typeFaq(hub: Hub, rows: readonly TypeRow[], day: string | null):
   const cheap = bySale(rows).slice(0, 3);
   if (cheap.length) faq.push({
     q: `Where can I buy ${SITE.gameShort} ${noun}?`,
-    a: `The cheapest in stock at US stores today${on}: ${cheap.map((r) => `${shortName(r.product.name)}, ${money(r.store!.cents)} at ${sourceNameServer(r.store!)}`).join("; ")}. Open any product to compare every store in your country. Shipping is added at the store's checkout.`,
+    a: `The cheapest in stock at US stores today${on}: ${cheap.map((r) => `${shortName(r.product.name)}, ${money(r.store!.cents)}`).join("; ")}. Open any product to compare every store in your country. Shipping is added at the store's checkout.`,
   });
   const dear = out.filter((r) => r.marketCents).sort((a, b) => b.marketCents! - a.marketCents!)[0];
   if (dear && oneEach) faq.push({ q: `Which of the ${SITE.gameShort} ${noun} is worth the most?`, a: `${shortName(dear.product.name)}, at ${money(dear.marketCents!)} on TCGplayer's market price${on}.` });
