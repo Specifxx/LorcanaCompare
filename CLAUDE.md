@@ -87,6 +87,8 @@ serve every store; a store without API access is skipped. `tests/amazon-api.test
 
 Listings lead it: TCGplayer's under the photo on the left; eBay's at the top on the right, then the price history, then the price rows
 (`components/QuickListings.tsx`). Never move them below the rows. An empty block is not drawn; no Amazon in them.
+**Product pages the same (owner, 2026-12-30):** left photo and name, TCGplayer's listings, the alert, facts; right eBay's listings, price history, price
+rows. No best-price box, no jump links. `tests/item-page-order.test.ts`.
 
 ## Matching
 
