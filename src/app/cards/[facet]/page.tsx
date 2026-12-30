@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "@/components/Link";
@@ -47,6 +48,7 @@ export default function FacetIndex({ params }: { params: { facet: string } }) {
       <header>
         <h1 className="font-display text-3xl font-black">{SITE.gameShort} cards by {f.cfg.noun[0]}</h1>
         <p className="mt-2 text-muted">{f.cfg.blurb ? `${f.cfg.blurb} ` : ""}{rows.length} {f.cfg.noun[1]}, largest first. Open one for every card in it, most valuable first, with every store compared.</p>
+        <TitleAds />
       </header>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">

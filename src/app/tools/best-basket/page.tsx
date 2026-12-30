@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { fitDescription } from "@/lib/seo-title";
 import type { Metadata } from "next";
 import { SITE } from "@/site.config";
@@ -16,6 +17,7 @@ export default function Page() {
     <div>
       <h1 className="font-display text-3xl font-black">Best Basket</h1>
       <p className="mt-2 max-w-3xl text-muted">Paste a deck or want list, one card per line (&ldquo;4 Card Name&rdquo; or &ldquo;Card Name x2&rdquo;; add the card number if a name has several printings). You get the cheapest in-stock price for every card in your market, the stores that can fill the most of it in one order, and the cheapest way to buy it all with each store&apos;s shipping included.</p>
+      <TitleAds />
       <Basket />
     </div>
   );

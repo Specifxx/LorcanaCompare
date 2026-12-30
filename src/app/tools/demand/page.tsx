@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { fitDescription } from "@/lib/seo-title";
 import type { Metadata } from "next";
 import { SITE } from "@/site.config";
@@ -19,6 +20,7 @@ export default function Page() {
     <div>
       <h1 className="font-display text-3xl font-black">{SITE.gameShort} Demand Finder</h1>
       <p className="mt-2 max-w-3xl text-muted">Cards listed at 10 or more of the {SITE.stores.length} stores we track, ranked by the share of those stores that have sold out. A high sold-out share on a card that is also rising is the clearest demand signal there is.</p>
+      <TitleAds />
       <ToolTable
         head={["Price", "Stores listing", "In stock", "Sold out"]}
         rows={rows.map((r) => ({ p: r.p, cells: [money(r.cents), r.listed, r.inStock, <b key="s" className={r.soldOutPct >= 80 ? "text-down" : ""}>{r.soldOutPct}%</b>] }))}

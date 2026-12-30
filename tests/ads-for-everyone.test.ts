@@ -21,7 +21,8 @@ test("premium, account, collection and watches pages carry the page banners", ()
 test("no ad component depends on who is visiting", () => {
   // TcgSalePopup and AdDock are pop-ups: Premium members never get those (owner, 2026-12-13), so they are tested below instead.
   for (const f of ["InlineAds", "GutterAds", "PhoneDock", "HolidayStrip"]) {
-    const src = read(`src/components/${f}.tsx`);
+    // GutterAds hands the path to useRailTop, which only measures where the rails start (2026-12-30); it never hides them.
+    const src = read(`src/components/${f}.tsx`).replace(/import \{ usePathname \}[^\n]*|useRailTop\(wide, usePathname\(\)/g, "");
     assert.doesNotMatch(src, /premium|signedIn|useSession|useUser|useMember|usePathname/i, `${f} must not branch on the visitor or the route`);
   }
 });

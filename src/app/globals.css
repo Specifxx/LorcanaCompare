@@ -859,20 +859,20 @@ html[data-adlook="b"] [data-leave-nudge]::before {
 html[data-nav] .nav-line { opacity: 1; animation: nav-line 2.4s cubic-bezier(0.1, 0.7, 0.2, 1) 120ms both; }
 @keyframes nav-line { from { transform: scaleX(0); } to { transform: scaleX(0.92); } }
 /* The side rails (components/GutterAds.tsx, owner 2026-12-06): two TCGplayer tiles either side of a wide window, blending into the page.
-   The empty space beside the page is the window less the 1480px shell (<main>'s widest), split evenly either side (--f); a rail is
+   The empty space beside the page is <main> (the full window since the sidebar went) less the 1392px of content, split evenly (--f); a rail is
    at most 160px and keeps at least 14px clear of the page and of the window. Absolutely placed in <main> (relative), so the page
-   column never gives up width and nothing shifts (CLS 0). Mounted from 1440px (GUTTER_MIN); hidden below 1748px (GUTTER_SHOWN). */
+   column never gives up width and nothing shifts (CLS 0). Mounted from 1440px (GUTTER_MIN); hidden below 1680px (GUTTER_SHOWN). */
 .gutter-ads {
-  --f: max(0px, calc((100vw - 1480px) / 2));
+  --f: max(0px, calc((100% - 1392px) / 2));
   --gw: min(160px, calc(var(--f) - 28px));
   position: absolute;
   top: 96px;
   width: var(--gw);
   z-index: 10;
 }
-.gutter-ads-right { left: calc(100% + (var(--f) - var(--gw)) / 2); }
-.gutter-ads-left { right: calc(100% + (var(--f) - var(--gw)) / 2); }
-@media (max-width: 1747px) { .gutter-ads { display: none; } }
+.gutter-ads-right { right: calc((var(--f) - var(--gw)) / 2); }
+.gutter-ads-left { left: calc((var(--f) - var(--gw)) / 2); }
+@media (max-width: 1679px) { .gutter-ads { display: none; } }
 .gutter-ad-label {
   font-size: 8px;
   line-height: 10px;

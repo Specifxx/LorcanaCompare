@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { setCopy } from "@/content/sets";
 import type { Product } from "@/lib/site-types";
 import { setRead } from "@/lib/buyer-read";
@@ -24,7 +25,6 @@ import { fitTitle, sealedSetTitleCandidates, setTitleCandidates, fitDescription 
 import { postsAbout } from "@/lib/posts";
 import { imageAt } from "@/lib/image";
 import { SealedQuickBuy } from "@/components/SealedQuickBuy";
-import { InlineAds } from "@/components/InlineAds";
 import { adSearch, cardAds } from "@/lib/card-ads";
 import { ADS_ON } from "@/lib/traffic-gate";
 import { ShareButton } from "@/components/ShareButton";
@@ -139,6 +139,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
         <PageFan srcs={sealed.slice(0, 3).map((p) => p.image)} />
         <p className="text-xs uppercase tracking-wide text-brand-400">{s.upcoming ? "Upcoming" : "Released"} {s.releasedOn}</p>
         <h1 className="list-h1 font-display text-3xl font-black">{heading}</h1>
+        <TitleAds own={ADS_ON ? cardAds({ setId: s.id, kind: "sealed", limit: 8 }).tcgplayer : undefined} about={{ id: s.id, name: s.name }} />
         <ShareButton path={`/sets/${s.slug}`} name={`${s.name} prices`} medium="set" text={`${s.name}: every price compared on ${SITE.name}`} className="mt-3" />
         {SITE.sealedOnly ? (
           <AnswerLine lines={byMarket((mk) => setAnswer(answer, mk, heading))} tail={`${answer.products.length} sealed product${answer.products.length === 1 ? "" : "s"} compared.`} />
@@ -166,7 +167,6 @@ export default function SetPage({ params }: { params: { slug: string } }) {
       {cards.length > 0 && (<section><h2 className="mb-4 font-display text-xl font-bold sm:text-2xl">Most valuable {s.name} cards</h2><TileGrid items={cards.slice(0, 18)} /></section>)}
       {sealed.length > 0 && (<section><h2 className="mb-4 font-display text-xl font-bold sm:text-2xl">{s.name} booster boxes and sealed</h2><TileGrid items={sealed.slice(0, 12)} /></section>)}
       {/* The page's one ad block, right after the products (2026-12-27); never above them. */}
-      <InlineAds page="set" own={ADS_ON ? cardAds({ setId: s.id, kind: "sealed", limit: 8 }).tcgplayer : undefined} about={{ id: s.id, name: s.name }} />
       {cards.length > 0 && (
         <section>
           <h2 className="mb-4 font-display text-xl font-bold sm:text-2xl">Full {s.name} card list with prices</h2>
