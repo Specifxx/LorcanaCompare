@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "lorcana",
- "generatedAt": "2026-12-29T15:13:48.692Z",
+ "generatedAt": "2026-12-30T14:31:20.479Z",
  "links": {
   "US": {
    "deals": "https://www.lorcanacompare.com/black-friday",
@@ -47,7 +47,7 @@
    "currency": "USD",
    "store": "Minted TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723336_200w.jpg",
-   "refCents": 17845,
+   "refCents": 17734,
    "refLabel": "TCGplayer market price",
    "savingPct": 19
   },
@@ -61,7 +61,7 @@
    "currency": "USD",
    "store": "On-Board Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/690384_200w.jpg",
-   "refCents": 18007,
+   "refCents": 17976,
    "refLabel": "TCGplayer market price",
    "savingPct": 11
   },
@@ -69,13 +69,13 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Reign of Jafar Booster Box",
-   "url": "https://www.lorcanacompare.com/card/disney-lorcana-reign-of-jafar-booster-box",
-   "cents": 13999,
+   "title": "Shimmering Skies Booster Box",
+   "url": "https://www.lorcanacompare.com/card/disney-lorcana-shimmering-skies-booster-box",
+   "cents": 13000,
    "currency": "USD",
-   "store": "Impact Gaming Center",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/623064_200w.jpg",
-   "refCents": 15317,
+   "store": "Gnome Games",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/555130_200w.jpg",
+   "refCents": 14299,
    "refLabel": "TCGplayer market price",
    "savingPct": 9
   },
