@@ -215,7 +215,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             {p.image && (
               <div className="pp-frame w-28 shrink-0 lg:w-full">
                 <span className="pp-edge" aria-hidden="true" />
-                <img src={imageAt(p.image, "400w")!} alt={`${name} ${SITE.gameShort} card`} className="block w-full" width={400} height={560} />
+                <img src={imageAt(p.image, "400w")!} alt={`${name} ${SITE.gameShort} card`} className="block w-full object-contain lg:h-[220px]" width={400} height={560} />
               </div>
             )}
             <div className="min-w-0 flex-1">

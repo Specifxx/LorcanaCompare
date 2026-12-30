@@ -22,10 +22,10 @@ test("the strip keeps the rails' order (most popular first), up to eight, and sh
 test("it shows only where the rails do not, is TCGplayer only, labelled, sponsored, shares the rails' request and never floats", () => {
   const s = code("src/components/InlineAds.tsx");
   const strip = s.slice(s.indexOf("function PhoneTcgAds"));
-  // The rails are hidden by the stylesheet up to 1747px: the strip must cover every width they do not (2026-12-09).
-  assert.equal(GUTTER_SHOWN, 1748);
+  // The rails are hidden by the stylesheet up to 1679px: the strip must cover every width they do not (2026-12-09).
+  assert.equal(GUTTER_SHOWN, 1680);
   assert.ok(fs.readFileSync("src/app/globals.css", "utf8").includes(`@media (max-width: ${GUTTER_SHOWN - 1}px) { .gutter-ads { display: none; } }`), "the rails start where the strip ends");
-  assert.match(s, /GUTTER_ADS_ON \? "min-\[1748px\]:hidden"/, "hidden by CSS from the rails' width");
+  assert.match(s, /GUTTER_ADS_ON \? "min-\[1680px\]:hidden"/, "hidden by CSS from the rails' width");
   assert.match(strip, /\(min-width: \$\{GUTTER_SHOWN\}px\)/);
   assert.match(strip, /loadRails\(\)/, "the rails' sealed picks, one request");
   assert.doesNotMatch(strip, /fetch\(/);
@@ -36,26 +36,6 @@ test("it shows only where the rails do not, is TCGplayer only, labelled, sponsor
   assert.doesNotMatch(strip, /amazon|ebay|\bfixed\b|sticky/i);
   assert.match(s, /if \(!INLINE_ADS_ON\) return PHONE_TCG_ON \? <PhoneTcgAds/);
   assert.match(code("src/components/GutterAds.tsx"), /loadRails\(\)\.then/, "the rails read the same shared request");
-});
-
-test("phones see the strip at the top, in the first screen, not below the content (owner, 2026-12-10)", async () => {
-  const { PHONE_TOP_ON, PHONE_TOP_H, topPage } = await import("../src/components/PhoneTopAd");
-  assert.equal(PHONE_TOP_ON, false, "the top banner ad is gone for good (owner, 2026-12-21)");
-  assert.equal(PHONE_TOP_H, 116);
-  assert.equal(topPage("/"), "home");
-  assert.equal(topPage("/card/some-box"), "card");
-  const { readFileSync } = await import("node:fs");
-  const s = readFileSync("src/components/PhoneTopAd.tsx", "utf8");
-  const top = s.slice(s.indexOf("export function PhoneTopAd"));
-  assert.match(top, /md:hidden/, "phones only");
-  assert.match(top, /height: PHONE_TOP_H/, "height reserved (CLS 0)");
-  assert.match(top, /loadRails\(\)/, "the rails' picks, one shared request");
-  assert.match(top, /-phone-tcg-top`/);
-  assert.match(top, />Ad</);
-  assert.doesNotMatch(top, /amazon|ebay|\bfixed\b|sticky/i);
-  assert.match(readFileSync("src/components/InlineAds.tsx", "utf8"), /PHONE_TOP_ON && !CORE_QUIET \? "max-md:hidden"/, "the lower strip leaves phones to the top one only while that is on");
-  const layout = readFileSync("src/app/layout.tsx", "utf8");
-  assert.ok(layout.indexOf("<PhoneTopAd />") > -1 && layout.indexOf("<PhoneTopAd />") < layout.indexOf("{children}"), "above the page");
 });
 
 test("a set's own page leads with that set's products and says so only when three or more are from it (owner, 2026-12-27)", async () => {
@@ -70,10 +50,45 @@ test("a set's own page leads with that set's products and says so only when thre
   assert.deepEqual(aboutTiles([t(1, 1)]).map((x) => x.id), [1]);
 });
 
-test("it hides only where another TCGplayer block really shows: with the rails and the top strip off, every width has it (2026-12-27)", async () => {
-  const { phoneTcgHide } = await import("../src/components/InlineAds");
+// 30 Dec 2026 (owner: "Why are the TCGPlayer ads listings at the bottom of every page. They should be higher up or on the sides").
+test("the strip leads the page: under the title below the rails' width, compact, its own placement, height reserved", async () => {
+  const { TITLE_ADS_ON, TITLE_ADS_H, titleAdsHide, topPage } = await import("../src/components/TitleAds");
   const { GUTTER_ADS_ON } = await import("../src/components/GutterAds");
-  assert.equal(Boolean(GUTTER_ADS_ON), false);
-  assert.equal(phoneTcgHide(), "");
+  const { phoneTcgHide } = await import("../src/components/InlineAds");
+  const { ADS_ON } = await import("../src/lib/traffic-gate");
+  assert.equal(TITLE_ADS_ON, ADS_ON);
+  assert.equal(GUTTER_ADS_ON, ADS_ON);
+  assert.equal(TITLE_ADS_H, 162);
+  assert.equal(titleAdsHide(), GUTTER_ADS_ON ? `min-[${GUTTER_SHOWN}px]:hidden` : "", "hands over to the rails at exactly their width");
+  assert.equal(phoneTcgHide(), titleAdsHide());
+  assert.equal(topPage("/"), "home");
+  assert.equal(topPage("/card/some-box"), "card");
+  const s = code("src/components/TitleAds.tsx");
+  assert.match(s, new RegExp(`"min-\\[${GUTTER_SHOWN}px\\]:hidden"`), "a literal Tailwind can read");
+  assert.equal(s.match(/height: TITLE_ADS_H/g)?.length, 2, "the same height before and after it draws (CLS 0)");
+  assert.match(s, /-phone-tcg-top`/);
+  assert.match(s, />Ad</);
+  assert.match(s, /rel="sponsored nofollow noopener"/);
+  assert.match(s, /CORE_QUIET/);
+  assert.doesNotMatch(s, /amazon|ebay|\bfixed\b|sticky/i);
 });
 
+test("every list, set, guide and tool page has the strip once, under its title, and no second block below its content", () => {
+  const found = fs.readdirSync("src/app", { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".tsx") && code(`src/app/${f}`).includes("<TitleAds"));
+  assert.ok(found.length >= 15, `${found.length} pages`);
+  for (const f of found) {
+    const t = code(`src/app/${f}`);
+    assert.equal(t.match(/<TitleAds/g)?.length, 1, f);
+    const h1 = t.search(/<h1/);
+    assert.ok(h1 === -1 || h1 < t.indexOf("<TitleAds"), `${f}: under the title`);
+    assert.doesNotMatch(t, /<InlineAds /, `${f}: one block`);
+  }
+  for (const f of ["src/app/page.tsx", "src/app/card/[slug]/page.tsx"]) assert.doesNotMatch(code(f), /<TitleAds/, `${f} has its own places`);
+  assert.doesNotMatch(code("src/app/layout.tsx"), /PhoneTopAd|<TitleAds/, "never above a title (owner, 2026-12-21)");
+});
+
+test("the rails start under a home page's hero and shop ads, and never follow the scroll", () => {
+  assert.match(code("src/components/GutterAds.tsx"), /useRailTop\(wide, /);
+  assert.match(code("src/lib/use-rail-top.ts"), /\.had-hero, \.had-browse/);
+  assert.doesNotMatch(code("src/lib/use-rail-top.ts"), /"scroll"/);
+});

@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { fitDescription } from "@/lib/seo-title";
 import type { Metadata } from "next";
 import { BlogThumb } from "@/components/BlogThumb";
@@ -40,6 +41,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
       <Breadcrumbs items={[{ name: "Guides", href: "/blog" }, { name: p.title }]} />
       <p className="eyebrow tabular">{p.updated ? `Updated ${p.updated}` : p.date}</p>
       <h1 className="pp-title mt-2 font-display font-black">{p.title}</h1>
+      <TitleAds />
       <ShareButton path={`/blog/${p.slug}`} name={p.title} medium="guide" text={`${p.title}, on ${SITE.name}`} className="mt-3" />
       <p className="mt-4 max-w-[68ch] text-lg leading-8 text-muted">{p.description}</p>
       {(p.image || blogPhotoUrls(p.slug).length > 0) && (

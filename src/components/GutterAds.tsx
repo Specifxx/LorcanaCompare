@@ -10,20 +10,22 @@ import { ADS_ON } from "@/lib/traffic-gate";
 //     own text colour. Labelled "Ad" in tiny print, rel sponsored, tagged gutter-tcg. TCGplayer only, never Amazon or eBay.
 //   • Static: nothing animates, opens or covers anything.
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { goHref } from "@/lib/affiliate";
 import type { AdTile } from "@/lib/card-ads";
 import type { AdPayload } from "@/lib/ad-pick";
 import { money } from "@/lib/format";
 import { tcgAdPrice, TCG_USD_NOTE } from "@/lib/ad-price";
+import { useRailTop } from "@/lib/use-rail-top";
 import { useMarket } from "./ClientPrefs";
 
-/** The narrowest window the rails are mounted at (owner, 2026-12-06). Below about 1748px the empty space beside the page is under
- *  114px a side (the 15rem side menu and the 1280px page), and globals.css hides the rails there. */
+/** The narrowest window the rails are mounted at (owner, 2026-12-06). Below about 1680px the empty space beside the page is under
+ *  144px a side of the 1392px content, and globals.css hides the rails there. */
 export const GUTTER_MIN = 1440;
 /** The narrowest window the rails are actually DRAWN at: globals.css hides `.gutter-ads` up to GUTTER_SHOWN - 1 px (the space beside the
  *  page is too thin). The phone TCGplayer strip (InlineAds.tsx) shows below this width, so no window is left without a TCGplayer ad:
- *  from 1440 to 1747px neither showed (2026-12-09). tests/phone-tcg-ads.test.ts pins it to the stylesheet. */
-export const GUTTER_SHOWN = 1748;
+ *  from 1440 to 1679px neither showed (2026-12-09). tests/phone-tcg-ads.test.ts pins it to the stylesheet. */
+export const GUTTER_SHOWN = 1680;
 /** Tiles per side. */
 export const PER_SIDE = 5;
 
@@ -55,17 +57,18 @@ export function loadRails(): Promise<AdPayload | null> {
 }
 
 /** ON since 2026-12-06 (owner: side rails on the empty wide-screen sides of every TCG compare site). */
-// Side rails OFF (owner, 2026-12-21: "too much of us, repels people"; 6-20 Dec they earned A$128 tagged). Flip to true to restore.
-export const GUTTER_ADS_ON = (false) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
+// OFF 21 to 30 Dec 2026 ("too much of us, repels people"); ON again (owner, 2026-12-30: "Why are the TCGPlayer ads listings at the bottom of every
+// page. They should be higher up or on the sides"; "for pages like the homepage … put it on the sides").
+export const GUTTER_ADS_ON = (true) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 
 export function GutterAds() {
   if (!GUTTER_ADS_ON) return null;
   return <GutterAdsOn />;
 }
 
-function Rail({ side, tiles, price, note }: { side: "left" | "right"; tiles: AdTile[]; price: (t: AdTile) => string; note?: string }) {
+function Rail({ side, tiles, price, note, top }: { side: "left" | "right"; tiles: AdTile[]; price: (t: AdTile) => string; note?: string; top: number }) {
   return (
-    <div data-ad className={`gutter-ads gutter-ads-${side}`}>
+    <div data-ad className={`gutter-ads gutter-ads-${side}`} style={top ? { top } : undefined}>
       <p className="gutter-ad-label" title={note}>Ad</p>
       <ul role="list" className="gutter-list">
         {tiles.map((t) => {
@@ -108,7 +111,8 @@ function GutterAdsOn() {
       live = false;
     };
   }, [wide]);
-  if (!wide || !data) return null;
+  const top = useRailTop(wide, usePathname() || "/");
+  if (!wide || !data || top === null) return null;
   const tiles: AdTile[] = data.ads.tcgplayer.filter((t) => t.image);
   const { left, right } = splitSides(tiles);
   if (left.length < 1 || right.length < 1) return null;
@@ -116,8 +120,8 @@ function GutterAdsOn() {
   const note = market === "US" ? undefined : TCG_USD_NOTE;
   return (
     <>
-      <Rail side="left" tiles={left} price={price} note={note} />
-      <Rail side="right" tiles={right} price={price} note={note} />
+      <Rail side="left" tiles={left} price={price} note={note} top={top} />
+      <Rail side="right" tiles={right} price={price} note={note} top={top} />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { fitDescription } from "@/lib/seo-title";
 import type { Metadata } from "next";
 import { BlogThumb } from "@/components/BlogThumb";
@@ -28,6 +29,7 @@ export default function Blog() {
           {posts().length} buying guides and price explainers, with today&apos;s prices in every one: booster box or singles, one box
           against another, pre-order prices, gifts, and where to buy.
         </p>
+        <TitleAds />
       </header>
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {posts().map((p) => (

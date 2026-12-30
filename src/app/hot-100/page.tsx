@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { fitDescription } from "@/lib/seo-title";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
@@ -75,6 +76,7 @@ export default function Hot100() {
           Products worth $3 or more; a chart is only as long as the week&apos;s real risers.
         </p>
         <ShareButton path="/hot-100" name={name} medium="movers" text={top ? `${name}: ${shortName(top.item.name)} is #1, up ${top.change.toFixed(1)}% this week` : `This week's ${SITE.gameShort} ${hotName(100)}`} className="mt-2" />
+        <TitleAds />
       </header>
       {n > 0 && (
         // "Shop the top risers" (boardroom, 2026-11-20): the week's top three with the cheapest price in the visitor's

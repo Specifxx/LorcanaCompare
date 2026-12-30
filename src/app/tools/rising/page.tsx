@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { fitDescription } from "@/lib/seo-title";
 import type { Metadata } from "next";
 import { SITE } from "@/site.config";
@@ -19,6 +20,7 @@ export default function Page() {
     <div>
       <h1 className="font-display text-3xl font-black">Rising {SITE.gameShort} cards</h1>
       <p className="mt-2 max-w-3xl text-muted">Up more than 2% this week and not down over the month, worth $2+. Ranked by the rise, how long it has lasted and how few stores still have the card in stock. Based on TCGplayer market prices recorded daily.</p>
+      <TitleAds />
       <ToolTable
         head={["Price", "7 days", "30 days", "In stock"]}
         rows={rows.map((r) => ({ p: r.p, cells: [money(r.cents), <span key="a" className="text-up">{pct(r.c7)}</span>, <span key="b" className={(r.c30 ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(r.c30)}</span>, `${r.inStock}/${r.listed}`] }))}

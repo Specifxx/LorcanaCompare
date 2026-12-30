@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 // TRAFFIC GATE (owner, 19 Dec 2026): ordinary ads only at consistently 100 visitors a day, pop-ups only at 200. Every ad or
 // pop-up switch in src/ must carry the gate (src/lib/traffic-gate.ts), and the build must read the daily file.
-const ADS = ["AD_BANNERS_ON", "DEAL_STRIP_ON", "DEAL_STRIP_PHONE_ON", "DOCK_ADS_ON", "GUTTER_ADS_ON", "INLINE_ADS_ON", "PHONE_DOCK_ADS_ON", "PHONE_DOCK_ON", "PHONE_TCG_ON", "PHONE_TOP_ON", "PROMO_CARD_ON", "RAIL_DOCK_ON", "SIDE_RAILS_ON", "SITE_BANNER_ON"];
+const ADS = ["AD_BANNERS_ON", "DEAL_STRIP_ON", "DEAL_STRIP_PHONE_ON", "DOCK_ADS_ON", "GUTTER_ADS_ON", "INLINE_ADS_ON", "PHONE_DOCK_ADS_ON", "PHONE_DOCK_ON", "PHONE_TCG_ON", "PHONE_TOP_ON", "TITLE_ADS_ON", "PROMO_CARD_ON", "RAIL_DOCK_ON", "SIDE_RAILS_ON", "SITE_BANNER_ON"];
 const POPUPS = ["CORNER_CARD_ON", "DEALS_POPUP_ON", "PROMO_POP_ON", "SITE_TAKEOVER_ON", "TAKEOVER_ON"];
 const files = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? files(join(d, f)) : /\.tsx?$/.test(f) ? [join(d, f)] : []));
 

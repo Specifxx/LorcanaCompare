@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { MoreRow } from "@/components/MoreRow";
 import { fitDescription } from "@/lib/seo-title";
 import { abs } from "@/lib/site";
@@ -8,7 +9,6 @@ import { notFound } from "next/navigation";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
 import { setById } from "@/lib/data";
-import { InlineAds } from "@/components/InlineAds";
 import { adSearch, cardAds } from "@/lib/card-ads";
 import { sealedHubs } from "@/lib/hubs";
 import { checkedDay, typeAnswer, typeFaq, typeNoun, typeRows } from "@/lib/type-list";
@@ -51,6 +51,7 @@ export default function SealedHub({ params }: { params: { type: string } }) {
         <PageFan srcs={items.map((p) => p.image)} />
         <h1 className="list-h1 font-display text-3xl font-black">{SITE.gameShort} {h.label.toLowerCase()}</h1>
         <p data-answer="" className="mt-2 max-w-3xl text-muted">{typeAnswer(h, rows, day)}</p>
+        <TitleAds />
       </header>
       <section>
         <h2 className="sr-only">Other sealed products</h2>
@@ -65,7 +66,6 @@ export default function SealedHub({ params }: { params: { type: string } }) {
       {list}
       <TypeFaq hub={h} faq={typeFaq(h, rows, day)} />
       {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
-      <InlineAds page="sealed-type" />
     </div>
   );
 }
