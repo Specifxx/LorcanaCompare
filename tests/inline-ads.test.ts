@@ -58,7 +58,8 @@ test("the side rails (owner, 2026-12-06): either side of the page, wide windows 
   assert.match(g, /matchMedia\(`\(min-width: \$\{GUTTER_MIN\}px\)`\)/);
   assert.match(g, /data-ad /);
   assert.match(g, /"gutter-tcg"/);
-  assert.doesNotMatch(g, /source: "(ebay|amazon)"/, "TCGplayer only");
+  assert.match(g, /"gutter-ebay"/);
+  assert.doesNotMatch(g, /source: "amazon"/, "never Amazon");
   const css = read("src/app/globals.css");
   assert.match(css, /\.gutter-ads-right \{ right: calc\(\(var\(--f\) - var\(--gw\)\) \/ 2\)/, "centred in the empty space right of the page, never over it");
   assert.match(css, /\.gutter-ads-left \{ left: calc\(\(var\(--f\) - var\(--gw\)\) \/ 2\)/, "centred in the empty space left of the page, never over it");

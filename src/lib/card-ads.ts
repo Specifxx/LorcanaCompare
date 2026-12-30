@@ -17,6 +17,7 @@ import type { Market, Offer, Product, SetInfo } from "./site-types";
 import { products, refCents, sets, summaryOf } from "./data";
 import { imageAt } from "./image";
 import { shortName } from "./names";
+import { heldEbay, type HeldEbay } from "./ebay-turn";
 import { HOME_DEMAND, productFacts } from "./home-demand";
 import { CLICK_WEIGHT, demandOf, rankItems } from "./home-rank";
 import { orderSealed } from "./sealed-rank";
@@ -35,6 +36,8 @@ export interface AdTile {
   ref: number | null;
   /** A sealed product's type ("Case", "Booster Box"…), so the takeover can put cases first (lib/sealed-tier.ts). */
   type?: string | null;
+  /** The same product on eBay, for eBay's turn in the side rails and the strip under the title (lib/ebay-turn.ts). */
+  eb?: HeldEbay;
 }
 
 export interface CardAds {
@@ -113,7 +116,7 @@ export function selectCardAds(rows: AdRow[], scope: AdScope = {}): CardAds {
   const tcgplayer = pool
     .filter((r) => r.tcgplayer && (r.ref ?? 0) >= 100)
     .slice(0, limit)
-    .map((r) => tile(r.p, { ...r.tcgplayer!, cents: r.ref ?? r.tcgplayer!.cents }, r.ref));
+    .map((r) => ({ ...tile(r.p, { ...r.tcgplayer!, cents: r.ref ?? r.tcgplayer!.cents }, r.ref), eb: heldEbay(r.ebay) }));
   const amazon = scope.amazon
     ? pool
         .filter((r) => r.asin && amazonItemUrl(r.asin, "US"))
@@ -219,7 +222,7 @@ export function sealedRailAds(limit = 10): CardAds {
     // rest only to fill. Replaces strict popularity (2026-12-08) on the rails only; the takeover keeps its own order.
     (x) => ({ set: String(x.r.p.setId), type: `${x.r.p.sealedType ?? ""} ${x.r.p.name}`, pop: x.p, live: true }),
     { limit: 60, min: 60 },
-  ).map(({ r }) => tile(r.p, { ...r.tcgplayer!, cents: r.ref ?? r.tcgplayer!.cents }, r.ref));
+  ).map(({ r }) => ({ ...tile(r.p, { ...r.tcgplayer!, cents: r.ref ?? r.tcgplayer!.cents }, r.ref), eb: heldEbay(r.ebay) }));
   return { ebay: {}, tcgplayer: railMemo.slice(0, limit) };
 }
 

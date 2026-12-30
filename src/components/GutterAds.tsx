@@ -1,22 +1,22 @@
 "use client";
 import { ADS_ON } from "@/lib/traffic-gate";
 // The side rails (owner, 2026-12-06: "two TCGplayer tiles on the left and two on the right of the page, in the empty side space, blending
-// into the background, with the Ad label in extremely small fine print"). Two TCGplayer tiles on the left and two on the right of a wide
-// window, from the same CDN-held picks the banner and the dock read (one request a page view, shared).
+// into the background, with the Ad label in extremely small fine print"). eBay on the left and TCGplayer on the right of
+// a wide window (owner, 2026-12-30: "get more eBay ads more attention"), from the same CDN-held picks the banner and the dock read (one request a page view, shared).
 //
 //   • Only where it fits: from GUTTER_MIN px wide, in the empty space either side of the page (globals.css `.gutter-ads`), never over
 //     the page, the side menu or the footer. Absolutely placed inside <main>, so nothing moves when it mounts (CLS 0).
 //   • Browser only: nothing in the server HTML (no SEO change). No card, no border, no background, no pop-up: the tiles take the page's
-//     own text colour. Labelled "Ad" in tiny print, rel sponsored, tagged gutter-tcg. TCGplayer only, never Amazon or eBay.
+//     own text colour. Labelled "Ad" in tiny print, rel sponsored, tagged gutter-ebay and gutter-tcg. Never Amazon.
 //   • Static: nothing animates, opens or covers anything.
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { goHref } from "@/lib/affiliate";
-import type { AdTile } from "@/lib/card-ads";
 import type { AdPayload } from "@/lib/ad-pick";
-import { money } from "@/lib/format";
 import { tcgAdPrice, TCG_USD_NOTE } from "@/lib/ad-price";
+import { dealPairs } from "@/lib/ebay-turn";
 import { useRailTop } from "@/lib/use-rail-top";
+import { ebayTurnLink } from "./ebay-turn-link";
 import { useMarket } from "./ClientPrefs";
 
 /** The narrowest window the rails are mounted at (owner, 2026-12-06). Below about 1680px the empty space beside the page is under
@@ -66,26 +66,26 @@ export function GutterAds() {
   return <GutterAdsOn />;
 }
 
-function Rail({ side, tiles, price, note, top }: { side: "left" | "right"; tiles: AdTile[]; price: (t: AdTile) => string; note?: string; top: number }) {
+type RailTile = { id: number; href: string; image: string; name: string; price: string | null };
+
+function Rail({ side, shop, tiles, note, top }: { side: "left" | "right"; shop: "eBay" | "TCGplayer"; tiles: RailTile[]; note?: string; top: number }) {
   return (
-    <div data-ad className={`gutter-ads gutter-ads-${side}`} style={top ? { top } : undefined}>
-      <p className="gutter-ad-label" title={note}>Ad</p>
+    <div className={`gutter-ads gutter-ads-${side}`} data-ad style={top ? { top } : undefined}>
+      <p className="gutter-ad-label" title={note}>Ad · {shop}</p>
       <ul role="list" className="gutter-list">
-        {tiles.map((t) => {
-          const p = price(t);
-          return (
-            <li key={t.id}>
-              <a href={goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, "gutter-tcg")} rel="sponsored nofollow noopener" target="_blank" className="group block" aria-label={`${t.name}, ${p}, on TCGplayer (sponsored)`}>
-                <span className="relative block aspect-[3/4] w-full overflow-hidden rounded-md">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={t.image!} alt={t.name} width={160} height={213} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain opacity-90 transition-opacity group-hover:opacity-100" />
-                </span>
-                <span className="mt-1 line-clamp-1 block text-[11px] leading-4 opacity-70">{t.name}</span>
-                <span className="block text-xs font-semibold tabular-nums opacity-80">{p}</span>
-              </a>
-            </li>
-          );
-        })}
+        {tiles.map((t) => (
+          <li key={t.id}>
+            <a href={t.href} rel="sponsored nofollow noopener" target="_blank" className="group block" aria-label={`${t.name}${t.price ? `, ${t.price}` : ""}, on ${shop} (sponsored)`}>
+              <span className="relative block aspect-[3/4] w-full overflow-hidden rounded-md">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={t.image} alt={t.name} width={160} height={213} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain opacity-90 transition-opacity group-hover:opacity-100" />
+              </span>
+              <span className="mt-1 line-clamp-1 block text-[11px] leading-4 opacity-70">{t.name}</span>
+              {t.price && <span className="block text-xs font-semibold tabular-nums opacity-80">{t.price}</span>}
+              {shop === "eBay" && <span className="mt-1 block rounded bg-[#0064d2] py-0.5 text-center text-[10px] font-bold leading-4 text-white">View on eBay</span>}
+            </a>
+          </li>
+        ))}
       </ul>
     </div>
   );
@@ -113,15 +113,16 @@ function GutterAdsOn() {
   }, [wide]);
   const top = useRailTop(wide, usePathname() || "/");
   if (!wide || !data || top === null) return null;
-  const tiles: AdTile[] = data.ads.tcgplayer.filter((t) => t.image);
-  const { left, right } = splitSides(tiles);
+  // The products are dealt between the two, so none shows twice: eBay takes the left rail, TCGplayer the right.
+  const now = Date.now();
+  const { left, right } = splitSides(dealPairs(data.ads.tcgplayer.filter((t) => t.image).slice(0, PER_SIDE * 2), market, now));
   if (left.length < 1 || right.length < 1) return null;
-  const price = (t: AdTile) => tcgAdPrice(t.cents, market);
-  const note = market === "US" ? undefined : TCG_USD_NOTE;
+  const ebay = left.map((t): RailTile => ({ id: t.id, image: t.image!, name: t.name, ...ebayTurnLink(t, market, now, "gutter-ebay") }));
+  const tcg = right.map((t): RailTile => ({ id: t.id, image: t.image!, name: t.name, price: tcgAdPrice(t.cents, market), href: goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, "gutter-tcg") }));
   return (
     <>
-      <Rail side="left" tiles={left} price={price} note={note} top={top} />
-      <Rail side="right" tiles={right} price={price} note={note} top={top} />
+      <Rail side="left" shop="eBay" tiles={ebay} top={top} />
+      <Rail side="right" shop="TCGplayer" tiles={tcg} note={market === "US" ? undefined : TCG_USD_NOTE} top={top} />
     </>
   );
 }
