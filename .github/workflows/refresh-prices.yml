@@ -88,6 +88,12 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: npx tsx scripts/gold.ts
+      # The card gallery of the set about to come out (lib/launches.ts, 2026-12-30): TCGplayer's list, from TCGCSV's daily copy. Never fatal: a
+      # failed read keeps yesterday's file.
+      - name: Launch card gallery
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: npx tsx scripts/launch-cards.ts
       - name: Commit data (each day's commit is the daily release)
         run: |
           set -euo pipefail

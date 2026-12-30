@@ -6,6 +6,7 @@ export const post: Post = {
   description:
     "Lorcana Set 15 Into the Inkdark: the expected February 2027 release date, what Collector Boosters and the 23-copy Illustrious rarity are, and where to pre-order cheapest.",
   date: "2026-10-25",
+  updated: "2026-12-30",
   image: { src: "/blog/into-the-inkdark-release-date-collector-boosters.jpg", alt: "Into the Inkdark release and Collector Boosters" },
   keywords: ["into the inkdark release date", "lorcana collector booster", "illustrious lorcana", "lorcana set 15", "serialized lorcana", "into the inkdark pre order"],
   html: `
@@ -18,7 +19,7 @@ export const post: Post = {
 <p>Collector Boosters are a premium pack sold in 12-pack displays. Every card in a Collector Booster is a premium foil — 12 per pack — rather than the one foil of a standard booster. Standard booster boxes, Illumineer's Troves and starter decks still exist alongside them.</p>
 
 <h2>What are Illustrious cards?</h2>
-<p>Illustrious is a new rarity found only in Collector Boosters. Each Illustrious card is <b>serialized: only 23 numbered copies exist worldwide</b>. The first one revealed was an Illustrious Evil Queen. Serialized cards have split the community — collectors love the chase, players worry about an "arms race" — but in other games that print serialized cards, such as Magic: The Gathering, they have quickly become among the most valuable cards in their sets.</p>
+<p>Illustrious is a new rarity found only in Collector Boosters. Each Illustrious card is <b>serialized: only 23 numbered copies exist worldwide</b>. The first one revealed was an Illustrious Evil Queen. Every card shown or leaked so far is on the <a href="/blog/into-the-inkdark-card-list-leaks">Into the Inkdark card list</a>. Serialized cards have split the community — collectors love the chase, players worry about an "arms race" — but in other games that print serialized cards, such as Magic: The Gathering, they have quickly become among the most valuable cards in their sets.</p>
 
 <h2>Into the Inkdark pre-order prices</h2>
 <p>Which product to pick is in <a href="/blog/into-the-inkdark-pre-order-prices">Into the Inkdark pre-order prices: booster box, Collector display or Trove?</a> Pre-sale listings and every store taking pre-orders are on our <a href="/preorders">pre-order tracker</a>, updated daily. Pre-release prices on TCGplayer start as placeholders, so we show a TCGplayer price only once it has a real market price.</p>

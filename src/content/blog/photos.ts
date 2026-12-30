@@ -3,6 +3,7 @@
 // from the catalogue. EVERY post needs photos (owner, 2026-12-18: "all the guides we output have an image thumbnail of an actual
 // product or card"); tests/blog-photos.test.ts fails a post without. The first photo is also the post's link preview (og:image).
 export const BLOG_PHOTOS: Record<string, number[]> = {
+  "into-the-inkdark-card-list-leaks": [723336, 723333],
   "lorcana-booster-boxes-ranked-by-price": [531521, 578093, 706239],
   "attack-of-the-vine-booster-box-price": [690384, 690385, 690386],
   "lorcana-black-friday-2026": [706239, 723343, 722591],
