@@ -18,6 +18,7 @@ import "@/components/site-reviews/site-reviews.css";
 import "@/content/site.css";
 // The home page's ads (components/HomeAdsKit.tsx).
 import "@/components/home-ads.css";
+import "@/components/plans/day-bar.css";
 import { SITE } from "@/site.config";
 import { ensureLiveData } from "@/lib/live-data";
 import { BottomNav } from "@/components/BottomNav";

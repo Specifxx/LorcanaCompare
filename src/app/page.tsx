@@ -1,3 +1,4 @@
+import { DayBar } from "@/components/plans/DayBar";
 import { heroTries, HomeStory } from "@/components/home/HomeStory";
 import { SearchTries } from "@/components/home/SearchTries";
 import Link from "@/components/Link";
@@ -179,6 +180,8 @@ export default function Home() {
       {/* Multi-game sites (SITE.lines): one tile per game, straight under the hero. */}
       <GameTiles />
 
+      {/* A free day of Premium for coming back (owner, 2026-12-30; components/plans/DayBar.tsx): one slim row, as tall in every state. */}
+      <DayBar place="home" className="pl-daily-home" />
       {/* One section of moving prices in place of the sealed shelf, the Premium look and the day's deals (owner, 2026-12-28: "have all of
           that inside the see what's moving before you buy"). */}
       <HomeMoving />
