@@ -7,6 +7,7 @@
 import { isPreorder } from "@/lib/preorders";
 import { productOffers } from "@/lib/stock-words";
 import { shippedOffers } from "@/lib/store-shipping";
+import { caseBuyFor } from "@/lib/case-buy";
 import { NextResponse } from "next/server";
 import { historyOf, meta, priceOf, productBySlug, setById, storeLowsOf, historyThrough } from "@/lib/data";
 import { windowPoints } from "@/lib/history-access";
@@ -35,6 +36,8 @@ export function GET(_req: Request, { params }: { params: { slug: string } }) {
   return NextResponse.json(
     {
       id: p.id,
+      // Its set's sealed case, advertised above the rows (owner, 2026-12-31; components/CaseBuy.tsx).
+      kase: caseBuyFor(p),
       // Store rows carry their measured shipping (lib/store-shipping.ts), as on the card page; before release every row is a pre-order (lib/stock-words.ts).
       ...shippedOffers(productOffers(priceOf(p.id).offers, !!set && isPreorder(set))),
       fx: meta()?.fx ?? { USD: 1 },

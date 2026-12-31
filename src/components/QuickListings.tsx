@@ -11,6 +11,7 @@ import { priceRows, totalCents } from "@/lib/price-rows";
 import { quickEbayTiles, quickTcgTiles } from "@/lib/quick-listings";
 import { useShipMode } from "@/lib/ship-mode";
 import type { Market, Offer } from "@/lib/site-types";
+import { CaseTag } from "./CaseTag";
 import { useMarket } from "./ClientPrefs";
 
 const REL = "sponsored nofollow noopener";
@@ -46,6 +47,7 @@ export function QuickEbayListings({ ads, query, productId, page = false, classNa
               <a href={goHref({ url: t.url, source: "ebay", market: on }, t.id, tag)} rel={REL} target="_blank" title={`${t.name} · ${price}`} className="flex h-full flex-col rounded-lg border border-line bg-surface p-2 transition-colors hover:border-[#0064d2]/60">
                 <span className="relative block h-24 w-full overflow-hidden rounded bg-white lg:h-28">
                   <img src={t.image!} alt={t.name} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain p-1" />
+                  <CaseTag name={t.name} />
                 </span>
                 <span className="mt-1.5 line-clamp-2 h-8 text-xs leading-4 text-muted">{t.name}</span>
                 <span className="mt-0.5 whitespace-nowrap text-sm font-extrabold tabular-nums text-ink">{price}</span>
@@ -84,8 +86,9 @@ export function QuickTcgListings({ ads, searchUrl, page = false, className = "" 
           return (
             <li key={t.id} className="w-56 shrink-0 lg:w-full">
               <a href={goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, tag)} rel={REL} target="_blank" title={`${t.name} · ${price}`} className="flex h-full items-center gap-2.5 rounded-lg border border-line bg-surface p-1.5 pr-2.5 transition-colors hover:border-[#1f6fe5]/60">
-                <span className="block h-12 w-12 shrink-0 overflow-hidden rounded bg-white">
+                <span className="relative block h-12 w-12 shrink-0 overflow-hidden rounded bg-white">
                   <img src={t.image!} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-contain p-0.5" />
+                  <CaseTag name={t.name} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-2 text-xs leading-4 text-muted">{t.name}</span>

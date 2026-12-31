@@ -9,6 +9,7 @@ import { track } from "@vercel/analytics";
 import { NoPopupsForPremium } from "@/components/premium/NoPopupsForPremium";
 import { tcgAdPrice } from "@/lib/ad-price";
 import { ebaySearchUrl, goHref } from "@/lib/affiliate";
+import { casesFirst } from "@/lib/case-first";
 import { money } from "@/lib/format";
 import { ebayMarketOf, liveListings } from "@/lib/home-ad-pick";
 import { loadHomeAds } from "@/lib/home-ads-load";
@@ -33,9 +34,11 @@ function Suggested() {
       claim={() => claimPrompt("suggest")}
       load={async () => {
         const d = await loadHomeAds();
-        const sealed = suggestOrder(withoutThisPage(d?.tcg ?? [], path), s.seen);
+        // Cases first, a box between each (owner, 2026-12-31; lib/case-first.ts), the sets this visitor opened leading both.
+        const lead = <T extends { name: string; cents: number }>(o: { personal: boolean; items: T[] }) => ({ ...o, items: casesFirst(o.items, (t) => t.name, (t) => t.cents) });
+        const sealed = lead(suggestOrder(withoutThisPage(d?.tcg ?? [], path), s.seen));
         const live = liveListings(d, market);
-        const mine = suggestOrder(withoutThisPage(live.tiles, path), s.seen);
+        const mine = lead(suggestOrder(withoutThisPage(live.tiles, path), s.seen));
         const on = ebayMarketOf(market);
         const tcg = sealed.items.map((t) => ({ key: t.slug, href: goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, "tcg-suggest"), image: t.image, name: t.name, price: tcgAdPrice(t.cents, market) as string | null }));
         // eBay starts one further on, so the pair in view is never the same box twice.

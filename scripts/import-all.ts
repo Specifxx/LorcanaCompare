@@ -317,7 +317,7 @@ async function main() {
       const band = ebayBandFor(p.id, market);
       const delivered = e.offer.cents + (e.offer.shippingCents ?? 0);
       if (delivered < band.min || delivered > band.max) continue;
-      offers.push({ ...e.offer, market, ...(stale ? { inStock: false, stale: true, checkedAt: e.at } : {}) });
+      offers.push({ ...e.offer, market, checkedAt: e.at, ...(stale ? { inStock: false, stale: true } : {}) });
     }
     const tcgLow = Object.values(t).map((x) => x.low).filter((x): x is number => x != null);
     const tcgCents = tcgplayerOfferCents(tcgLow, ref);

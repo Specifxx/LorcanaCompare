@@ -20,6 +20,8 @@ import { closeQuickViewUrl, onQuickViewHistory, openQuickViewUrl } from "@/lib/q
 
 import type { FetchRows } from "@/lib/fetchtcg";
 import type { CardAds } from "@/lib/card-ads";
+import type { CaseBuyData } from "@/lib/case-buy";
+import { CaseBuy } from "./CaseBuy";
 import { SITE } from "@/site.config";
 import { QuickCheapest, QuickEbayListings, QuickTcgListings } from "./QuickListings";
 interface Head {
@@ -30,6 +32,8 @@ interface Head {
 }
 interface Data {
   id: number;
+  /** Its set\'s sealed case (lib/case-buy.ts); absent in a response the CDN kept from before. */
+  kase?: CaseBuyData | null;
   offers: Offer[];
   /** where measured shipping was quoted to (absent in a response the CDN kept from before) */
   shipTo?: Partial<Record<Market, string[]>>;
@@ -219,6 +223,7 @@ export function QuickView() {
               ) : data ? (
                 <>
                   {/* eBay, TCGplayer and Amazon are ordinary rows at the top of the price table (owner, 2026-12-05). */}
+                  {data.kase && <CaseBuy data={data.kase} page="quickview" className="mb-3" />}
                   <PriceTable offers={data.offers} shipTo={data.shipTo} fx={data.fx} productId={data.id} page="quickview" maxRows={10} amazon={data.amazon} tableId={null} fetchTcg={data.fetchTcg ?? null} image={data.img} cartTitle={data.name} checkedAt={data.checkedAt ?? null} />
                   <p className="mt-2 text-xs leading-snug text-muted">Affiliate links: {SITE.name} may earn a commission from eBay and TCGplayer purchases, at no cost to you.</p>
                 </>

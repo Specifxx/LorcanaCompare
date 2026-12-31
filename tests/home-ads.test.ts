@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { HERO_CARDS } from "../src/content/hero-cards";
-import { boxToShow, casesLast, heroPair, liveListings, takeTurns, type HomeAdData, type HomeTile } from "../src/lib/home-ad-pick";
+import { boxToShow, caseTiles, heroPair, liveListings, takeTurns, type HomeAdData, type HomeTile } from "../src/lib/home-ad-pick";
 import { homeAdsPool } from "../src/lib/home-ad-tiles";
 import { heroRain, RAIN } from "../src/lib/hero-hand";
 import type { HeroItem } from "../src/lib/sealed-hero";
@@ -50,11 +50,13 @@ test("the products are the site's own: a photo, a price above nothing, and eBay 
   assert.doesNotMatch(read("src/app/api/home-ads/route.ts") + read("src/lib/home-ad-tiles.ts"), /api\.ebay\.com|fetch\(/);
 });
 
-test("a box most people would buy leads, never the same one twice, cases last", () => {
+test("a box most people would buy leads, never the same one twice, cases first (owner, 2026-12-31)", () => {
   const rows = [tile(1, "Set A Booster Box Case", 60000), tile(2, "Set A Booster Box", 12000), tile(3, "Set B Booster Pack", 600)];
   assert.equal(boxToShow(rows)?.id, 2);
-  assert.deepEqual(casesLast(rows).map((r) => r.id), [2, 3, 1]);
-  assert.deepEqual([heroPair(rows, []).ebay?.id === 2, heroPair(rows, []).ebayLive], [false, false]);
+  assert.deepEqual(caseTiles(rows).map((r) => r.id), [1, 2, 3]);
+  // The hero: one case and one box, the case on eBay where we hold a live listing of one.
+  assert.deepEqual([heroPair(rows, []).tcg?.id, heroPair(rows, []).ebay?.id, heroPair(rows, []).ebayLive], [1, 2, false]);
+  assert.deepEqual([heroPair(rows, [rows[2], rows[0]]).tcg?.id, heroPair(rows, [rows[2], rows[0]]).ebay?.id, heroPair(rows, [rows[2], rows[0]]).ebayLive], [2, 1, true]);
   assert.deepEqual(takeTurns([1, 2, 3], [9]), [1, 9, 2, 3]);
   const d = { ebay: { US: rows, UK: rows.slice(0, 1) } } as unknown as HomeAdData;
   assert.equal(liveListings(d, "UK").market, "US", "too few on the visitor's own eBay");

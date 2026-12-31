@@ -7,7 +7,7 @@ import { tcgAdPrice } from "@/lib/ad-price";
 import { ebaySearchUrl, goHref } from "@/lib/affiliate";
 import { CORE_QUIET } from "@/lib/core-quiet";
 import { money } from "@/lib/format";
-import { casesLast, ebayMarketOf, heroPair, liveListings, LIVE_MIN, takeTurns, type HomeAdData, type HomeTile } from "@/lib/home-ad-pick";
+import { caseTiles, ebayMarketOf, heroPair, liveListings, LIVE_MIN, takeTurns, type HomeAdData, type HomeTile } from "@/lib/home-ad-pick";
 import { loadHomeAds } from "@/lib/home-ads-load";
 import { BROWSE_MAX } from "@/lib/home-ads";
 import type { KitAdTile } from "@/lib/kits";
@@ -63,9 +63,9 @@ export function BrowseAds({ data }: { data: HomeAdData | null }) {
   const live = liveListings(d, market);
   const hero = heroPair(data.tcg, live.tiles);
   // The hero has the first one already.
-  const rest = casesLast(live.tiles.filter((t) => t.id !== hero.ebay?.id));
+  const rest = caseTiles(live.tiles.filter((t) => t.id !== hero.ebay?.id));
   const isLive = rest.length >= LIVE_MIN;
-  const boxes = isLive ? rest.map((t) => liveTile(t, live.market, market, "home-browse-ebay")) : casesLast(data.tcg.filter((t) => t.id !== hero.ebay?.id)).map((t) => searchTile(t, market, "home-browse-ebay"));
+  const boxes = isLive ? rest.map((t) => liveTile(t, live.market, market, "home-browse-ebay")) : caseTiles(data.tcg.filter((t) => t.id !== hero.ebay?.id)).map((t) => searchTile(t, market, "home-browse-ebay"));
   const kits = data.kits.map((k) => kitTile(k, data.kitWord, market));
   const all = ebayMarketOf(market);
   return (
@@ -76,7 +76,7 @@ export function BrowseAds({ data }: { data: HomeAdData | null }) {
         sub: market === "US" ? "Market prices today" : "Prices in US$",
         cta: "Shop TCGplayer",
         href: goHref({ url: data.tcgUrl, source: "tcgplayer", market: "US" }, undefined, "home-browse-tcg"),
-        tiles: casesLast(data.tcg.filter((t) => t.id !== hero.tcg?.id)).slice(0, BROWSE_MAX).map((t) => tcgTile(t, market, "home-browse-tcg")),
+        tiles: caseTiles(data.tcg.filter((t) => t.id !== hero.tcg?.id)).slice(0, BROWSE_MAX).map((t) => tcgTile(t, market, "home-browse-tcg")),
       }}
       ebay={{
         title: isLive ? `Live ${game} listings on eBay` : `${game} on eBay`,
