@@ -1,6 +1,7 @@
 import { storeDealsIn } from "@/lib/data";
 import { readGold } from "@/lib/gold-file";
 import { BOARDS_MIN, movingBoards, type MovingBoard } from "@/lib/home-moving";
+import { movingCases } from "@/lib/moving-cases";
 import { MARKETS, type Market } from "@/lib/site-types";
 import { MovingBoards } from "./MovingBoards";
 
@@ -15,7 +16,7 @@ const DEALS = 12;
 export function HomeMoving({ className }: { className?: string }) {
   const byMarket: Partial<Record<Market, MovingBoard[]>> = {};
   for (const m of MARKETS) {
-    const boards = movingBoards(m, readGold(m), storeDealsIn(m, DEALS));
+    const boards = movingBoards(m, readGold(m), storeDealsIn(m, DEALS), movingCases(m));
     if (boards.length >= BOARDS_MIN) byMarket[m] = boards;
   }
   if (!byMarket.US) return null;

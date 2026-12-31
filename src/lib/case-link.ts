@@ -9,11 +9,14 @@ import type { Product } from "@/lib/site-types";
 type Item = Pick<Product, "id" | "name" | "slug" | "kind" | "sealedType" | "setId">;
 
 const norm = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
+/** The same words with "case" before a closing edition tag both titles carry: "everfest booster box [1st edition]" -> "everfest booster box case [1st edition]". */
+const taggedCase = (n: string) => n.replace(/ (\[[^\]]+\])$/, " case $1");
 
 /** The one case of `unit` among `inSet` (the same set's products) that `buyable` accepts, or null when none or two fit. */
 export function caseFor<T extends Item>(unit: T, inSet: readonly T[], buyable: (id: number) => boolean): T | null {
   if (unit.kind !== "sealed" || !unit.sealedType || unit.sealedType === "Case" || /\bcase\b/i.test(unit.name)) return null;
-  const want = `${norm(unit.name)} case`;
-  const hits = inSet.filter((p) => p.id !== unit.id && p.setId === unit.setId && p.kind === "sealed" && p.sealedType === "Case" && norm(p.name) === want);
+  const n = norm(unit.name);
+  const want = [`${n} case`, taggedCase(n)];
+  const hits = inSet.filter((p) => p.id !== unit.id && p.setId === unit.setId && p.kind === "sealed" && p.sealedType === "Case" && want.includes(norm(p.name)));
   return hits.length === 1 && buyable(hits[0].id) ? hits[0] : null;
 }

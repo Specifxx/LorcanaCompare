@@ -8,7 +8,7 @@ import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
-import { setById } from "@/lib/data";
+import { setById, summaryOf } from "@/lib/data";
 import { adSearch, cardAds } from "@/lib/card-ads";
 import { sealedHubs } from "@/lib/hubs";
 import { checkedDay, typeAnswer, typeFaq, typeNoun, typeRows } from "@/lib/type-list";
@@ -18,6 +18,10 @@ import { PageFan } from "@/components/list/PageFan";
 import { TypeArt } from "@/components/list/TypeArt";
 import { TileGrid } from "@/components/ProductTile";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { SealedQuickBuy } from "@/components/SealedQuickBuy";
+import { ebayButtonOf, popularCases } from "@/lib/case-list";
+import { shortName } from "@/lib/names";
+import { imageAt } from "@/lib/image";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
 
@@ -62,6 +66,8 @@ export default function SealedHub({ params }: { params: { type: string } }) {
           </ul>
         </MoreRow>
       </section>
+      {/* The big ticket cases with their buy buttons before the list (owner, 2026-12-31). */}
+      {h.slug === "case" && <SealedQuickBuy title="Popular cases to buy today" from="big_cases" items={popularCases(8).map((p) => ({ id: p.id, slug: p.slug, name: shortName(p.name), image: imageAt(p.image, "200w"), best: summaryOf(p.id).best, stores: summaryOf(p.id).listedSources, ebay: ebayButtonOf(p) }))} />}
       <TileGrid items={items} controls={`sealed-${h.slug}`} />
       {list}
       <TypeFaq hub={h} faq={typeFaq(h, rows, day)} />

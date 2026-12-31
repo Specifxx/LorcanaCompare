@@ -1,5 +1,5 @@
 // "See what's moving before you buy" (owner, 2026-12-28; components/home/HomeMoving.tsx): the home page's one section of moving prices, up to
-// five boards of real products. Pure: the page hands in the market's prepared Gold file and its store deals, and nothing here reads or
+// six boards of real products. Pure: the page hands in the market's prepared Gold file and its store deals, and nothing here reads or
 // computes a price. A visitor without a plan reads the first two rows of each Gold tool, as in the Premium block this replaced; savings and
 // price drops are free pages and stay free. A board with too few real products is not drawn, and never filled up with anything else.
 import type { StoreDeal } from "./data";
@@ -16,7 +16,7 @@ export const MOVING_MIN = 3;
 /** With fewer boards than this a market shows the US ones, named as such; with fewer there too there is no section. */
 export const BOARDS_MIN = 2;
 
-export type MovingId = "movers" | "vanishing-stock" | "price-gaps" | "savings" | "price-drops";
+export type MovingId = "cases" | "movers" | "vanishing-stock" | "price-gaps" | "savings" | "price-drops";
 export interface MovingRow {
   href: string;
   title: string;
@@ -25,7 +25,7 @@ export interface MovingRow {
   price: string;
   /** What moved, in two or three words: "+34%", "9 → 4 stores", "44% under typical". */
   badge: string;
-  tone: "up" | "down" | "warn";
+  tone: "up" | "down" | "warn" | "plain";
 }
 export interface MovingBoard {
   id: MovingId;
@@ -44,9 +44,11 @@ const GOLD: { id: ToolId & MovingId; label: string; line: string; text: string; 
   { id: "price-gaps", label: "Price gaps", line: "One store far below all the others", text: "Open Price Gaps", row: ([now, , under]) => ({ price: now, badge: `${under} under typical`, tone: "down" }) },
 ];
 
-/** `deals`: this market's store deals (lib/data.ts storeDealsIn), the biggest first. */
-export function movingBoards(m: Market, gold: GoldFile | null, deals: readonly StoreDeal[]): MovingBoard[] {
+/** `deals`: this market's store deals (lib/data.ts storeDealsIn), the biggest first; `cases`: its cases (lib/moving-cases.ts). */
+export function movingBoards(m: Market, gold: GoldFile | null, deals: readonly StoreDeal[], cases: readonly MovingRow[] = []): MovingBoard[] {
   const out: MovingBoard[] = [];
+  // First (owner, 2026-12-31: "Cases first as well. Big ticket items").
+  out.push({ id: "cases", label: "Cases", line: "Sealed cases you can order today", free: null, all: { href: "/sealed/case", text: "All cases" }, rows: [...cases] });
   // The prepared file writes "US$"; this site says "$" everywhere.
   const cell = (v: string) => v.replace(/^US\$/, "$");
   for (const g of gold ? GOLD : []) {

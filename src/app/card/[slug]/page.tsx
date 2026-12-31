@@ -1,3 +1,4 @@
+import { CaseBuy } from "@/components/CaseBuy";
 import { SetOption } from "@/components/SetOption";
 import { windowPoints } from "@/lib/history-access";
 import { freeLows, recordedByMarket } from "@/lib/history-chart";
@@ -21,7 +22,7 @@ import { buyerRead } from "@/lib/buyer-read";
 import { sourceNameServer } from "@/lib/sources";
 import { MARKETS, MARKET_LABEL, type Market, type Offer } from "@/lib/site-types";
 import { shortName } from "@/lib/names";
-import { caseFor } from "@/lib/case-link";
+import { caseBuyFor } from "@/lib/case-buy";
 import { PriceTable } from "@/components/PriceTable";
 import { VaultOwn } from "@/components/vault/VaultOwn";
 import { PriceAlert } from "@/components/PriceAlert";
@@ -127,9 +128,8 @@ export default function CardPage({ params }: { params: { slug: string } }) {
     (id) => summaryOf(id).inStockSources > 0,
   );
   const options = setOptions(p, e.offers, siblings, id => summaryOf(id).best, !!set?.upcoming);
-  // The same set's case (lib/case-link.ts, 2026-12-17): a box, trove or bundle page links its case when one is priced or in stock.
-  const sameSetCase = p.kind === "sealed" ? caseFor(p, productsInSet(p.setId), (id) => (refCents(id) ?? 0) > 0 || summaryOf(id).inStockSources > 0) : null;
-  const caseCents = sameSetCase ? refCents(sameSetCase.id) : null;
+  // The same set's case (lib/case-buy.ts): advertised above the prices of its box, trove, bundle or deck (owner, 2026-12-31).
+  const kase = caseBuyFor(p);
   const { offers: usOffers, availability } = markupOffers(e.offers);
   // GEO (Bill, 18 Dec 2026: "set up for GEO properly"): the page's questions, answered from the same US store rows as the answer
   // line (eBay and Amazon are never "the cheapest"), shown under the page and sent as FAQPage. No US store row, no questions.
@@ -268,18 +268,9 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <h2 className="font-display text-xl font-bold">Compare prices</h2>
               <CheckedAgo at={m?.updatedAt} />
             </div>
+            {kase && <CaseBuy data={kase} page="item" className="mb-3" />}
             <PriceTable {...shippedOffers(e.offers)} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} fetchTcg={fetchTcg} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checkedAt={m?.updatedAt ?? null} />
               {options.length > 0 && <SetOption options={options} />}
-              {sameSetCase && (
-                <Link href={`/card/${sameSetCase.slug}`} prefetch={false} data-case-link=""
-                  className="mt-3 flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-xl border border-line px-4 py-3 text-sm hover:border-brand">
-                  <span className="min-w-0 flex-1 basis-48">
-                    <span className="block text-xs text-muted">Buying several? Compare the sealed case</span>
-                    <span className="font-semibold underline underline-offset-2">{shortName(sameSetCase.name)}</span>
-                  </span>
-                  <span className="tabular-nums">{caseCents ? <>{money(caseCents)} <span className="text-xs text-muted">TCGplayer market</span></> : "Compare prices"} →</span>
-                </Link>
-              )}
             {/* Fiverr usability review, 2026-11-25: "is this looking at all the pricing, or only the sites you get a commission from?" */}
             <p className="mt-2 text-xs text-muted">
               Every store we track is listed, whether it pays us or not, cheapest first by total price including shipping. <Link className="link" href="/methodology">How we compare</Link>

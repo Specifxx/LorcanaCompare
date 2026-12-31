@@ -1,4 +1,5 @@
 // Which product goes where in the home page's ads. Pure (tests/home-ads.test.ts), no data access: the browser imports it.
+import { casesFirst, isCaseName, leadCase } from "./case-first";
 import type { KitAdTile } from "./kits";
 import type { Market } from "./site-types";
 
@@ -41,22 +42,25 @@ export function liveListings(d: HomeAdData | null, market: Market): { market: Eb
   return { market: own, tiles: [] };
 }
 
-/** Boxes and packs before cases: nobody is met by a US$1,000 case first, and a cut-off name would hide that it is one. */
-export function casesLast<T extends { name: string }>(rows: readonly T[]): T[] {
-  const isCase = (r: T) => /\bcase\b/i.test(r.name);
-  return [...rows.filter((r) => !isCase(r)), ...rows.filter(isCase)];
-}
+/** Cases first, a box between each (owner, 2026-12-31; lib/case-first.ts). */
+export const caseTiles = <T extends { name: string; cents: number }>(rows: readonly T[]): T[] => casesFirst(rows, (r) => r.name, (r) => r.cents);
 
-/** A box most people would buy, not a four-figure case: the first at 40 to 500 in its own currency, else the first that is not a case. */
+/** A box most people would buy: the first at 40 to 500 in its own currency, else the first that is not a case, else the first. */
 export function boxToShow<T extends HomeTile>(rows: readonly T[], not?: number): T | null {
   const open = rows.filter((r) => r.id !== not);
-  return open.find((r) => r.cents >= 4000 && r.cents <= 50000 && !/\bcase\b/i.test(r.name)) ?? casesLast(open)[0] ?? null;
+  return open.find((r) => r.cents >= 4000 && r.cents <= 50000 && !isCaseName(r.name)) ?? open.find((r) => !isCaseName(r.name)) ?? open[0] ?? null;
 }
 
-/** The hero's two products, never the same one twice: a TCGplayer box, and another from eBay (`live` when the import holds one). */
+const caseToShow = <T extends HomeTile>(rows: readonly T[]): T | null => leadCase(rows, (r) => r.name, (r) => r.cents);
+
+/**
+ * The hero's two products, never the same one twice: one sealed case and one box (owner, 2026-12-31: "Cases first … Big ticket items").
+ * The case is eBay's where the import holds a live listing of one, else TCGplayer's. `ebayLive`: a real listing, not a search.
+ */
 export function heroPair(tcg: readonly HomeTile[], live: readonly HomeTile[]): { tcg: HomeTile | null; ebay: HomeTile | null; ebayLive: boolean } {
-  const a = boxToShow(tcg);
-  const b = boxToShow(live, a?.id);
+  const kase = caseToShow(live);
+  const a = kase ? boxToShow(tcg, kase.id) : caseToShow(tcg) ?? boxToShow(tcg);
+  const b = kase ?? boxToShow(live, a?.id);
   return { tcg: a, ebay: b ?? boxToShow(tcg, a?.id), ebayLive: !!b };
 }
 

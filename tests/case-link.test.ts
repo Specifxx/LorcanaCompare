@@ -1,6 +1,5 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { caseFor } from "../src/lib/case-link";
 
 const p = (id: number, name: string, sealedType: string, setId = 1) => ({ id, name, slug: `s${id}`, kind: "sealed" as const, sealedType, setId });
@@ -28,8 +27,8 @@ test("no case when unbuyable, in another set, a case itself, or only a loose nam
   assert.equal(caseFor(p(8, "Marvel Commander Deck", "Commander Deck"), [ed], () => true), null);
 });
 
-test("the product page draws the case link", () => {
-  const src = readFileSync("src/app/card/[slug]/page.tsx", "utf8");
-  assert.match(src, /caseFor\(/);
-  assert.match(src, /data-case-link/);
+test("an edition tag both titles carry pairs a box with its own edition's case only", () => {
+  const box = p(20, "Everfest Booster Box [1st Edition]", "Booster Box"), first = p(21, "Everfest Booster Box Case [1st Edition]", "Case"), unl = p(22, "Everfest Booster Box Case [Unlimited]", "Case");
+  assert.equal(caseFor(box, [box, unl, first], () => true)?.id, 21);
+  assert.equal(caseFor(box, [box, unl], () => true), null);
 });
