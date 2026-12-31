@@ -1,3 +1,5 @@
+import { OpenPacks } from "@/components/OpenPacks";
+import { hasVirtualPack } from "@/lib/virtual-pack";
 import { TitleAds } from "@/components/TitleAds";
 import { setCopy } from "@/content/sets";
 import type { Product } from "@/lib/site-types";
@@ -167,6 +169,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
       />
       {cards.length > 0 && (<section><h2 className="mb-4 font-display text-xl font-bold sm:text-2xl">Most valuable {s.name} cards</h2><TileGrid items={cards.slice(0, 18)} /></section>)}
       {sealed.length > 0 && (<section><h2 className="mb-4 font-display text-xl font-bold sm:text-2xl">{s.name} booster boxes and sealed</h2><TileGrid items={sealed.slice(0, 12)} /></section>)}
+      {hasVirtualPack(s.id) && <OpenPacks setId={s.id} setName={s.name} pages={Object.fromEntries(sealed.map((p) => [p.id, `/card/${p.slug}`]))} />}
       {/* The page's one ad block, right after the products (2026-12-27); never above them. */}
       {cards.length > 0 && (
         <section>
