@@ -2255,3 +2255,14 @@ html[data-wall="list"] .wall .pc-row > :first-child { flex-direction: column; al
 .tries button:focus-visible { outline: 2px solid rgb(var(--tries-brand, var(--brand))); outline-offset: 2px; }
 @media (max-width: 767px) { .tries { justify-content: flex-start; margin-inline: -1rem; padding-left: 1rem; } .tries > div { padding-right: 1rem; } .tries button { min-height: 2.75rem; } }
 /* story:end */
+
+/* The pack opener's and the Edit values sheet's colours (components/rip, the same files on every site). */
+.rip {
+  --rip-panel: rgb(var(--surface));
+  --rip-ink: rgb(var(--ink));
+  --rip-mut: rgb(var(--muted));
+  --rip-line: rgb(var(--line));
+  --rip-soft: rgb(var(--raised));
+  --rip-acc: rgb(var(--brand));
+  --rip-acc-ink: rgb(var(--brand-ink));
+}
