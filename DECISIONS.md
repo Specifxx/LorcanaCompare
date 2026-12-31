@@ -4305,3 +4305,6 @@ those items."
 - The import wrote no read time on an eBay price, so the side rails, the strip under the title and this band could never show one here ("See price"). It does now.
 - No eBay call was added and no price changed. Read it by `buy_click` / placement `case-buy` and tier `case`, mid-January.
 - `tests/case-first.test.ts`, `tests/case-buy.test.ts`.
+- **Round two, the same day (owner: "the big push for this shouldn't just be for TCG prices, but for all of our TCG websites"):** "Cases" is a way in under
+  the home search and, where three real cases can be bought, the first board of "See what's moving"; the cases list and a set's page open with sealed cases, each
+  with its own eBay and TCGplayer button and tag. US$600 and up first, then what most stores have; none past US$4,000; with none to buy, nothing is drawn.
