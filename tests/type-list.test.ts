@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { sealedHubs } from "../src/lib/hubs";
-import { cheapestUsStore, typeAnswer, typeFaq, typeNoun, typeRows } from "../src/lib/type-list";
+import { cheapestUsStore, typeAnswer, typeFaq, typeNoun, typeRows, typeTitle } from "../src/lib/type-list";
 import type { Offer } from "../src/lib/site-types";
 
 const offer = (o: Partial<Offer>): Offer => ({ source: "shop", market: "US", currency: "USD", cents: 5000, inStock: true, url: "https://x.example", title: "x", ...o });
@@ -27,4 +27,11 @@ test("every type page lists its products oldest first and only claims a count wh
     if (counted) assert.equal(new Set(out.map((r) => r.set)).size, out.length, h.slug);
     for (const f of typeFaq(h, rows, null)) assert.doesNotMatch(f.a, /undefined|NaN|eBay|Amazon/, h.slug);
   }
+});
+
+test("a type with a published MSRP says so in its title, and the title fits", () => {
+  const troves = typeTitle({ slug: "illumineers-trove", label: "Illumineer's Troves" });
+  assert.equal(troves, "Lorcana Illumineer's Troves in order: MSRP and prices");
+  assert.ok(troves.length <= 60);
+  assert.equal(typeTitle({ slug: "booster-box", label: "Booster boxes" }), "Lorcana booster boxes — prices for every set");
 });
