@@ -10,6 +10,9 @@ name: Refresh prices
 on:
   schedule:
     - cron: "17 6 * * *"
+    # Twice a day since 2027-01-01 (owner: "update our price that are not ebay prices twice as frequently"): this run reads the shops and
+    # TCGplayer only. No eBay or Amazon calls, no release: its prices go live through "Publish live prices".
+    - cron: "17 18 * * *"
   workflow_dispatch:
     inputs:
       ebay:
@@ -42,11 +45,12 @@ jobs:
         env:
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
-          EBAY_REFRESH: ${{ github.event_name == 'workflow_dispatch' && !inputs.ebay && 'false' || 'true' }}
+          EBAY_REFRESH: ${{ (github.event.schedule == '17 18 * * *' || (github.event_name == 'workflow_dispatch' && !inputs.ebay)) && 'false' || 'true' }}
         run: npx tsx scripts/import-all.ts
       # Amazon ASINs for the sealed pages' Amazon row (Creators API searchItems, matched by the store matcher; ASINs only,
       # prices are fetched by each Vercel build and never committed: DECISIONS.md 2026-11-05). A no-op until the secrets exist.
       - name: Amazon ASINs (Creators API)
+        if: github.event.schedule != '17 18 * * *'
         continue-on-error: true
         env:
           AMAZON_CREATORS_AU_CLIENT_ID: ${{ secrets.AMAZON_CREATORS_AU_CLIENT_ID }}
@@ -94,7 +98,9 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: npx tsx scripts/launch-cards.ts
-      - name: Commit data (each day's commit is the daily release)
+      - name: Commit data (the main run's commit is the daily release)
+        env:
+          RELEASE: ${{ github.event.schedule != '17 18 * * *' && '1' || '' }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -105,6 +111,7 @@ jobs:
             exit 0
           fi
           marker=" [deploy]"; note="The day's one scheduled production build (owner, 2026-11-24: as much price recency as possible)."
+          if [ -z "$RELEASE" ]; then marker=""; note="The day's second read: live without a release."; fi
           git commit -m "data: daily prices $(date -u +%F)${marker}" -m "Written by refresh-prices.yml. ${note}"
           for i in 1 2 3 4; do
             git push origin HEAD:main && exit 0
@@ -122,7 +129,7 @@ jobs:
       # 2026-12-22): pinged sooner, a new page was still a 404 and new words were not there yet. Never fatal.
       - name: Wait until the release is live
         id: live
-        if: success()
+        if: success() && github.event.schedule != '17 18 * * *'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}

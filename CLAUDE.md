@@ -26,7 +26,7 @@ out on 3 Dec. `[deploy]` in the subject still decides what builds.
 
 Production builds only when the commit SUBJECT carries `[deploy]`
 (`scripts/vercel-ignore-build.sh`). **Daily releases (owner, 2026-11-24, reversing the weekly release of 2026-11-19):** `refresh-prices.yml`
-imports daily and every day's data commit carries the marker; that is the one build a day. Never put
+imports daily and every day's data commit carries the marker; that is the one build a day (since 2027-01-01 a second run, 18:17 UTC, puts shop prices live with no marker, eBay or Amazon call). Never put
 `[deploy]` in a subject on your own initiative. "Push to prod" means land on
 `main` and ride the next daily release, unless the owner says it is urgent.
 Previews build only with `[preview]` in the subject, when the owner asks.
