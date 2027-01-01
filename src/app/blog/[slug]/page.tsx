@@ -1,3 +1,6 @@
+import { LaunchAlertRow } from "@/components/LaunchAlertRow";
+import { guideLaunchSet } from "@/lib/launch";
+import { preorderSetList } from "@/lib/hubs";
 import { TitleAds } from "@/components/TitleAds";
 import { fitDescription } from "@/lib/seo-title";
 import type { Metadata } from "next";
@@ -33,6 +36,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 export default function PostPage({ params }: { params: { slug: string } }) {
   const p = postBySlug(params.slug);
   if (!p) notFound();
+  const launchSet = guideLaunchSet(p.title, preorderSetList());
   const galleryOut = !!p.gallery && !!launchGallery(p.gallery, "blog");
   return (
     <article className={galleryOut ? "[&>*:not(.launch-wide)]:max-w-3xl" : "mx-auto max-w-3xl"}>
@@ -44,6 +48,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
       <TitleAds />
       <ShareButton path={`/blog/${p.slug}`} name={p.title} medium="guide" text={`${p.title}, on ${SITE.name}`} className="mt-3" />
       <p className="mt-4 max-w-[68ch] text-lg leading-8 text-muted">{p.description}</p>
+      {launchSet && <div className="mt-6"><LaunchAlertRow set={launchSet} place="guide" /></div>}
       {(p.image || blogPhotoUrls(p.slug).length > 0) && (
         // The post's real product photos (hotlinked), else its drawn cover in public/blog: no optimiser, no function.
         <BlogThumb slug={p.slug} image={p.image ?? { src: "", alt: p.title }} className="guide-photo mt-8 w-full object-cover" />

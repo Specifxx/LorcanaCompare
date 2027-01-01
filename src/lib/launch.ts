@@ -29,6 +29,20 @@ export function inLaunchWindow(s: Pick<SetInfo, "upcoming" | "releasedOn">, toda
 /** The launch alert can be signed up for: upcoming, or inside the launch window. Pure. */
 export const launchSignupOpen = (s: Pick<SetInfo, "upcoming" | "releasedOn">, today = todayIso()) => isPreorder(s, today) || inLaunchWindow(s, today);
 
+/** The home page names a release this many days ahead. */
+export const HOME_ROW_DAYS = 45;
+
+/** The set a launch sign-up row may offer: still to come, and on the home page only when close. Null from release day on. Pure. */
+export function launchRowSet<T extends Pick<SetInfo, "upcoming" | "releasedOn">>(s: T | null | undefined, place: "home" | "guide" | "set", today = todayIso()): T | null {
+  if (!s || !s.releasedOn || !isPreorder(s, today)) return null;
+  const days = (Date.parse(`${s.releasedOn}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000;
+  return place === "home" && days > HOME_ROW_DAYS ? null : s;
+}
+
+/** The coming set a guide is about: the one its title names. Pure. */
+export const guideLaunchSet = <T extends Pick<SetInfo, "name" | "upcoming" | "releasedOn">>(title: string, sets: readonly T[], today = todayIso()): T | null =>
+  sets.find((s) => isPreorder(s, today) && title.toLowerCase().includes(s.name.toLowerCase())) ?? null;
+
 const isStore = (o: Offer) => o.source !== "ebay" && o.source !== "tcgplayer" && o.source !== "amazon";
 
 /** The launch feed item's prices: the cheapest in-stock, non-pre-order booster box offer per market (stores and TCGplayer). Pure. */

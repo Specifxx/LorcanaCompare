@@ -4380,3 +4380,15 @@ Owner: "lets give a new year discount for premium".
   are stored for hours, so the browser reads the clock (`components/plans/sale.tsx`).
 - Why 20%: it brings back last year's yearly price without going under what members who joined before 1 January pay.
 - RiftCompare's checkout takes it off for this site, so this must not go live before RiftCompare's. `tests/premium-sale.test.ts`.
+
+## 2027-01-01: The launch alert stands where launch readers land (owner: "yep lets do all of these then")
+
+The offer he answered: a bigger "alert me" sign-up before the 29 January launches, so visitors come back.
+
+- It stood only on the pre-order page, which few visitors open.
+- It is now also one slim row, with one email box, on the home page under "See what's moving" (from 45 days before the street date), at the top of a
+  guide about a coming set, and on that set's page under its products. Never above the prices, never floating, never a pop-up.
+- Same alert, same promise: one email once a store has the box in stock after release, never for a pre-order. From release day the rows go and the
+  pre-order page keeps the form.
+- `place` on `launch_alert_submit` and `alert_created` says which spot earned the sign-up. Read 15 and 29 January; a spot with none goes.
+  `tests/launch.test.ts`.
