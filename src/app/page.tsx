@@ -152,7 +152,8 @@ export default function Home() {
           <SearchBox big />
           <SearchTries words={heroTries()} />
         </div>
-        <div className="hero-markets hidden sm:block">
+        {/* The region row, on phones too (owner, 2027-01-01): one line under the search, globals.css `region-strip`. */}
+        <div className="region-strip hero-markets">
           <MarketChooser className="justify-center" bare />
         </div>
         {/* The newest released set, as words, at every width (merch, 2026-11-22: /sets/stardust-trails took 147 of 205 views
