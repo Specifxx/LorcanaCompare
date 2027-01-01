@@ -4390,3 +4390,15 @@ Owner: "can we update our price that are not ebay prices twice as frequently as 
 - TCGplayer's prices here come from TCGCSV, which changes once a day (about 20:00 UTC), so the second run freshens shops, and TCGplayer only
   when it is the first to see that day's file.
 - TCG Prices reads this data, so it gains too. Undo: delete the added cron line.
+
+## 2027-01-01: The launch alert stands where launch readers land (owner: "yep lets do all of these then")
+
+The offer he answered: a bigger "alert me" sign-up before the 29 January launches, so visitors come back.
+
+- It stood only on the pre-order page, which few visitors open.
+- It is now also one slim row, with one email box, on the home page under "See what's moving" (from 45 days before the street date), at the top of a
+  guide about a coming set, and on that set's page under its products. Never above the prices, never floating, never a pop-up.
+- Same alert, same promise: one email once a store has the box in stock after release, never for a pre-order. From release day the rows go and the
+  pre-order page keeps the form.
+- `place` on `launch_alert_submit` and `alert_created` says which spot earned the sign-up. Read 15 and 29 January; a spot with none goes.
+  `tests/launch.test.ts`.

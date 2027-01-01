@@ -34,6 +34,7 @@ import { HERO_CARDS } from "@/content/hero-cards";
 import { BrowseAds, HeroAd } from "@/components/HomeAds";
 import { homeAdsForPage } from "@/lib/home-ad-tiles";
 import { HomeMoving } from "@/components/home/HomeMoving";
+import { LaunchAlertRow } from "@/components/LaunchAlertRow";
 import { Section } from "@/components/Section";
 import { adSearch, cardAds } from "@/lib/card-ads";
 import { rankKits, rankProducts } from "@/lib/home-demand";
@@ -187,6 +188,7 @@ export default function Home() {
       {/* One section of moving prices in place of the sealed shelf, the Premium look and the day's deals (owner, 2026-12-28: "have all of
           that inside the see what's moving before you buy"). */}
       <HomeMoving />
+      <LaunchAlertRow set={upcoming} place="home" />
 
       {/* Most popular (owner, 2026-11-20), with the ways the sealed shelf and the deals row used to give under it. */}
       {popularItems.length > 0 && (
