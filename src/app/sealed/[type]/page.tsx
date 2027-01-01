@@ -11,7 +11,7 @@ import { canon } from "@/lib/site";
 import { setById, summaryOf } from "@/lib/data";
 import { adSearch, cardAds } from "@/lib/card-ads";
 import { sealedHubs } from "@/lib/hubs";
-import { checkedDay, typeAnswer, typeFaq, typeNoun, typeRows } from "@/lib/type-list";
+import { checkedDay, typeAnswer, typeFaq, typeNoun, typeRows, typeTitle } from "@/lib/type-list";
 import { TYPE_NOTES } from "@/content/type-notes";
 import { TypeFaq, TypeInOrder } from "@/components/TypeList";
 import { PageFan } from "@/components/list/PageFan";
@@ -31,7 +31,7 @@ export function generateMetadata({ params }: { params: { type: string } }): Meta
   const h = hub(params.type);
   if (!h) return {};
   return {
-    title: `${SITE.gameShort} ${h.label.toLowerCase()} — prices for every set`,
+    title: typeTitle(h),
     description: fitDescription(`All ${h.items.length} ${SITE.game} ${typeNoun(h.label)} in release order: the cheapest US store in stock today${TYPE_NOTES[h.slug] ? ", MSRP" : ""} and TCGplayer market price for each, updated daily.`),
     ...canon(`/sealed/${h.slug}`),
   };
