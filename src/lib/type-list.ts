@@ -32,6 +32,10 @@ export function typeRows(items: readonly Product[], today: string): TypeRow[] {
 /** "booster boxes", but "Illumineer's Troves" keeps its capitals: a label with a capital inside is a product's own name. */
 export const typeNoun = (label: string) => (/ [A-Z]/.test(label) ? label : label.toLowerCase());
 
+/** A type with a published MSRP is searched for by it ("lorcana troves in order", "illumineers trove msrp"), so its title says so. */
+export const typeTitle = (hub: Pick<Hub, "slug" | "label">) =>
+  TYPE_NOTES[hub.slug] ? `${SITE.gameShort} ${typeNoun(hub.label)} in order: MSRP and prices` : `${SITE.gameShort} ${hub.label.toLowerCase()} — prices for every set`;
+
 /** "22 December 2026", the day the prices were read. */
 export function checkedDay(): string | null {
   const at = meta()?.updatedAt;

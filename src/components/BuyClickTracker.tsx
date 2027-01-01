@@ -9,7 +9,7 @@
 import { useEffect } from "react";
 import { track } from "@vercel/analytics";
 import { bxClick } from "@/lib/bx";
-import { tierName } from "@/lib/sealed-rank";
+import { buyContext, buyTier } from "@/lib/buy-tier";
 import { SITE } from "@/site.config";
 import { installPaidVisitTagger } from "@/lib/paid-visit";
 import { cartArmNow } from "@/lib/cart-list";
@@ -50,8 +50,8 @@ export function BuyClickTracker() {
           leave_arm: (() => { try { return localStorage.getItem("ln-arm") ?? ""; } catch { return ""; } })(),
         });
         // Boxes and cases programme (lib/bx.ts, lib/sealed-rank.ts): the sealed tier and placement in their own event (buy_click keeps
-        // its properties), and the holdout's stages; the tier from a data-tier wrapper, else the product slug.
-        const tier = a.closest<HTMLElement>("[data-tier]")?.dataset.tier ?? (q.get("p") ? tierName((q.get("p") ?? "").replace(/-/g, " ")) : undefined);
+        // its properties), and the holdout's stages; the tier from a data-tier wrapper, else from the product's words (lib/buy-tier.ts).
+        const tier = a.closest<HTMLElement>("[data-tier]")?.dataset.tier ?? buyTier(buyContext(a, location.pathname));
         const placeEl = a.closest<HTMLElement>("[data-place], [data-ad]");
         const placement = placeEl?.dataset.place || placeEl?.dataset.ad || q.get("from") || "";
         if (tier) track("buy_tier", { k: tier, placement });
