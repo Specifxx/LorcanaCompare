@@ -1,3 +1,4 @@
+import { PremiumLine } from "@/components/plans/PremiumLine";
 import { CaseBuy } from "@/components/CaseBuy";
 import { SetOption } from "@/components/SetOption";
 import { windowPoints } from "@/lib/history-access";
@@ -275,6 +276,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             <p className="mt-2 text-xs text-muted">
               Every store we track is listed, whether it pays us or not, cheapest first by total price including shipping. <Link className="link" href="/methodology">How we compare</Link>
             </p>
+            <PremiumLine at="item" />
             {/* The eBay call-out sits under the stores, not above the cheapest one (owner, 2026-11-23 UX review, P1 10). */}
             <div className="mt-3"><EbayCallout offers={e.offers} productId={p.id} query={`${SITE.ebay.query} ${name} ${p.number ?? ""}`.trim()} /></div>
           </section>
