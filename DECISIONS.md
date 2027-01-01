@@ -4381,6 +4381,16 @@ Owner: "lets give a new year discount for premium".
 - Why 20%: it brings back last year's yearly price without going under what members who joined before 1 January pay.
 - RiftCompare's checkout takes it off for this site, so this must not go live before RiftCompare's. `tests/premium-sale.test.ts`.
 
+## 2027-01-01: Shops are read twice a day, not once
+
+Owner: "can we update our price that are not ebay prices twice as frequently as currently pls? expecially tcgplayer".
+
+- `refresh-prices.yml` gains a run at 18:17 UTC, twelve hours from the main one. It makes no eBay or Amazon call and no release: its prices go live
+  through the `live-data` branch. The daily release, IndexNow and the eBay pass stay on the main run.
+- TCGplayer's prices here come from TCGCSV, which changes once a day (about 20:00 UTC), so the second run freshens shops, and TCGplayer only
+  when it is the first to see that day's file.
+- TCG Prices reads this data, so it gains too. Undo: delete the added cron line.
+
 ## 2027-01-01: The launch alert stands where launch readers land (owner: "yep lets do all of these then")
 
 The offer he answered: a bigger "alert me" sign-up before the 29 January launches, so visitors come back.
