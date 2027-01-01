@@ -227,7 +227,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <a href="#prices" className="link mt-2 inline-flex min-h-8 items-center text-sm font-semibold">See every store&rsquo;s price&nbsp;<span aria-hidden="true">↓</span></a>
             </div>
           </div>
-          <div className="order-3 min-w-0 empty:hidden lg:order-none" data-item="tcg"><QuickTcgListings page ads={ads} searchUrl={adSearch(set?.name, set).tcgplayerUrl} /></div>
+          <div className="order-2 min-w-0 empty:hidden lg:order-none" data-item="tcg"><QuickTcgListings page ads={ads} searchUrl={adSearch(set?.name, set).tcgplayerUrl} /></div>
           <div className="order-5 min-w-0 lg:order-none" data-item="actions">
             <p className="text-sm text-muted">{ref ? <>TCGplayer market <b className="tabular-nums text-ink">{money(ref)}</b></> : "No TCGplayer market price yet"}{ref && (e.change7d != null || e.change30d != null) ? <> · 7d <span className={e.change7d == null ? "text-muted" : e.change7d >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={e.change30d == null ? "text-muted" : e.change30d >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></> : null}</p>
             <p className="text-sm text-muted">{listingWords(e.offers)}</p>
@@ -259,7 +259,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
           </dl>
         </div>
         <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6" data-item="main">
-          <div className="order-2 min-w-0 empty:hidden lg:order-none" data-item="ebay"><QuickEbayListings page ads={ads} query={`${ebayQueryOf(set)} ${name}`.trim()} productId={p.id} /></div>
+          <div className="order-3 min-w-0 empty:hidden lg:order-none" data-item="ebay"><QuickEbayListings page ads={ads} query={`${ebayQueryOf(set)} ${name}`.trim()} productId={p.id} /></div>
           <section id="history" className="order-4 min-w-0 lg:order-none scroll-mt-24 card-surface p-4">
             <h2 className="mb-2 font-display text-xl font-bold">Price history</h2>
             <PriceHistory tcg={windowPoints(series, historyThrough())} lows={freeLows(storeLowsOf(p), historyThrough())} recorded={recordedByMarket(storeLowsOf(p), historyThrough())} src={`/api/price-history/${p.slug}`} fx={m?.fx} through={historyThrough()} />

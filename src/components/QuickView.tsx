@@ -198,16 +198,16 @@ export function QuickView() {
               </div>
             </div>
             {got ? (
-              <QuickTcgListings ads={got.ads} searchUrl={got.adSearch?.tcgplayerUrl} className="order-2 shrink-0 lg:mt-4" />
+              <QuickTcgListings ads={got.ads} searchUrl={got.adSearch?.tcgplayerUrl} className="order-1 shrink-0 lg:mt-4" />
             ) : (
-              loading && <div className="qv-shimmer order-2 h-[5.75rem] shrink-0 rounded-xl lg:mt-4 lg:h-[21rem]" aria-hidden="true" />
+              loading && <div className="qv-shimmer order-1 h-[5.75rem] shrink-0 rounded-xl lg:mt-4 lg:h-[21rem]" aria-hidden="true" />
             )}
           </div>
           <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
             {got ? (
-              <QuickEbayListings ads={got.ads} query={got.adSearch?.ebayQuery ?? name} productId={got.id} className="order-1 shrink-0" />
+              <QuickEbayListings ads={got.ads} query={got.adSearch?.ebayQuery ?? name} productId={got.id} className="order-2 shrink-0" />
             ) : (
-              loading && <div className="qv-shimmer order-1 h-[13rem] shrink-0 rounded-xl lg:h-[14rem]" aria-hidden="true" />
+              loading && <div className="qv-shimmer order-2 h-[13rem] shrink-0 rounded-xl lg:h-[14rem]" aria-hidden="true" />
             )}
             {hasHistory ? (
               <div className="order-3 min-h-[13rem] shrink-0 rounded-xl border border-line p-3">

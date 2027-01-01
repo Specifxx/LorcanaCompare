@@ -1,6 +1,6 @@
 "use client";
 // "Buy the case" (owner, 2026-12-31; lib/case-buy.ts): one slim band between a box's price history and its price rows, on its page and in
-// its quick view, for everyone. Its name opens our case page, where every store is listed; eBay then TCGplayer, each its own price in its
+// its quick view, for everyone. Its name opens our case page, where every store is listed; TCGplayer then eBay (owner, 2027-01-02), each its own price in its
 // own currency or "See price". Tagged ads (data-ad / data-tier for BuyClickTracker); never "the cheapest", a store row, JSON-LD or the feed.
 import { useEffect, useState } from "react";
 import { goHref } from "@/lib/affiliate";
@@ -30,16 +30,16 @@ export function CaseBuy({ data, page, className = "" }: { data: CaseBuyData; pag
         {data.perBox && <p className="text-xs tabular-nums text-muted">About {tcgAdPrice(data.perBox, market)} a box at TCGplayer</p>}
       </div>
       <div className="flex w-full gap-2 sm:w-auto">
-        <a href={ebay.href} rel={REL} target="_blank" className={`${BTN} bg-[#0064d2] text-[#ffffff] hover:brightness-110`} aria-label={`${data.name} on eBay${ebay.price ? `, ${ebay.price}` : ""}`}>
-          <span>eBay</span>
-          <b className="text-sm tabular-nums">{ebay.price ?? "See price"}</b>
-        </a>
         {data.tcg && (
-          <a href={goHref({ url: data.tcg.url, source: "tcgplayer", market: "US" }, data.id, `${page}-case-tcg`)} rel={REL} target="_blank" className={`${BTN} border border-line text-ink hover:border-[#1f6fe5]`} aria-label={`${data.name} on TCGplayer, ${tcgAdPrice(data.tcg.cents, market)}`}>
+          <a href={goHref({ url: data.tcg.url, source: "tcgplayer", market: "US" }, data.id, `${page}-case-tcg`)} rel={REL} target="_blank" className={`${BTN} bg-[#1f6fe5] text-[#ffffff] hover:brightness-110`} aria-label={`${data.name} on TCGplayer, ${tcgAdPrice(data.tcg.cents, market)}`}>
             <span>TCGplayer</span>
             <b className="text-sm tabular-nums">{tcgAdPrice(data.tcg.cents, market)}</b>
           </a>
         )}
+        <a href={ebay.href} rel={REL} target="_blank" className={`${BTN} border border-line text-ink hover:border-[#0064d2]`} aria-label={`${data.name} on eBay${ebay.price ? `, ${ebay.price}` : ""}`}>
+          <span>eBay</span>
+          <b className="text-sm tabular-nums">{ebay.price ?? "See price"}</b>
+        </a>
       </div>
     </div>
   );
