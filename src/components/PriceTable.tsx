@@ -202,10 +202,8 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
       </td>
     </tr>
   ) : null;
-  // Fetch TCG pays us now (owner, 2026-12-14: "because we can now make money from fetch we should move it higher"): its
-  // referral programme (code BCOMPARE, 50% of Fetch's fees on each new customer for 6 months, lib/affiliate.ts
-  // fetchAffiliateUrl). So in Australia it is a paid row pinned with the others, right under Amazon's (or the last pinned
-  // row), with the small Ad tag, outside the price order, never "Best price", and the cheapest store keeps its tag.
+  // Fetch TCG (Australia only), a paid row with the small Ad tag and our referral link, never "Best price": not pinned since 2027-01-02 (FETCH_PINNED false, owner: "It shouldn't be at the very top if it's not cheap").
+  // It sorts by price among the stores.
   // Every click goes through /go (buy_click, source "fetchtcg"); the cart link is tagged too.
   const fetchNodes = market === "AU" && fetchTcg
     ? fetchTcg.rows.map((r) => {
@@ -280,8 +278,8 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
             const loud = best && treatment.loud;
             return (
               <Fragment key={i}>
-                {fetchBefore.get(i)}
                 {i === headCount && toolsRow}
+                {fetchBefore.get(i)}
                 <tr className={`border-t border-line ${loud && !pinned.includes(o) ? "bg-open-soft/40" : ""} ${o.inStock || o.stale ? "" : "opacity-60"} ${best && inStock.length > 1 ? PIN_OUTLINE.cheapest : o.source === "ebay" && pinned.includes(o) ? PIN_OUTLINE.ebay : ""}`}>
                   <td className="px-2 py-2.5 min-[360px]:px-3">
                     <span className="font-medium text-ink [overflow-wrap:anywhere]">{sourceName(o)}</span>
