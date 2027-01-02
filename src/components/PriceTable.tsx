@@ -98,7 +98,7 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
   const [showOut, setShowOut] = useState(false);
   const { filter, setFilter, expanded, setExpanded } = useRowFilter();
   const anchor = useAnchor();
-  // eBay, TCGplayer and Amazon lead the one table (owner, 2026-12-02), then the stores by delivered total; the cheapest row, whichever
+  // TCGplayer, eBay and Amazon lead the one table (owner, 2026-12-02), then the stores by delivered total; the cheapest row, whichever
   // it is, wears the Best price tag. Amazon is drawn exactly like a store row, with the same button, tagged "Ad"
   // (owner, 2026-11-01), and with no Amazon price there is no row (owner, 2026-11-12); Amazon is never ranked and
   // never the cheapest. Both marketplaces keep the store row's thumbs and cart button (lib/cart-list.ts: manual lines
@@ -150,9 +150,9 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
   const quoteDay = delivered ? delivery?.[delivered.offer.source]?.at : null;
   // Out-of-stock rows show when asked, or when nothing is in stock at all.
   const unfold = showOut || live.length === 0;
-  // Owner, 2026-11-17 (final): eBay first, then TCGplayer, then Amazon (priced), all above the stores; the pinned rows keep that order.
+  // Owner, 2027-01-02: TCGplayer first, then eBay, then Amazon (priced), all above the stores; the pinned rows keep that order.
   // Marketplaces first (owner, 2026-12-02: "eBay and TCGplayer should behave exactly like the other store prices … except they have an
-  // extra best price tag, are always shown on top, and have coloured buttons"): eBay, TCGplayer, then Amazon, then the stores, in the one
+  // extra best price tag, are always shown on top, and have coloured buttons"): TCGplayer, eBay, then Amazon, then the stores, in the one
   // table (lib/price-rows.ts `display` puts the pinned rows first). "Best price" sits on the cheapest row, whichever it is.
   // Long price lists (owner, 2026-12-09; lib/row-filter.ts): on the full page, a table with FOLD_FROM or more store rows shows the
   // pinned paid rows untouched, then the tools bar and the cheapest TOP_STORES stores, then "Show all N". The tools' In stock chip
@@ -249,7 +249,7 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
     }
   }
   const pinnedFetch = FETCH_PINNED ? fetchNodes.map((f) => f.node) : [];
-  // Amazon is the row right under the last pinned row (eBay, then TCGplayer), first when there is none.
+  // Amazon is the row right under the last pinned row (TCGplayer, then eBay), first when there is none.
   const amazonAfter = shown.reduce((at, o, i) => (pinned.includes(o) ? i : at), -1);
   // A store's paid Store spotlight (SITE.storeSpotlight): under the full product page's table, never in it, never in the quick view and
   // never under a compact table (the pre-order list draws one per product: one box per page, one click counter);

@@ -43,18 +43,18 @@ export function SealedQuickBuy({ items, title, upcoming = false, from = "set_qui
         {items.map((p) => {
           const local = p.best.find((o) => o.market === market && o.inStock && o.source !== "tcgplayer");
           const tcg = p.best.find((o) => o.source === "tcgplayer" && o.inStock);
-          // A case leads with a button that buys: TCGplayer's, a cheaper shop's price named beside it (owner, 2026-12-31).
-          const paid = paidFirst || !!(p.ebay && tcg && local && tcg.currency === local.currency);
+          // Every row leads with TCGplayer's button when it can be ordered there, in any market, with the shops' price named beside it when
+          // that is lower or in the visitor's own money (owner, 2027-01-02: "number 1 TCG Player, number 2 would be eBay").
+          const paid = paidFirst || !!tcg;
           const o = paid ? tcg ?? local ?? null : local ?? tcg ?? null;
-          // Named only when a local store beats the paid button's price in the same currency.
-          const cheaper = paid && o === tcg && local && local.currency === tcg.currency && local.cents < tcg.cents ? local : null;
+          const cheaper = tcg && o === tcg && local && (local.currency !== tcg.currency || local.cents < tcg.cents) ? local : null;
           return (
             <li key={p.id} className="flex items-center gap-3 px-4 py-2.5">
               {p.image ? <img src={p.image} alt={p.name} className="qb-photo shrink-0 object-contain" loading="lazy" /> : <span className="qb-photo shrink-0" />}
               <div className="min-w-0 flex-1">
                 <Link href={`/card/${p.slug}`} className="line-clamp-2 text-sm font-semibold hover:underline sm:line-clamp-1">{p.name}</Link>
                 <p className="text-xs text-muted">
-                  {o ? <>{o.source === "tcgplayer" ? "" : "From "}<b className="text-base text-fg tabular-nums">{money(o.cents, o.currency)}</b>{o.source === "tcgplayer" ? " on TCGplayer" : ""}{o.preorder && !upcoming ? " · pre-order" : ""}</> : "No live price in your market yet"}
+                  {o ? <>{o.source === "tcgplayer" ? "" : "From "}<b className="text-base text-fg tabular-nums">{money(o.cents, o.currency)}</b>{o.source === "tcgplayer" && <> on TCGplayer <span className="ad-pill">Ad</span></>}{o.preorder && !upcoming ? " · pre-order" : ""}</> : "No live price in your market yet"}
                   {cheaper && <> · from {money(cheaper.cents, cheaper.currency)} at a store</>}
                   {" · "}
                   <Link href={`/card/${p.slug}`} className="link">compare {p.stores} store{p.stores === 1 ? "" : "s"}</Link>

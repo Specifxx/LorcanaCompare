@@ -41,7 +41,7 @@ export interface PriceRows {
   stale: Offer[];
   /**
    * The table's display order (owner, 2026-12-02: eBay and TCGplayer are
-   * "always shown on top"): the pinned eBay and TCGplayer rows first, then a
+   * "always shown on top"): the pinned TCGplayer and eBay rows first, then a
    * stale marketplace row, then every other live row by delivered total (in
    * stock, then references), then out of stock. `cheapest` wears the Best
    * price tag whichever row it is.
@@ -132,19 +132,20 @@ export function priceRows(offers: Offer[], market: Market, mode: ShipMode = "tot
   const live = [...inStock, ...refs];
   const pick = (src: string) => inStock.find((o) => o.source === src) ?? refs.find((o) => o.source === src);
   const pinned = pinnedOrder(pick("ebay") ?? null, pick("tcgplayer") ?? null, market);
-  // Marketplaces first (owner, 2026-12-02): the pinned eBay and TCGplayer rows lead, then a stale marketplace row (its last price, labelled),
+  // Marketplaces first (owner, 2026-12-02): the pinned TCGplayer and eBay rows lead, then a stale marketplace row (its last price, labelled),
   // then every other live row by delivered total (the cheapest store first), then out of stock. "Best price" is the cheapest row's tag.
   const staleOnly = stale.filter((o) => !live.includes(o));
-  const display = [...pinned, ...staleOnly, ...live.filter((o) => !pinned.includes(o)), ...outOfStock];
+  // TCGplayer above eBay even when only its last price is held (owner, 2027-01-02).
+  const lead = [...pinned, ...staleOnly].sort((a, b) => Number(b.source === "tcgplayer") - Number(a.source === "tcgplayer"));
+  const display = [...lead, ...live.filter((o) => !pinned.includes(o)), ...outOfStock];
   return { inStock, refs, outOfStock, stale, cheapest, bestNote, lowestItem, paidAlternative, display, pinned };
 }
 
 /**
- * The two pinned rows in display order: eBay always first, then TCGplayer
- * (owner, 2026-11-06: eBay and Amazon "sit on the very top", eBay first and
- * Amazon second; the price table draws Amazon right under eBay). From
- * 2026-10-27 to 2026-11-06 the cheaper of the two led, TCGplayer on a tie.
+ * The two pinned rows in display order: TCGplayer first, then eBay (owner,
+ * 2027-01-02: "number 1 TCG Player, number 2 would be eBay, and then number 3
+ * would be Amazon"); the price table draws Amazon right under them.
  */
 export function pinnedOrder(ebay: Offer | null, tcgplayer: Offer | null, _market?: Market): Offer[] {
-  return [ebay, tcgplayer].filter((o): o is Offer => o != null);
+  return [tcgplayer, ebay].filter((o): o is Offer => o != null);
 }
