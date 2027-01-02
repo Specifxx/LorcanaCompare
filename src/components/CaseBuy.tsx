@@ -31,12 +31,12 @@ export function CaseBuy({ data, page, className = "" }: { data: CaseBuyData; pag
       </div>
       <div className="flex w-full gap-2 sm:w-auto">
         {data.tcg && (
-          <a href={goHref({ url: data.tcg.url, source: "tcgplayer", market: "US" }, data.id, `${page}-case-tcg`)} rel={REL} target="_blank" className={`${BTN} bg-[#1f6fe5] text-[#ffffff] hover:brightness-110`} aria-label={`${data.name} on TCGplayer, ${tcgAdPrice(data.tcg.cents, market)}`}>
+          <a href={goHref({ url: data.tcg.url, source: "tcgplayer", market: "US" }, data.id, `${page}-case-tcg`)} rel={REL} target="_blank" className={`${BTN} bg-[#15803d] text-[#ffffff] hover:bg-[#166534]`} aria-label={`${data.name} on TCGplayer, ${tcgAdPrice(data.tcg.cents, market)}`}>
             <span>TCGplayer</span>
             <b className="text-sm tabular-nums">{tcgAdPrice(data.tcg.cents, market)}</b>
           </a>
         )}
-        <a href={ebay.href} rel={REL} target="_blank" className={`${BTN} border border-line text-ink hover:border-[#0064d2]`} aria-label={`${data.name} on eBay${ebay.price ? `, ${ebay.price}` : ""}`}>
+        <a href={ebay.href} rel={REL} target="_blank" className={`${BTN} bg-[#15803d] text-[#ffffff] hover:bg-[#166534]`} aria-label={`${data.name} on eBay${ebay.price ? `, ${ebay.price}` : ""}`}>
           <span>eBay</span>
           <b className="text-sm tabular-nums">{ebay.price ?? "See price"}</b>
         </a>
