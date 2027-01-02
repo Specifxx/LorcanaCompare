@@ -3,7 +3,7 @@
 // /collection: the visitor's collection (src/lib/vault.ts), valued from this site's static /collection-prices.json. One total per
 // market (prices are never converted), the change since the items were added, the change since the last look, and a
 // share line with the real totals.
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import {
   collectionCsv,
   formatMoney,
@@ -14,7 +14,7 @@ import {
   readDays,
   readVault,
   recordDay,
-  setItemQty,
+  addItem,
   shareText,
   sinceAdded,
   totalsByMarket,
@@ -32,6 +32,10 @@ import { BinderButton } from "@/components/binder/Binder";
 import { sealedGroup, type BinderItem } from "@/lib/binder";
 import { VAULT_SITE } from "./vault-config";
 import { cardLink, cardModel, drawCard, saveBlob } from "./collection-card";
+import { AddBox, CollectionGrid, MoversPanel, SinceBoughtPanel, type AddHit } from "./VaultBoard";
+import { searchToAdd } from "./vault-search";
+import { weekChange, withWeek } from "@/lib/vault-board";
+import { useMarket } from "@/components/ClientPrefs";
 import { usePremium } from "@/components/premium/usePremium";
 import { MEMBER_HISTORY_DAYS } from "@/lib/premium-member";
 
@@ -100,6 +104,7 @@ export function VaultView() {
   const [file, setFile] = useState<PriceFile | null>(null);
   const [failed, setFailed] = useState(false);
   const [copied, setCopied] = useState(false);
+  const { market } = useMarket();
 
   useEffect(() => {
     const sync = () => setItems(readVault());
@@ -111,7 +116,7 @@ export function VaultView() {
     return onVaultChange(sync);
   }, []);
 
-  const valued = useMemo(() => (items ? valueItems(items, file) : []), [items, file]);
+  const valued = useMemo(() => withWeek(items ? valueItems(items, file) : [], file), [items, file]);
   const totals = useMemo(() => totalsByMarket(valued), [valued]);
   const binder = useMemo(() => valued.map(binderItem), [valued]);
 
@@ -130,17 +135,20 @@ export function VaultView() {
   // lives in this browser; signing in is what opens it.
   if (premium.status === "loading" || items == null) return <p className="ce-vault-muted">Loading your collection…</p>;
   if (premium.status === "out") return <CollectionSignIn />;
+  const add = ({ sub: _sub, ...item }: AddHit) => {
+    writeVault(addItem(readVault(), item));
+    trackShare("vault_add", { from: "collection" });
+  };
+  const addBox = <AddBox search={(q) => searchToAdd(q, market, file)} onAdd={add} placeholder="Search a box, trove or deck" hint="Tap one to add it." />;
   if (!items.length)
     return (
       <div className="ce-vault-empty">
         <p>
-          <strong>Your collection is empty.</strong> Open any product and tap <em>I own this</em>. This page then shows what everything is worth at
-          today&apos;s store prices, and how much it has moved since you added it.
+          <strong>Your collection is empty.</strong> Search for something you own and tap it. This page then shows what everything is worth at
+          today&apos;s store prices, and how much it has moved since you bought it.
         </p>
-        <p className="ce-vault-muted">It stays in this browser: no account, no sign-up, nothing sent to us.</p>
-        <a className="ce-vault-btn" href="/">
-          Find a product
-        </a>
+        {addBox}
+        <p className="ce-vault-muted">The list stays in this browser. Nothing in it is sent to us.</p>
       </div>
     );
 
@@ -206,15 +214,17 @@ export function VaultView() {
       {file &&
         totals.map((t) => {
           const since = sinceAdded(valued, t.market);
+          const week = weekChange(valued, t.market);
           const prev = lastLook(prevDays, t.market);
           return (
-            <section key={t.market} className="ce-vault-total" aria-label={`Collection value in ${t.market}`}>
+            <Fragment key={t.market}>
+            <section className="ce-vault-total" aria-label={`Collection value in ${t.market}`}>
               <div className="ce-vault-label">
                 Worth today · {t.market} store prices, {t.currency}
               </div>
               <div className="ce-vault-big tabular">{formatMoney(t.nowCents, t.currency)}</div>
               <div className="ce-vault-moves">
-                {since && <Change from={since.from} to={since.to} currency={t.currency} label="since you added them" />}
+                {week && <Change from={week.from} to={week.to} currency={t.currency} label="this week" />}
                 {prev && <Change from={prev.c} to={t.nowCents} currency={t.currency} label={`since ${new Date(`${prev.d}T00:00:00Z`).toLocaleDateString(undefined, { day: "numeric", month: "short" })}`} />}
               </div>
               <div className="ce-vault-muted">
@@ -230,8 +240,15 @@ export function VaultView() {
                 {copied ? "Picture saved, link copied" : "Share my collection"}
               </button>
             </section>
+            <div className="ce-board-pair">
+              <SinceBoughtPanel items={valued} market={t.market} currency={t.currency} />
+              <MoversPanel items={valued} market={t.market} />
+            </div>
+            </Fragment>
           );
         })}
+      {addBox}
+      <CollectionGrid items={valued} ready={!!file} />
       {member && (
         <button
           type="button"
@@ -248,36 +265,6 @@ export function VaultView() {
           Export to spreadsheet (CSV)
         </button>
       )}
-      <ul className="ce-vault-list">
-        {valued.map((i) => {
-          const key = itemKey(i);
-          return (
-            <li key={key} className="ce-vault-row">
-              {i.image ? <img src={i.image} alt={i.name} width={56} height={56} loading="lazy" decoding="async" /> : <span className="ce-vault-ph" aria-hidden="true" />}
-              <div className="ce-vault-name">
-                <a href={i.href}>{i.name}</a>
-                <div className="ce-vault-muted">
-                  {i.market}
-                  {i.addedCents > 0 ? ` · ${formatMoney(i.addedCents, i.currency)} when added` : ""}
-                </div>
-              </div>
-              <div className="ce-vault-price tabular">
-                {i.nowCents != null ? formatMoney(i.nowCents * i.qty, i.currency) : <span className="ce-vault-muted">{file ? "Not in stock" : "…"}</span>}
-                {i.nowCents != null && i.addedCents > 0 && <Change from={i.addedCents * i.qty} to={i.nowCents * i.qty} currency={i.currency} label="" />}
-              </div>
-              <span className="ce-vault-qty" aria-label={`How many ${i.name} you own`}>
-                <button type="button" onClick={() => writeVault(setItemQty(readVault(), key, i.qty - 1))} aria-label="One fewer">
-                  −
-                </button>
-                <span className="tabular">{i.qty}</span>
-                <button type="button" onClick={() => writeVault(setItemQty(readVault(), key, i.qty + 1))} aria-label="One more">
-                  +
-                </button>
-              </span>
-            </li>
-          );
-        })}
-      </ul>
       <p className="ce-vault-muted">
         Values are the cheapest in-stock store price in each item&apos;s region today, the price you would pay to buy it again. They are not what a
         buyer would pay you. Prices are never converted between currencies.

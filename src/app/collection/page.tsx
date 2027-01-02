@@ -18,9 +18,9 @@ export const metadata: Metadata = {
 
 export default function CollectionPage() {
   return (
-    <div className="mx-auto w-full max-w-3xl py-6 sm:py-10">
+    <div className="mx-auto w-full max-w-5xl py-6 sm:py-10">
       <h1 className="page-title">My collection</h1>
-      <p className="page-lede">What everything you own is worth at today&apos;s store prices. Saved in this browser only.</p>
+      <p className="page-lede">What everything you own is worth at today&apos;s store prices. Saved in this browser.</p>
       <VaultView />
       <InlineAds page="collection" />
     </div>
