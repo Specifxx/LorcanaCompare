@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { InlineAds } from "@/components/InlineAds";
+import { TitleAds } from "@/components/TitleAds";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { WatchesView } from "@/components/premium/WatchesView";
 
@@ -14,10 +14,10 @@ export default function WatchesPage() {
     <div className="max-w-3xl py-6">
       <Breadcrumbs items={[{ name: "My price alerts" }]} />
       <h1 className="font-display text-3xl font-black mt-6">My price alerts</h1>
+      <TitleAds />
       <div className="mt-6">
         <WatchesView />
       </div>
-      <InlineAds page="watches" />
     </div>
   );
 }

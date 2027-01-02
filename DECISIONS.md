@@ -4550,3 +4550,11 @@ PRICE JUST MAKE THE BUTTON SAY "CHECK ON XXX""; "WE SHOULD STILL HAVE SOME EBAY 
   week's total is said only when the items it covers are at least half of the value.
 - `lib/vault-board.ts`, `components/vault/VaultBoard.tsx`, `board.css` and `CollectionHeaderLink.tsx` are the same files on nine card sites
   (Dex, MTG, TCG Prices, Gundam, Lorcana, YGO, Cyberpunk, Fab, SWU): change all nine. `tests/vault-board.test.ts`.
+
+## 2027-01-02: No page draws its TCGplayer and eBay strip at the bottom any more
+
+Owner: "why is the tcgplayer ad still at the bottom for some pages".
+
+Cause: on 30 December the strip went under the title on lists, sets, guides and tools; the collection, alerts, account and Premium pages kept their old block at the bottom.
+
+- The collection, alerts and the signed-in account have `TitleAds` under the title. The plans page and the sign-in form have no block. `tests/ads-for-everyone.test.ts`.
