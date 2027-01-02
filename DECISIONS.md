@@ -4558,3 +4558,15 @@ Owner: "why is the tcgplayer ad still at the bottom for some pages".
 Cause: on 30 December the strip went under the title on lists, sets, guides and tools; the collection, alerts, account and Premium pages kept their old block at the bottom.
 
 - The collection, alerts and the signed-in account have `TitleAds` under the title. The plans page and the sign-in form have no block. `tests/ads-for-everyone.test.ts`.
+
+## 2027-01-02: 44 more UK and EU shops
+
+Owner: "can we get some more eu and UK stores on our websitre please?"
+
+Lorcana Compare gains 30 UK and 14 EU shops (`src/content/stores.ts`), from one sweep of about 1,500 shops for all the card sites. Each was asked through this site's own
+reader and had sealed product of ours in stock, in pounds or euros.
+
+- Left out: shops under three months old, under a year old with no second sign of life, with no contact details, that take crypto only, that only hand
+  over at a counter, or that are a second address of a shop we list. A shop that refused us was not asked again.
+- English product only, as before. A euro-priced shop whose unmarked titles mostly mean German, French, Spanish or Italian boxes was left out of this
+  site: our readers can't tell those from English ones. No matching rule was changed.
