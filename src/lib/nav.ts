@@ -42,6 +42,7 @@ export function navGroups(o: NavOptions = {}): NavGroup[] {
       : [{ href: "/cards", label: "Card prices" }, { href: "/sets", label: "Set price guides" }, { href: "/sealed", label: "Sealed products" }]),
     ...(SITE.kits ? [{ href: "/kits", label: `${SITE.kits.label} kits` }] : []),
     { href: "/preorders", label: "Pre-orders" },
+    { href: "/events", label: "Events near you" },
     { href: "/tools/deal-finder", label: "Today's deals" },
     { href: "/movers", label: "Price movers" },
     { href: "/stores", label: "Stores we track" },

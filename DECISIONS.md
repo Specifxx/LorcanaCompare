@@ -4445,3 +4445,14 @@ every quarter". This replaces the figures and the February start in the entry ab
   monthly plan). One quiet line, no countdown, no pop-up. Its figures are worked out from the prices (`RISE_HEADLINE`, `RISE_LINE`).
 - It says the price for new members goes up every three months. That must stay true: the next rises are due 1 June, 1 September and 1 December 2027, and each
   is set before the one ahead of it happens. If a rise is ever skipped, take the sentence out the same day.
+
+## 2027-01-02: Local events near you (/events)
+
+Owner: "we should probably have events on our individual compare websites ... happening like locally within the region".
+
+- One page, `/events`: what local shops run, by region, state and day, with the price, the ticket link and a calendar file, then the big events where the
+  organiser has published dates. No page per city or event: those would be thin.
+- The list is the shops' own tickets, read once a day for every site by `Specifxx/tcgcompare` (`events.yml`, its `events` branch); this site copies its game's file
+  (`scripts/events-sync.ts` to `data/events.json`) and visits no shop. The publisher's event finder is linked, never copied.
+- Big events are typed by hand in `src/content/major-events.ts` with the page that says each date. A list over seven days old is hidden.
+- `lib/events/kit.ts` and `components/events/` are RiftCompare's, the same on every site but `adapter.tsx` and `look.ts`. The ops checks are on tcgcompare and TCGEmpire.
