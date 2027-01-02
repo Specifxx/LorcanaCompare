@@ -251,3 +251,10 @@ export function beatsAnswer(b: { compared: number; storeCheaper: number; medianS
 export function byMarket(line: (market: Market) => Part[]): MarketLines {
   return Object.fromEntries(MARKETS.map((m) => [m, line(m)] as const).filter(([, parts]) => parts.length > 0));
 }
+
+/** The first line of /market: how many products the shops have and what the week did to their prices (lib/market-board.ts). */
+export function marketAnswer(v: { inStock: number; tracked: number; tally: { compared: number; cheaper: number; dearer: number } | null }, m: Market, day: string | null): Part[] {
+  const { place } = PLACE[m];
+  const start = [`${SITE.name} found `, ...(v.inStock ? [`${v.inStock} of ${v.tracked} sealed ${SITE.gameShort} products in stock at shops in ${place}`] : [`no sealed ${SITE.gameShort} product in stock at the shops it checks in ${place}`]), ...onDay(day)];
+  return v.tally ? [...start, `: ${v.tally.cheaper} cost less than a week ago and ${v.tally.dearer} cost more.`] : [...start, "."];
+}
