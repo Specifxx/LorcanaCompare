@@ -1,3 +1,4 @@
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
@@ -63,6 +64,7 @@ export default function Preorders() {
         <h1 className="font-display text-3xl font-black md:text-4xl">{SITE.gameShort} pre-orders</h1>
         <AnswerLine lines={byMarket((mk) => preordersAnswer(answers, mk))} />
         {PREORDER_COPY.intro && <p className="mt-3 max-w-3xl text-muted" dangerouslySetInnerHTML={{ __html: PREORDER_COPY.intro }} />}
+        <RegionLine />
         <TitleAds />
       </header>
       {upcoming.length > 0 && (

@@ -1,3 +1,4 @@
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -39,6 +40,7 @@ export default function RarityHub({ params }: { params: { slug: string } }) {
       <header>
         <h1 className="font-display text-3xl font-black">{h.label} {SITE.gameShort} card prices</h1>
         <p className="mt-2 text-muted">{h.items.length} {h.label} cards{priced.length ? `, from ${money(refCents(priced[priced.length - 1].id))} to ${money(refCents(priced[0].id))}` : ""}. Open any card to compare every store.</p>
+        <RegionLine />
         <TitleAds />
       </header>
       <TileGrid items={h.items.slice(0, 120)} controls="rarity" />
