@@ -12,7 +12,7 @@ test("the Amazon row needs a real price: no price, no row", () => {
   assert.doesNotMatch(s, /Check Amazon|Also check on Amazon/);
 });
 
-test("Fetch TCG is a paid row (owner, 2026-12-14), unpinned until it earns (2026-12-16, FETCH_PINNED): when pinned under Amazon, small Ad tag, through /go, never Best price", () => {
+test("Fetch TCG is a paid row (owner, 2026-12-14), not pinned since 2027-01-02 (FETCH_PINNED): when pinned under Amazon, small Ad tag, through /go, never Best price", () => {
   const s = read("PriceTable.tsx");
   const m = s.match(/data-fetch-row[\s\S]{0,2500}/);
   assert.ok(m, "the Fetch row is drawn");
