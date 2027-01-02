@@ -45,8 +45,8 @@ test("the order: TCGplayer under the photo; eBay, the price history, then the pr
   assert.ok(at("<QuickTcgListings ") < at("<QuickEbayListings "));
   assert.ok(at("<QuickEbayListings ") < at("<PriceHistory "));
   assert.ok(at("<PriceHistory ") < at("<PriceTable "));
-  // A phone's one list keeps that order: eBay 1, TCGplayer 2, history 3, rows 4.
-  for (const [what, order] of [["<QuickEbayListings ", 1], ["<QuickTcgListings ", 2]] as const) assert.match(qv.slice(at(what), at(what) + 220), new RegExp(`order-${order} `));
+  // A phone's one list keeps that order: TCGplayer 1, eBay 2, history 3, rows 4.
+  for (const [what, order] of [["<QuickTcgListings ", 1], ["<QuickEbayListings ", 2]] as const) assert.match(qv.slice(at(what), at(what) + 220), new RegExp(`order-${order} `));
 });
 
 test("ads: labelled, sponsored, through /go under their own placements, never Amazon", () => {

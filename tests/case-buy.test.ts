@@ -20,14 +20,14 @@ test("today's boxes with a case in their set get the block, and it says only wha
   }
 });
 
-test("on the page and in the quick view, above the rows and under the history; eBay first; a tagged ad for everyone", () => {
+test("on the page and in the quick view, above the rows and under the history; TCGplayer first; a tagged ad for everyone", () => {
   const page = read("src/app/card/[slug]/page.tsx"), quick = read("src/components/QuickView.tsx"), block = read("src/components/CaseBuy.tsx");
   assert.ok(page.indexOf('id="history"') < page.indexOf("<CaseBuy ") && page.indexOf("<CaseBuy ") < page.indexOf("<PriceTable "));
   assert.ok(quick.indexOf("<PriceHistory ") < quick.indexOf("<CaseBuy ") && quick.indexOf("<CaseBuy ") < quick.indexOf("<PriceTable "));
   assert.match(read("src/app/api/quick/[slug]/route.ts"), /kase: caseBuyFor\(p\)/);
   assert.match(block, /data-ad="case-buy" data-tier="case"/);
   assert.match(block, /sponsored nofollow noopener/);
-  assert.ok(block.indexOf("ebay.href") < block.indexOf("data.tcg.url"));
+  assert.ok(block.indexOf("data.tcg.url") < block.indexOf("ebay.href"));
   assert.doesNotMatch(block, /bx-only|amazon|className="[^"]*fixed/i);
 });
 

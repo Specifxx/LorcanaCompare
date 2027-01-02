@@ -94,6 +94,9 @@ export function QuickTcgListings({ ads, searchUrl, page = false, className = "" 
                   <span className="line-clamp-2 text-xs leading-4 text-muted">{t.name}</span>
                   <span className="block whitespace-nowrap text-sm font-extrabold tabular-nums text-ink">{price}</span>
                 </span>
+                <span className="shrink-0 rounded-md bg-[#1f6fe5] px-3 py-1.5 text-xs font-bold text-[#ffffff]" aria-hidden="true">
+                  View
+                </span>
                 <span className="sr-only">, on TCGplayer</span>
               </a>
             </li>
