@@ -14,8 +14,11 @@ test("no route gate hides ads on any page", () => {
   assert.match(layout, /<PhoneDockAds \/>/);
 });
 
-test("premium, account, collection and watches pages carry the page banners", () => {
-  for (const d of ["premium", "account", "collection", "watches"]) assert.match(read(`src/app/${d}/page.tsx`), /<InlineAds page=/, d);
+// Under the title, never below the content (owner, 2027-01-02: "why is the tcgplayer ad still at the bottom for some pages"). The plans
+// page leads with the plans; the account page has the strip once signed in.
+test("collection, watches and the signed-in account carry the strip under the title, and no list page has a block at the bottom", () => {
+  for (const f of ["app/collection/page", "app/watches/page", "components/premium/SignIn"]) assert.match(read(`src/${f}.tsx`), /<TitleAds \/>/, f);
+  for (const d of ["premium", "account", "collection", "watches"]) assert.doesNotMatch(read(`src/app/${d}/page.tsx`), /<InlineAds/, d);
 });
 
 test("no ad component depends on who is visiting", () => {

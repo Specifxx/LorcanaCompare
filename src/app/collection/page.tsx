@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { InlineAds } from "@/components/InlineAds";
+import { TitleAds } from "@/components/TitleAds";
 import { VaultView } from "@/components/vault/VaultView";
 import { SITE } from "@/site.config";
 import { fitDescription } from "@/lib/seo-title";
@@ -21,8 +21,8 @@ export default function CollectionPage() {
     <div className="mx-auto w-full max-w-3xl py-6 sm:py-10">
       <h1 className="page-title">My collection</h1>
       <p className="page-lede">What everything you own is worth at today&apos;s store prices. Saved in this browser only.</p>
+      <TitleAds />
       <VaultView />
-      <InlineAds page="collection" />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { TitleAds } from "@/components/TitleAds";
 import { TrialNote } from "@/components/plans/TrialNote";
 import { useEffect, useState } from "react";
 import { GOOGLE_CLIENT_ID, emailSignInLink, readStored, signInWithGoogle, untilLine, writeStored } from "@/lib/premium-member";
@@ -52,6 +53,7 @@ function AccountHub() {
         </button>
       </div>
       <div className="mx-auto max-w-md">
+        <TitleAds />
         <MemberRewards token={v.info.t} />
       </div>
     </>

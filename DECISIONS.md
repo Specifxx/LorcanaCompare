@@ -4525,3 +4525,11 @@ Owner, on cardwatch.net, mydextcg.com, tcgcompare.com and pokeprice.gg: "I want 
   moves. A week's change needs two shops on both days; a move over 40% is left out as a listing mistake. It counts and dates, and never says where a price will go. Seven days
   only, because longer history is a member feature. No shop is named as the cheapest.
 - `lib/release-timeline.ts`, `lib/market-board.ts`, `lib/market-data.ts` and both pages are the same files on the seven sealed card sites. `tests/market-timeline.test.ts`.
+
+## 2027-01-02: No page draws its TCGplayer and eBay strip at the bottom any more
+
+Owner: "why is the tcgplayer ad still at the bottom for some pages".
+
+Cause: on 30 December the strip went under the title on lists, sets, guides and tools; the collection, alerts, account and Premium pages kept their old block at the bottom.
+
+- The collection, alerts and the signed-in account have `TitleAds` under the title. The plans page and the sign-in form have no block. `tests/ads-for-everyone.test.ts`.

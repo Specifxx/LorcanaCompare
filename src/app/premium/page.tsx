@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { InlineAds } from "@/components/InlineAds";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SitePlans } from "@/components/premium/SitePlans";
 import { PREMIUM_PRICE_LINE } from "@/lib/premium-member";
@@ -29,7 +28,6 @@ export default function PremiumPage() {
         account for all our price comparison sites. Questions?{" "}
         <a href={`mailto:${SITE.supportEmail}`} className="underline">{SITE.supportEmail}</a>
       </p>
-      <InlineAds page="premium" />
     </>
   );
 }
