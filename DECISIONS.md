@@ -4503,3 +4503,15 @@ Owner, on mydextcg.com's search bar: "if you like search a set or a card number,
 - `lib/card-find.ts` (set names, codes, mistyped words) is the same file on DexCompare, MTG Compare and the sealed card sites; change all of them. `search-sets.ts` is the same on
   the sealed ones. The ideas are common to every card search; the words and the code are ours.
 - `tests/card-find.test.ts`, `tests/search-sets.test.ts`.
+
+## 2027-01-02: One MSRP guide, list prices beside today's
+
+From the study of tcgcompare.com (owner: "copy like how the SEO is doing and the strategy around that"): its list-price page per game answers a question people ask by name
+("<product> msrp"), and no page here did.
+
+- One guide, one address: a list price for each recent product, the lowest in-stock US shop price beside it, and how far apart they are. New sets are added to
+  `src/content/msrp.ts`; never one page per product.
+- A list price goes in only when somebody published it for that product (publisher, its distributor or the trade press), with the page it came from. What we work out ourselves
+  (24 packs times the pack's price) carries a star. Nothing published: the product is left out, and no other country's price is worked out from the US one.
+- `{{msrp:GROUP}}` and `{{msrpcount:GROUP}}` (`lib/msrp-table.ts`, the same file on the sealed card sites) read US shops only: no eBay, TCGplayer or Amazon, and no shop is named.
+- `tests/msrp.test.ts`.

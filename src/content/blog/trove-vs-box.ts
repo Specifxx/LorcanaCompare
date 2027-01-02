@@ -54,6 +54,7 @@ export const post: Post = {
 <li><b>Check the set name.</b> Every set has its own Trove, and older ones cost more as they sell out.</li>
 <li><b>Buy sealed product from a store you trust.</b> See <a href="/blog/how-to-spot-fake-lorcana-cards">how to spot fake Lorcana cards</a>.</li>
 </ol>
+<p>List prices for every recent set are on <a href="/blog/lorcana-msrp-booster-box-trove-pack-prices">the Lorcana MSRP page</a>.</p>
 `,
   faq: [
     { q: "What is in a Lorcana Illumineer's Trove?", a: "Eight booster packs of the set, card dividers and a storage box for a collection. The packs are the same packs found in a booster box." },
