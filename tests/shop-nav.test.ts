@@ -44,7 +44,7 @@ test("the scale hubs are in the sitemap and the CDN rules", () => {
 
 test("the search finds a product by its set code and the header box names what it finds", () => {
   assert.match(readFileSync("src/app/api/search/route.ts", "utf8"), /setById\(p\.setId\)\?\.code/);
-  assert.match(readFileSync("src/components/SearchBox.tsx", "utf8"), /Search cards, sealed, /);
+  assert.match(readFileSync("src/components/SearchBox.tsx", "utf8"), /Set, product or card number/);
 });
 
 // Owner, 2026-11-09: every dropdown is one shared mega menu (components/NavMenu.tsx), and Deals & stock has its own.

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { track } from "@vercel/analytics";
+import { SetChips } from "@/components/SetChips";
 import { FamilySearch } from "@/components/FamilySearch";
 
 interface Hit { slug: string; href?: string; name: string; set: string; image: string | null; price: string; number: string | null; rarity: string | null; kind?: string }
@@ -22,10 +23,14 @@ export function CardSearch() {
   const q = useSearchParams().get("q") ?? "";
   const [hits, setHits] = useState<Hit[] | null>(null);
   const [fixed, setFixed] = useState<string | null>(null);
+  const [sets, setSets] = useState<Hit[]>([]);
+  const [card, setCard] = useState<string | null>(null);
   const [popular, setPopular] = useState<Hit[]>([]);
   useEffect(() => {
     if (!q) return setHits(null);
-    fetch(`/api/search?q=${encodeURIComponent(q)}&limit=60`).then((r) => r.json()).then((d: { hits: Hit[]; fixed?: string | null; popular?: boolean }) => {
+    fetch(`/api/search?q=${encodeURIComponent(q)}&limit=60`).then((r) => r.json()).then((d: { hits: Hit[]; fixed?: string | null; popular?: boolean; sets?: Hit[]; card?: string }) => {
+        setSets(d.sets ?? []);
+        setCard(d.card ?? null);
         setHits(d.popular ? [] : d.hits);
         setPopular(d.popular ? d.hits : []);
         setFixed(d.fixed ?? null);
@@ -41,6 +46,8 @@ export function CardSearch() {
     <section className="mt-8" aria-live="polite">
       <h2 className="mb-3 font-display text-xl font-bold sm:mb-4 sm:text-2xl">Results for “{q}”</h2>
       {fixed && hits && hits.length > 0 && <p className="-mt-2 mb-3 text-sm text-muted">Showing results for “<b className="text-ink">{fixed}</b>”.</p>}
+      {card && <p className="-mt-2 mb-3 text-sm text-muted"><b className="text-ink">{card}</b> is a card from this set. We compare sealed product, so here is what it comes in.</p>}
+      {sets.length > 0 && <SetChips sets={sets} />}
       {hits === null && <p className="text-sm leading-6 text-muted">Searching…</p>}
       {/* No results: a short paragraph close to the height "Searching…" held, so the page below barely moves (results arrive after paint). */}
       {hits?.length === 0 && (

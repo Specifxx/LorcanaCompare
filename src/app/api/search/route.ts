@@ -4,6 +4,7 @@ import { products, refCents, setById } from "@/lib/data";
 import { money } from "@/lib/format";
 import { shortName } from "@/lib/names";
 import { tokens } from "@/lib/slug";
+import { searchSets } from "@/lib/search-sets";
 import { kitBestByMarket, kitImage, kits } from "@/lib/kits";
 import { expandAliases, suggestWords } from "@/lib/fuzzy";
 import { summaryOf } from "@/lib/data";
@@ -135,5 +136,8 @@ export function GET(req: Request) {
           { limit: 2, tiers: [0, 1] },
         ).map((p) => ({ slug: p.slug, href: `/card/${p.slug}`, name: shortName(p.name), set: setById(p.setId)?.name ?? "", image: p.image, price: money(refCents(p.id)), kind: p.kind, number: p.number, rarity: p.rarity }))
       : [];
-  return NextResponse.json({ hits: all2, fixed, popular, ...(lead.length ? { lead } : {}) }, { headers: { "Cache-Control": "public, s-maxage=21600, stale-while-revalidate=86400" } });
+  // The set the words name, and for a card's number ("GD01-001") the set it is from with its sealed product (lib/search-sets.ts).
+  const named = want.length ? searchSets(q, popular ? [] : scored.slice(0, 3).map(({ i }) => all[i].setId), limit) : null;
+  if (named?.card) return NextResponse.json({ hits: named.hits, sets: named.sets, card: named.card }, { headers: { "Cache-Control": "public, s-maxage=21600, stale-while-revalidate=86400" } });
+  return NextResponse.json({ hits: all2, ...(named?.sets.length ? { sets: named.sets } : {}), fixed, popular, ...(lead.length ? { lead } : {}) }, { headers: { "Cache-Control": "public, s-maxage=21600, stale-while-revalidate=86400" } });
 }

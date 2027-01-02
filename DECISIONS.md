@@ -4492,3 +4492,14 @@ Owner: "don't make fetch TCG like a priority price row. It shouldn't be at the v
 - It keeps its small Ad tag, its referral link and its click count. The methodology page says it sits in price order.
 - Turn the pin back on only when the owner asks.
 - The site is sealed only and Fetch lists single cards, so no page draws the row today; the switch and the order are kept right for the day one does.
+
+## 2027-01-02: The search box finds sets and card numbers
+
+Owner, on mydextcg.com's search bar: "if you like search a set or a card number, like the search bar should also still work as well."
+
+- This site lists sealed product, so a card's number ("GD01-001", "LOB-EN001", "SOR 012", "12/204 14") found nothing. Now it finds the set the card is from and that
+  set's products (`lib/search-sets.ts`). A set's name or code ("OBF", "sv3") puts a link to the set page first.
+- It only adds: a number is read only when the words found no product, a code more than three sets share names none of them, and nothing here touches store matching.
+- `lib/card-find.ts` (set names, codes, mistyped words) is the same file on DexCompare, MTG Compare and the sealed card sites; change all of them. `search-sets.ts` is the same on
+  the sealed ones. The ideas are common to every card search; the words and the code are ours.
+- `tests/card-find.test.ts`, `tests/search-sets.test.ts`.
