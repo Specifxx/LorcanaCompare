@@ -26,12 +26,12 @@ test("a visitor sees their own eBay's listings; where those are few, eBay US's f
   assert.equal(new Set(uk.map((x) => x.t.id)).size, uk.length);
 });
 
-test("nothing to list draws nothing: no photo no tile, no tiles no block, an older cached answer is safe", () => {
+test("nothing to list: no photo no tile; TCGplayer's block is not drawn, eBay's shows tagged searches (owner, 2027-01-02), an older cached answer is safe", () => {
   assert.deepEqual(quickEbayTiles({ ebay: { US: [tile(1, 1, "USD", null)] }, tcgplayer: [] }, "US"), []);
   assert.deepEqual(quickEbayTiles(undefined, "UK"), []);
   assert.deepEqual(quickTcgTiles(undefined), []);
   assert.equal(quickTcgTiles({ ebay: {}, tcgplayer: many(1, 9) }).length, QUICK_TCG_MAX);
-  assert.equal((readFileSync("src/components/QuickListings.tsx", "utf8").match(/if \(!tiles\.length\) return null;/g) ?? []).length, 2);
+  assert.equal((readFileSync("src/components/QuickListings.tsx", "utf8").match(/if \(!tiles\.length\) return null;/g) ?? []).length, 1);
 });
 
 test("the order: TCGplayer under the photo; eBay, the price history, then the price rows", () => {
@@ -51,7 +51,7 @@ test("the order: TCGplayer under the photo; eBay, the price history, then the pr
 
 test("ads: labelled, sponsored, through /go under their own placements, never Amazon", () => {
   const s = readFileSync("src/components/QuickListings.tsx", "utf8");
-  assert.equal((s.match(/>Ad · live listings</g) ?? []).length, 2);
+  assert.equal((s.match(/Ad · live listings/g) ?? []).length, 2);
   assert.match(s, /const REL = "sponsored nofollow noopener"/);
   assert.equal((s.match(/href=\{goHref\(/g) ?? []).length, (s.match(/<a /g) ?? []).length);
   assert.equal((s.match(/rel=\{REL\}/g) ?? []).length, (s.match(/<a /g) ?? []).length);

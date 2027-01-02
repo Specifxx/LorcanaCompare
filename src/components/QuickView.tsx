@@ -22,6 +22,7 @@ import type { FetchRows } from "@/lib/fetchtcg";
 import type { CardAds } from "@/lib/card-ads";
 import type { CaseBuyData } from "@/lib/case-buy";
 import { CaseBuy } from "./CaseBuy";
+import { tcgProductUrl } from "@/lib/affiliate";
 import { SITE } from "@/site.config";
 import { QuickCheapest, QuickEbayListings, QuickTcgListings } from "./QuickListings";
 interface Head {
@@ -224,7 +225,7 @@ export function QuickView() {
                 <>
                   {/* eBay, TCGplayer and Amazon are ordinary rows at the top of the price table (owner, 2026-12-05). */}
                   {data.kase && <CaseBuy data={data.kase} page="quickview" className="mb-3" />}
-                  <PriceTable offers={data.offers} shipTo={data.shipTo} fx={data.fx} productId={data.id} page="quickview" maxRows={10} amazon={data.amazon} tableId={null} fetchTcg={data.fetchTcg ?? null} image={data.img} cartTitle={data.name} checkedAt={data.checkedAt ?? null} />
+                  <PriceTable offers={data.offers} shipTo={data.shipTo} fx={data.fx} productId={data.id} page="quickview" ebayQuery={data.adSearch?.ebayQuery ?? data.name} tcgUrl={tcgProductUrl(data.id)} maxRows={10} amazon={data.amazon} tableId={null} fetchTcg={data.fetchTcg ?? null} image={data.img} cartTitle={data.name} checkedAt={data.checkedAt ?? null} />
                   <p className="mt-2 text-xs leading-snug text-muted">Affiliate links: {SITE.name} may earn a commission from eBay and TCGplayer purchases, at no cost to you.</p>
                 </>
               ) : (

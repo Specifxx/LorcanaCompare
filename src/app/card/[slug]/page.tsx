@@ -41,8 +41,8 @@ import { AdSlot } from "@/components/AdSlot";
 import { InlineAds } from "@/components/InlineAds";
 import { adSearch, quickViewAds, cardAds } from "@/lib/card-ads";
 import { ADS_ON } from "@/lib/traffic-gate";
-import { amazonSearchUrls } from "@/lib/affiliate";
-import { amazonCarries, amazonCells } from "@/lib/amazon-live";
+import { amazonSearchUrls, tcgProductUrl } from "@/lib/affiliate";
+import { amazonCells } from "@/lib/amazon-live";
 import { fetchRowsFor } from "@/lib/fetchtcg";
 import { abs } from "@/lib/site";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -174,7 +174,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   const fetchTcg = p.kind === "card" ? fetchRowsFor({ name: p.name, number: p.number, setName: set?.name ?? null }) : null;
   // A card page offers its set's booster box and case (lib/open-set.ts; owner 2026-12-17: "put a lot of focus on boxes and cases").
   const openSet = p.kind === "card" ? openSetPicks(sealedInSet(p.setId), (id) => summaryOf(id)) : [];
-  const amazon = p.kind === "sealed" && amazonCarries(p) ? amazonCells(p.id, amazonSearchUrls(`${SITE.game} ${name}`)) : null;
+  const amazon = p.kind === "sealed" ? amazonCells(p.id, amazonSearchUrls(`${SITE.game} ${name}`)) : null;
   return (
     <article className="flex flex-col gap-8">
       {/* Product markup only when a real in-stock US offer backs it (2026-11-04,
@@ -270,7 +270,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <CheckedAgo at={m?.updatedAt} />
             </div>
             {kase && <CaseBuy data={kase} page="item" className="mb-3" />}
-            <PriceTable {...shippedOffers(e.offers)} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} fetchTcg={fetchTcg} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checkedAt={m?.updatedAt ?? null} />
+            <PriceTable {...shippedOffers(e.offers)} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" ebayQuery={`${ebayQueryOf(set)} ${name}`.trim()} tcgUrl={tcgProductUrl(p.id)} amazon={amazon} fetchTcg={fetchTcg} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checkedAt={m?.updatedAt ?? null} />
               {options.length > 0 && <SetOption options={options} />}
             {/* Fiverr usability review, 2026-11-25: "is this looking at all the pricing, or only the sites you get a commission from?" */}
             <p className="mt-2 text-xs text-muted">

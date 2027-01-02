@@ -62,8 +62,8 @@ export function SealedQuickBuy({ items, title, upcoming = false, from = "set_qui
               </div>
               <div className="flex shrink-0 flex-col items-stretch gap-2 sm:flex-row-reverse sm:items-center">
               {o?.source === "tcgplayer" ? (
-                <a href={goHref(o, p.id, from)} rel="sponsored nofollow noopener" target="_blank" className={`btn-soft min-h-10 shrink-0 whitespace-nowrap`}>
-                  Buy now <span aria-hidden="true">↗</span>
+                <a href={goHref(o, p.id, from)} rel="sponsored nofollow noopener" target="_blank" className="btn-buy min-h-10 shrink-0 whitespace-nowrap">
+                  View deal <span aria-hidden="true">↗</span>
                 </a>
               ) : (
                 <Link href={`/card/${p.slug}`} className={`${o ? "btn-soft" : "btn-ghost"} min-h-10 shrink-0 px-3 py-1.5`}>{o ? "See prices" : "Compare"}</Link>
@@ -86,7 +86,7 @@ function EbayButton({ id, slug, name, held, from }: { id: number; slug: string; 
   useEffect(() => setNow(Date.now()), []);
   const link = ebayTurnLink({ id, slug, name, image: null, cents: 0, currency: "USD", url: "", ref: null, eb: held }, market, now ?? Number.MAX_SAFE_INTEGER, `${from}_ebay`);
   return (
-    <a href={link.href} rel="sponsored nofollow noopener" target="_blank" aria-label={`${name} on eBay${link.price ? `, ${link.price}` : ""}`} className="btn-soft min-h-11 shrink-0 justify-center whitespace-nowrap">
+    <a href={link.href} rel="sponsored nofollow noopener" target="_blank" aria-label={`${name} on eBay${link.price ? `, ${link.price}` : ""}`} className="btn-buy min-h-11 shrink-0 justify-center whitespace-nowrap">
       eBay{link.price && <b className="tabular-nums">{link.price}</b>} <span aria-hidden="true">↗</span>
     </a>
   );
