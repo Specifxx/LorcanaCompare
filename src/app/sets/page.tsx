@@ -1,3 +1,4 @@
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
@@ -53,6 +54,7 @@ export default function Sets() {
         <PageFan srcs={listed.map((x) => ofType(x.items, "Booster Box")?.image)} />
         <h1 className="list-h1 font-display text-3xl font-black">{heading}</h1>
         {answer ? <AnswerLine lead={lead} lines={byMarket((m) => newestSetAnswer(answer, m, `${heading} ${lead}`))} tail={rest} className="mt-3 max-w-3xl text-sm text-muted" /> : <p className="mt-3 max-w-3xl text-sm text-muted">{rest}</p>}
+        <RegionLine />
         <TitleAds />
       </header>
       <div className="set-table">

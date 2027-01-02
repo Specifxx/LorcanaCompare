@@ -1,3 +1,4 @@
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
@@ -43,6 +44,7 @@ export default function Cards() {
         <p className="mt-2 text-muted">{SITE.sealedOnly ? "Search any booster box, case or deck, or browse by set. Every product page compares all the stores we track." : "Search any card, or browse by set. Every card page compares all the stores we track."}</p>
         <div className="mt-3 max-w-xl"><SearchBox /></div>
         <Suspense><CardSearch /></Suspense>
+        <RegionLine />
         <TitleAds />
       </header>
 

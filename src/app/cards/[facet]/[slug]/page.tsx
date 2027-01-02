@@ -1,3 +1,4 @@
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -73,6 +74,7 @@ export default function AttrHubPage({ params }: { params: { facet: string; slug:
           {over10 ? `; ${over10} of them are worth $10 or more` : ""}.
           {top ? <> The most valuable is <Link className="link" href={`/card/${top.slug}`}>{shortName(top.name)}</Link> at {money(refCents(top.id))}.</> : null} Open any card to compare every store and eBay.
         </p>
+        <RegionLine />
         <TitleAds />
       </header>
       <TileGrid items={h.items.slice(0, 120)} controls="facet" />

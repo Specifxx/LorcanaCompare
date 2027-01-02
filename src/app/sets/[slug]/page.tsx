@@ -1,6 +1,7 @@
 import { LaunchAlertRow } from "@/components/LaunchAlertRow";
 import { OpenPacks } from "@/components/OpenPacks";
 import { hasVirtualPack } from "@/lib/virtual-pack";
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import { setCopy } from "@/content/sets";
 import type { Product } from "@/lib/site-types";
@@ -143,6 +144,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
         <PageFan srcs={sealed.slice(0, 3).map((p) => p.image)} />
         <p className="text-xs uppercase tracking-wide text-brand-400">{s.upcoming ? "Upcoming" : "Released"} {s.releasedOn}</p>
         <h1 className="list-h1 font-display text-3xl font-black">{heading}</h1>
+        <RegionLine />
         <TitleAds own={ADS_ON ? cardAds({ setId: s.id, kind: "sealed", limit: 8 }).tcgplayer : undefined} about={{ id: s.id, name: s.name }} />
         <ShareButton path={`/sets/${s.slug}`} name={`${s.name} prices`} medium="set" text={`${s.name}: every price compared on ${SITE.name}`} className="mt-3" />
         {SITE.sealedOnly ? (

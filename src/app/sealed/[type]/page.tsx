@@ -1,3 +1,4 @@
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import { MoreRow } from "@/components/MoreRow";
 import { fitDescription } from "@/lib/seo-title";
@@ -55,6 +56,7 @@ export default function SealedHub({ params }: { params: { type: string } }) {
         <PageFan srcs={items.map((p) => p.image)} />
         <h1 className="list-h1 font-display text-3xl font-black">{SITE.gameShort} {h.label.toLowerCase()}</h1>
         <p data-answer="" className="mt-2 max-w-3xl text-muted">{typeAnswer(h, rows, day)}</p>
+        <RegionLine />
         <TitleAds />
       </header>
       <section>
