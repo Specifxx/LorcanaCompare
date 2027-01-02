@@ -89,6 +89,7 @@ ${storyFigures([
 <li><b>Waiting for Inkdark:</b> use US$143.76 as the line. Above it you are paying extra to be early.</li>
 </ul>
 <p>Selling a few pulls to pay for the box? Check what you keep with the <a href="/tools/selling-fees">selling fee calculator</a> before you count on it.</p>
+<p>To see whether a price is fair, set it beside the list price: <a href="/blog/lorcana-msrp-booster-box-trove-pack-prices">Lorcana MSRP for boxes, Troves and packs</a>.</p>
 `,
   faq: [
     { q: "What is the cheapest Lorcana booster box?", a: "Into the Inklands and Azurite Sea, both about US$112 on TCGplayer's market on 28 December 2026. Neither set is legal in Core Constructed, except for cards printed again in Fabled or later." },
