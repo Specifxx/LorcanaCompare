@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { money } from "@/lib/format";
 import { goHref } from "@/lib/affiliate";
+import { buyButtonClass } from "@/lib/buy-button";
 import { sourceName } from "@/components/PriceTable";
 import { useMarket } from "@/components/ClientPrefs";
 import { CURRENCY, type Market, type Offer } from "@/lib/site-types";
@@ -110,7 +111,7 @@ export function BasketResult({ res, market, share = false }: { res: Result; mark
                   <td className="px-3 py-2">{l.product ? <a className="hover:underline" href={`/card/${l.product.slug}`}>{l.product.name}</a> : <span className="text-down">Not found: {l.query}</span>}{l.product && <span className="block text-xs text-muted">{l.product.set}</span>}</td>
                   <td className="px-3 py-2 text-muted">{l.cheapest ? sourceName(l.cheapest) : "—"}</td>
                   <td className="px-3 py-2 text-right font-semibold">{l.cheapest ? money(l.cheapest.cents * l.qty, l.cheapest.currency) : "—"}</td>
-                  <td className="px-3 py-2 text-right">{l.cheapest && <a className="btn-buy" rel="sponsored nofollow noopener" target="_blank" href={goHref(l.cheapest, l.product?.id, "best-basket")}>Buy</a>}</td>
+                  <td className="px-3 py-2 text-right">{l.cheapest && <a className={buyButtonClass(l.cheapest.source)} rel="sponsored nofollow noopener" target="_blank" href={goHref(l.cheapest, l.product?.id, "best-basket")}>View deal</a>}</td>
                 </tr>
               ))}
             </tbody>
@@ -181,7 +182,7 @@ function SplitSection({ split }: { split: NonNullable<Result["split"]> }) {
                       {l.qty}× {l.name}
                     </span>
                     <span className="font-semibold">{fmt(l.unitCents * l.qty)}</span>
-                    <a className="btn-buy" rel="sponsored nofollow noopener" target="_blank" href={l.url}>
+                    <a className="btn-store" rel="sponsored nofollow noopener" target="_blank" href={l.url}>
                       Buy
                     </a>
                   </li>

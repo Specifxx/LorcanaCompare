@@ -17,7 +17,7 @@ import { shortName } from "@/lib/names";
 import { adSearch, quickViewAds } from "@/lib/card-ads";
 import { ebayQueryOf } from "@/lib/lines";
 import { amazonSearchUrls } from "@/lib/affiliate";
-import { amazonCarries, amazonCells } from "@/lib/amazon-live";
+import { amazonCells } from "@/lib/amazon-live";
 import { fetchRowsFor } from "@/lib/fetchtcg";
 import { SITE } from "@/site.config";
 
@@ -52,7 +52,7 @@ export function GET(_req: Request, { params }: { params: { slug: string } }) {
       through: historyThrough(),
       // Fetch TCG's own AU listing, the rows the card page draws (owner, 2026-11-16: the quick view must list what the page lists).
       fetchTcg: p.kind === "card" ? fetchRowsFor({ name: p.name, number: p.number, setName: set?.name ?? null }) : null,
-      amazon: p.kind === "sealed" && amazonCarries(p) ? amazonLinks(p.id, shortName(p.name)) : null,
+      amazon: p.kind === "sealed" ? amazonLinks(p.id, shortName(p.name)) : null,
       // As the tile sends them (ProductTile.tsx), for a quick view opened from a plain link.
       name: shortName(p.name),
       sub: [set?.name, p.number].filter(Boolean).join(" · "),

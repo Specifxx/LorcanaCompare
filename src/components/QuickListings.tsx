@@ -1,9 +1,11 @@
 "use client";
 // The quick view's listings (owner, 2026-12-28: "they should be at the very, very top of the quick view"): eBay's live listings first on
 // the right, TCGplayer's under the photo on the left. Real listings from the day's import (no eBay call of their own), each in the
-// currency its seller charges (the product pages draw them too since 2026-12-30: `page`, its own click tag), through /go with rel sponsored and a small "Ad" label. A block with nothing to list is not drawn.
-// Each tile ends in a solid "View on eBay" button (owner, 2026-12-30: "get more eBay ads more attention").
+// currency its seller charges (the product pages draw them too since 2026-12-30: `page`, its own click tag), through /go with rel sponsored and a small "Ad" label. 
+// Each tile ends in a green "View deal" (owner, 2027-01-02). With no eBay listing held the block shows tagged searches, "Check on eBay", with
+// no price and no API call ("WE SHOULD STILL HAVE SOME EBAY ADS … JUST NOT USING THE API"); an empty TCGplayer block is not drawn.
 import { ebaySearchUrl, goHref } from "@/lib/affiliate";
+import { DEAL_LABEL, checkButtonLabel } from "@/lib/buy-button";
 import { tcgAdPrice } from "@/lib/ad-price";
 import type { CardAds } from "@/lib/card-ads";
 import { money } from "@/lib/format";
@@ -11,6 +13,7 @@ import { priceRows, totalCents } from "@/lib/price-rows";
 import { quickEbayTiles, quickTcgTiles } from "@/lib/quick-listings";
 import { useShipMode } from "@/lib/ship-mode";
 import type { Market, Offer } from "@/lib/site-types";
+import { SITE } from "@/site.config";
 import { CaseTag } from "./CaseTag";
 import { useMarket } from "./ClientPrefs";
 
@@ -26,7 +29,11 @@ export function QuickEbayListings({ ads, query, productId, page = false, classNa
   const { market } = useMarket();
   const tiles = quickEbayTiles(ads, market);
   const tag = page ? "item-ebay" : "quickview-ebay";
-  if (!tiles.length) return null;
+  // This product first, then its set's others (their photos are TCGplayer's): searches, never a price.
+  const searches = [{ key: "own", id: productId, name: query, query, image: null as string | null }, ...quickTcgTiles(ads).map((t) => ({ key: String(t.id), id: t.id, name: t.name, query: `${SITE.gameShort} ${t.name}`, image: t.image }))];
+  const own = searches.findIndex((t, i) => i > 0 && t.id === productId);
+  if (own > 0) searches[0] = { ...searches[own]!, query };
+  if (own > 0) searches.splice(own, 1);
   const site = (EBAY_SITES.includes(market) ? market : "US") as "US" | "UK" | "AU" | "CA";
   return (
     <div data-ad="" data-qv-ebay="" role="group" aria-label="Ad: eBay" className={`min-w-0 ${className}`}>
@@ -34,7 +41,7 @@ export function QuickEbayListings({ ads, query, productId, page = false, classNa
         <span className="text-base font-extrabold leading-none tracking-tight" aria-label="eBay">
           <span className="text-[#e53238]">e</span><span className="text-[#0064d2]">b</span><span className="text-[#f5af02]">a</span><span className="text-[#86b817]">y</span>
         </span>
-        <span className={LABEL}>Ad · live listings</span>
+        <span className={LABEL}>{tiles.length ? "Ad · live listings" : "Ad"}</span>
         <a href={goHref({ url: ebaySearchUrl(query, site), source: "ebay", market: site }, productId, tag)} rel={REL} target="_blank" className={ALL}>
           Search eBay →
         </a>
@@ -51,11 +58,25 @@ export function QuickEbayListings({ ads, query, productId, page = false, classNa
                 </span>
                 <span className="mt-1.5 line-clamp-2 h-8 text-xs leading-4 text-muted">{t.name}</span>
                 <span className="mt-0.5 whitespace-nowrap text-sm font-extrabold tabular-nums text-ink">{price}</span>
-                <span className="mt-1.5 flex h-8 items-center justify-center whitespace-nowrap rounded-md bg-[#0064d2] text-xs font-bold text-[#ffffff]">View on eBay</span>
+                <span className="mt-1.5 flex h-8 items-center justify-center whitespace-nowrap rounded-md bg-[#15803d] text-xs font-bold text-[#ffffff]">{DEAL_LABEL}</span>
               </a>
             </li>
           );
         })}
+        {!tiles.length &&
+          searches.map((t) => (
+            <li key={`s-${t.key}`} data-ebay-search="" className="w-[7.75rem] shrink-0 lg:w-[calc((100%-1.75rem)/4.15)]">
+              <a href={goHref({ url: ebaySearchUrl(t.query, site), source: "ebay", market: site }, t.id, tag)} rel={REL} target="_blank" title={`${t.name} on eBay`} className="flex h-full flex-col rounded-lg border border-line bg-surface p-2 transition-colors hover:border-[#0064d2]/60">
+                {t.image && (
+                  <span className="relative block h-24 w-full overflow-hidden rounded bg-white lg:h-28">
+                    <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain p-1" />
+                  </span>
+                )}
+                <span className="mt-1.5 line-clamp-2 min-h-8 text-xs leading-4 text-muted">{t.name}</span>
+                <span className="mt-auto flex h-8 items-center justify-center whitespace-nowrap rounded-md bg-[#15803d] text-xs font-bold text-[#ffffff]">{checkButtonLabel("ebay")}</span>
+              </a>
+            </li>
+          ))}
       </ul>
     </div>
   );
@@ -94,8 +115,8 @@ export function QuickTcgListings({ ads, searchUrl, page = false, className = "" 
                   <span className="line-clamp-2 text-xs leading-4 text-muted">{t.name}</span>
                   <span className="block whitespace-nowrap text-sm font-extrabold tabular-nums text-ink">{price}</span>
                 </span>
-                <span className="shrink-0 rounded-md bg-[#1f6fe5] px-3 py-1.5 text-xs font-bold text-[#ffffff]" aria-hidden="true">
-                  View
+                <span className="shrink-0 whitespace-nowrap rounded-md bg-[#15803d] px-2.5 py-1.5 text-xs font-bold text-[#ffffff]" aria-hidden="true">
+                  {DEAL_LABEL}
                 </span>
                 <span className="sr-only">, on TCGplayer</span>
               </a>

@@ -12,7 +12,8 @@ import { SITE } from "@/site.config";
 import { CURRENCY, MARKETS, MARKET_LABEL, type Market, type Offer } from "@/lib/site-types";
 import { ago, money } from "@/lib/format";
 import { Flag } from "./Flag";
-import { FETCH_PINNED, goHref, subId, tagged } from "@/lib/affiliate";
+import { FETCH_PINNED, ebaySearchUrl, goHref, subId, tagged } from "@/lib/affiliate";
+import { DEAL_LABEL, buyButtonClass, checkButtonLabel, isPartnerRow } from "@/lib/buy-button";
 import { CartAddButton } from "./cart/CartAddButton";
 import { priceRows, totalCents, type ShipMode } from "@/lib/price-rows";
 import { setShipMode, useShipMode } from "@/lib/ship-mode";
@@ -93,14 +94,14 @@ export function StockAge({ at, preorder, tagged }: { at: string | null | undefin
   );
 }
 
-export function PriceTable({ offers, fx, productId, page, compact = false, maxRows, amazon = null, tableId = PRICE_TABLE_ID, product, image = null, fetchTcg = null, cartTitle, delivery = null, checkedAt, shipTo }: { /** where each market's measured shipping was quoted to (lib/store-shipping.ts) */ shipTo?: Partial<Record<Market, string[]>> } & { /** each kit shop's weekly delivery quote (lib/kit-shipping.ts): a note on its row and the "cheapest delivered" line; never the order or the best price */ delivery?: KitShippingData | null } & { /** Fetch TCG's own price of this card (Australia only, lib/fetchtcg.ts): a paid row pinned under eBay, TCGplayer and Amazon, with the Ad tag, never ranked */ fetchTcg?: FetchRows | null } & { /** the product's picture, for the cart list (components/cart) */ image?: string | null; offers: Offer[]; fx: Record<string, number>; productId: number; page: string; compact?: boolean; /** the quick view lists at most this many rows (owner, 2026-11-17: 10 stores), pinned paid rows first, then the cheapest; the full page lists all */ maxRows?: number; amazon?: Partial<Record<Market, string | AmazonCell>> | null; /** null in the quick view: the page's own table keeps the id the buy bar watches */ tableId?: string | null; /** the product's name: shows "Report a wrong price" under the table */ product?: string; /** the cart's line title where `product` is left out (the quick view) */ cartTitle?: string; /** when the prices were last checked (Meta.updatedAt): the fallback age for rows without their own checkedAt */ checkedAt?: string | null }) {
+export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, compact = false, maxRows, amazon = null, tableId = PRICE_TABLE_ID, product, image = null, fetchTcg = null, cartTitle, delivery = null, checkedAt, shipTo }: { /** what to look for on eBay when this market has no eBay price: the row is then a tagged search, never a number */ ebayQuery?: string; /** the product's own TCGplayer page, for the row with no TCGplayer price (kits have none) */ tcgUrl?: string } & { /** where each market's measured shipping was quoted to (lib/store-shipping.ts) */ shipTo?: Partial<Record<Market, string[]>> } & { /** each kit shop's weekly delivery quote (lib/kit-shipping.ts): a note on its row and the "cheapest delivered" line; never the order or the best price */ delivery?: KitShippingData | null } & { /** Fetch TCG's own price of this card (Australia only, lib/fetchtcg.ts): a paid row pinned under eBay, TCGplayer and Amazon, with the Ad tag, never ranked */ fetchTcg?: FetchRows | null } & { /** the product's picture, for the cart list (components/cart) */ image?: string | null; offers: Offer[]; fx: Record<string, number>; productId: number; page: string; compact?: boolean; /** the quick view lists at most this many rows (owner, 2026-11-17: 10 stores), pinned paid rows first, then the cheapest; the full page lists all */ maxRows?: number; amazon?: Partial<Record<Market, string | AmazonCell>> | null; /** null in the quick view: the page's own table keeps the id the buy bar watches */ tableId?: string | null; /** the product's name: shows "Report a wrong price" under the table */ product?: string; /** the cart's line title where `product` is left out (the quick view) */ cartTitle?: string; /** when the prices were last checked (Meta.updatedAt): the fallback age for rows without their own checkedAt */ checkedAt?: string | null }) {
   const { market, setMarket } = useMarket();
   const [showOut, setShowOut] = useState(false);
   const { filter, setFilter, expanded, setExpanded } = useRowFilter();
   const anchor = useAnchor();
   // TCGplayer, eBay and Amazon lead the one table (owner, 2026-12-02), then the stores by delivered total; the cheapest row, whichever
-  // it is, wears the Best price tag. Amazon is drawn exactly like a store row, with the same button, tagged "Ad"
-  // (owner, 2026-11-01), and with no Amazon price there is no row (owner, 2026-11-12); Amazon is never ranked and
+  // it is, wears the Best price tag. All three rows are always drawn (owner, 2027-01-02: "EVEN IF THERE ISNT A PRICE"): with no price the
+  // row is a tagged search and its button says "Check on …", never a number. Amazon shows only its API's price, is never ranked and
   // never the cheapest. Both marketplaces keep the store row's thumbs and cart button (lib/cart-list.ts: manual lines
   // on their tagged links).
   // "Price + shipping" (default) or "Item price" (Reddit feedback, 2026-12-21; lib/ship-mode.ts): the paid rows stay pinned on top in both.
@@ -135,11 +136,37 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
       </span>}
     </div>
   );
+  // A string is the tagged search; a cell (lib/amazon-live.ts) is the item's own page, with this build's price while under 24 hours old.
+  const amazonCell = amazon?.[market];
+  const amazonUrl = typeof amazonCell === "string" ? amazonCell : amazonCell?.url;
+  const amazonLive = typeof amazonCell === "object" ? amazonCell.live : undefined;
+  const ebaySite = market === "UK" || market === "AU" || market === "CA" ? market : "US";
+  // The rows that lead the table: the pinned ones and a marketplace's last known price (lib/price-rows.ts `lead`).
+  const isLead = (o: Offer) => pinned.includes(o) || (!!o.stale && (o.source === "tcgplayer" || o.source === "ebay"));
+  const checkRow = (source: "tcgplayer" | "ebay" | "amazon", name: string, url: string, at: string) => (
+    <tr key={`check-${source}`} data-check-row={source} className="border-t border-line">
+      <td className="px-2 py-2.5 min-[360px]:px-3">
+        <span className="font-medium text-ink [overflow-wrap:anywhere]">{name}</span>
+        <span className="ad-pill ml-2">Ad</span>
+      </td>
+      <td className="hidden px-3 py-2.5 text-xs text-muted sm:table-cell">See today&apos;s listings on {name}</td>
+      <td className="px-3 py-2.5 text-right text-muted"><span aria-hidden="true">–</span><span className="sr-only">No price held</span></td>
+      <td className="py-2.5 pl-1 pr-2 text-right min-[360px]:px-3">
+        <a href={goHref({ url, source, market: source === "ebay" ? ebaySite : source === "tcgplayer" ? "US" : market }, productId, `${page}_${at}`)} rel="sponsored nofollow noopener" target="_blank" className={`${buyButtonClass(source)} min-h-11 text-center max-sm:max-w-[5.5rem] max-sm:leading-tight sm:whitespace-nowrap`}>
+          {checkButtonLabel(source)} <span aria-hidden="true" className="hidden sm:inline">↗</span>
+        </a>
+      </td>
+    </tr>
+  );
+  const tcgSearchRow = tcgUrl && !rows.some((o) => isLead(o) && o.source === "tcgplayer") ? checkRow("tcgplayer", "TCGplayer", tcgUrl, "pinned_search") : null;
+  const ebaySearchRow = ebayQuery && !rows.some((o) => isLead(o) && o.source === "ebay") ? checkRow("ebay", ebaySite === "US" ? "eBay" : `eBay ${ebaySite}`, ebaySearchUrl(ebayQuery, ebaySite), "pinned_search") : null;
+  const amazonSearchRow = amazonUrl && !amazonLive ? checkRow("amazon", "Amazon", amazonUrl, "pinned") : null;
   if (!rows.length)
     return (
       <div className="overflow-hidden rounded-xl border border-dashed border-line">
         {picker}
-        <p className="p-4 text-sm text-muted">No live listings in {MARKET_LABEL[market]} right now. Try another market above, or check eBay below.</p>
+        {(tcgSearchRow || ebaySearchRow || amazonSearchRow) && <table className="w-full text-sm"><tbody>{tcgSearchRow}{ebaySearchRow}{amazonSearchRow}</tbody></table>}
+        <p className="border-t border-line p-4 text-sm text-muted">No store listings in {MARKET_LABEL[market]} right now. Try another market above.</p>
         {product && <div className="px-4 pb-3"><ReportPrice product={product} region={market} buttonClassName="btn-ghost px-3 py-1.5" /></div>}
       </div>
     );
@@ -177,10 +204,6 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
       </td>
     </tr>
   ) : null;
-  // A string is the tagged search; a cell (lib/amazon-live.ts) is the item's own page, with this build's price while under 24 hours old.
-  const amazonCell = amazon?.[market];
-  const amazonUrl = typeof amazonCell === "string" ? amazonCell : amazonCell?.url;
-  const amazonLive = typeof amazonCell === "object" ? amazonCell.live : undefined;
   const amazonCart = amazonUrl && amazonLive?.cents ? { href: tagged(amazonUrl, subId(market, `${page}_cart`, productId)), productUrl: amazonUrl, storeName: "Amazon", title: product ?? "", priceCents: amazonLive.cents, currency: amazonLive.currency ?? cur, image } : null;
   const amazonRow = amazonUrl && amazonLive ? (
     <tr data-amazon-row className={`border-t border-line ${PIN_OUTLINE.amazon}`}>
@@ -195,13 +218,13 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
       <td className="px-3 py-2.5 text-right">
         <span className="inline-flex items-center justify-end gap-2">
           {!compact && amazonCart && <CartAddButton {...amazonCart} className="hidden text-muted sm:inline-flex" />}
-          <a href={goHref({ url: amazonUrl, source: "amazon", market }, productId, `${page}_pinned`)} rel="sponsored nofollow noopener" target="_blank" className="btn-soft min-h-11 whitespace-nowrap px-3 py-1.5">
-            View deal <span aria-hidden="true">↗</span>
+          <a href={goHref({ url: amazonUrl, source: "amazon", market }, productId, `${page}_pinned`)} rel="sponsored nofollow noopener" target="_blank" className={`${buyButtonClass("amazon")} min-h-11 whitespace-nowrap`}>
+            {DEAL_LABEL} <span aria-hidden="true">↗</span>
           </a>
         </span>
       </td>
     </tr>
-  ) : null;
+  ) : amazonSearchRow;
   // Fetch TCG (Australia only), a paid row with the small Ad tag and our referral link, never "Best price": not pinned since 2027-01-02 (FETCH_PINNED false, owner: "It shouldn't be at the very top if it's not cheap").
   // It sorts by price among the stores.
   // Every click goes through /go (buy_click, source "fetchtcg"); the cart link is tagged too.
@@ -228,8 +251,8 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
           <td className="px-3 py-2.5 text-right">
             <span className="inline-flex items-center justify-end gap-2">
             {!compact && <CartAddButton href={cartHref} productUrl={r.url} storeName="Fetch TCG" title={product ?? cartTitle ?? "Item"} detail={r.condition} priceCents={r.priceCents} currency="AUD" image={image} className="hidden text-muted sm:inline-flex" />}
-            <a href={goHref({ url: r.url, source: "fetchtcg", market: "AU" }, productId, FETCH_PINNED ? `${page}_pinned` : page)} rel="sponsored nofollow noopener" target="_blank" className="btn-soft px-3 py-1.5 min-h-10 whitespace-nowrap">
-              View on Fetch TCG <span aria-hidden="true">↗</span>
+            <a href={goHref({ url: r.url, source: "fetchtcg", market: "AU" }, productId, FETCH_PINNED ? `${page}_pinned` : page)} rel="sponsored nofollow noopener" target="_blank" className={`${buyButtonClass("fetchtcg")} min-h-10 whitespace-nowrap`}>
+              {DEAL_LABEL} <span aria-hidden="true">↗</span>
             </a>
             </span>
           </td>
@@ -248,7 +271,9 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
   }
   const pinnedFetch = FETCH_PINNED ? fetchNodes.map((f) => f.node) : [];
   // Amazon is the row right under the last pinned row (TCGplayer, then eBay), first when there is none.
-  const amazonAfter = shown.reduce((at, o, i) => (pinned.includes(o) ? i : at), -1);
+  const amazonAfter = shown.reduce((at, o, i) => (isLead(o) ? i : at), -1);
+  // eBay's search row goes right under TCGplayer's own, or opens the table when that row is a search too.
+  const tcgAt = shown.findIndex((o) => isLead(o) && o.source === "tcgplayer");
   // A store's paid Store spotlight (SITE.storeSpotlight): under the full product page's table, never in it, never in the quick view and
   // never under a compact table (the pre-order list draws one per product: one box per page, one click counter);
   // only for the visitor's market, where that store has this in stock. It never changes the rows' order.
@@ -270,6 +295,8 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
           </tr>
         </thead>
         <tbody>
+          {tcgSearchRow}
+          {tcgAt < 0 && ebaySearchRow}
           {amazonAfter < 0 && amazonRow}
           {amazonAfter < 0 && pinnedFetch}
           {shown.map((o, i) => {
@@ -320,12 +347,13 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
                     {!compact && o.inStock && (
                       <CartAddButton href={tagged(o.url, subId(o.market, `${page}_cart`, productId), { checkout: true })} productUrl={o.url} storeName={sourceName(o)} title={product ?? cartTitle ?? o.title} detail={o.printing && o.printing !== "Normal" ? o.printing : null} priceCents={o.cents} currency={o.currency} image={image} className="hidden text-muted sm:inline-flex" />
                     )}
-                    <a href={goHref(o, productId, pinned.includes(o) ? `${page}_pinned` : page)} rel="sponsored nofollow noopener" target="_blank" className={`min-h-11 whitespace-nowrap ${loud ? "btn-primary px-3 py-1.5" : o.inStock ? "btn-soft px-3 py-1.5" : "btn-ghost px-3 py-1.5 opacity-80"}`}>
-                      {loud ? "Buy now" : o.inStock ? "View deal" : "View"} <span aria-hidden="true" className="max-[359px]:hidden">↗</span>
+                    <a href={goHref(o, productId, pinned.includes(o) ? `${page}_pinned` : page)} rel="sponsored nofollow noopener" target="_blank" className={`min-h-11 text-center max-sm:leading-tight sm:whitespace-nowrap ${buyButtonClass(o.source)} ${o.stale && isPartnerRow(o.source) ? "max-sm:max-w-[5.5rem]" : "whitespace-nowrap"}`}>
+                      {o.stale && isPartnerRow(o.source) ? checkButtonLabel(o.source) : DEAL_LABEL} <span aria-hidden="true" className="max-[359px]:hidden">↗</span>
                     </a>
                     </span>
                   </td>
                 </tr>
+                {i === tcgAt && ebaySearchRow}
                 {i === amazonAfter && amazonRow}
                 {i === amazonAfter && pinnedFetch}
               </Fragment>

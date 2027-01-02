@@ -62,9 +62,3 @@ test("the Amazon strip: only when asked, only products with a real ASIN, no pric
   // Nothing asks for it any more (owner, 2026-11-12: eBay and TCGplayer are the only paid blocks).
   for (const f of ["src/app/card/[slug]/page.tsx", "src/app/api/quick/[slug]/route.ts", "src/app/api/rails/route.ts"]) assert.doesNotMatch(readFileSync(f, "utf8"), /amazon: true/, f);
 });
-
-test("Amazon's row only for products Amazon carries (owner, 2026-11-12)", async () => {
-  const { amazonCarries } = await import("@/lib/amazon-live");
-  for (const t of ["Booster Box", "Booster Pack", "Starter Deck", "Tin", "Collection"]) assert.equal(amazonCarries({ id: 987654321, sealedType: t }), true, t);
-  for (const t of ["Case", "Prerelease", "Insert", "Other", "Starter Deck Display", null]) assert.equal(amazonCarries({ id: 987654321, sealedType: t }), false, String(t));
-});

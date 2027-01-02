@@ -209,6 +209,9 @@ export function goHref(o: { url: string; source: string; market: string; inStock
   return `/go?${q}`;
 }
 
+/** A product's own TCGplayer page (our product ids are TCGplayer's): /go tags it. */
+export const tcgProductUrl = (id: number): string => `https://www.tcgplayer.com/product/${id}`;
+
 export function ebaySearchUrl(query: string, market: "US" | "UK" | "AU" | "CA" = "US"): string {
   const host = { US: "www.ebay.com", UK: "www.ebay.co.uk", AU: "www.ebay.com.au", CA: "www.ebay.ca" }[market];
   return `https://${host}/sch/i.html?_nkw=${encodeURIComponent(query)}&_sop=15`;
