@@ -8,7 +8,7 @@ test("the table has no separate Marketplaces block: the marketplaces lead the on
   const s = readFileSync(new URL("../src/components/PriceTable.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(s, /data-marketplaces/);
   assert.doesNotMatch(s, /const below = /);
-  assert.match(s, /const amazonAfter = shown\.reduce\(\(at, o, i\) => \(pinned\.includes\(o\) \? i : at\), -1\);/, "Amazon sits right under the last pinned row");
+  assert.match(s, /const amazonAfter = shown\.reduce\(\(at, o, i\) => \(isLead\(o\) \? i : at\), -1\);/, "Amazon sits right under the last pinned row");
   assert.match(s, /best && <BestPriceTag/, "the Best price tag goes on the cheapest row, whichever it is");
   assert.doesNotMatch(s, /btn-amazon/);
 });

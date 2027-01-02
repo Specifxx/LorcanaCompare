@@ -9,7 +9,7 @@ test("the Amazon row's link uses the same button as the other rows, keeping rel 
   const table = read("src/components/PriceTable.tsx");
   const row = table.slice(table.indexOf("data-amazon-row"));
   const link = /<a href=\{goHref\(\{ url: amazonUrl[^>]*>/.exec(row)?.[0] ?? "";
-  assert.match(link, /className="btn-soft min-h-11 /);
+  assert.match(link, /className=\{`\$\{buyButtonClass\("amazon"\)\} min-h-11 /);
   assert.match(link, /rel="sponsored nofollow noopener"/);
   assert.match(link, /_pinned/);
   assert.doesNotMatch(link, /btn-amazon/);

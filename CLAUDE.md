@@ -86,7 +86,7 @@ serve every store; a store without API access is skipped. `tests/amazon-api.test
 ## Quick view order (owner, 2026-12-28)
 
 Listings lead it: TCGplayer's under the photo on the left; eBay's at the top on the right, then the price history, then the price rows
-(`components/QuickListings.tsx`). Never move them below the rows. An empty block is not drawn; no Amazon in them.
+(`components/QuickListings.tsx`). Never move them below the rows. An empty TCGplayer block is not drawn; eBay's always is (2027-01-02); no Amazon in them.
 **Product pages the same (owner, 2026-12-30):** left photo and name, TCGplayer's listings, the alert, facts; right eBay's listings, price history, price
 rows. No best-price box, no jump links. `tests/item-page-order.test.ts`.
 
@@ -147,6 +147,14 @@ of deals on several products may name each row's store. `tests/no-price-spotligh
 `GUTTER_ADS_ON` stays false. **TCGplayer first, eBay second, Amazon third (owner, 2027-01-02: "number 1 TCG Player, number 2 would be
 eBay, and then number 3 would be Amazon"):** in every strip, ad, pinned row, listing block and buy button. The strip's tiles still take turns, TCGplayer's first. Replaces every older
 "eBay first" line. Computer item pages keep their two columns; on a phone TCGplayer's block comes before eBay's. `tests/ebay-attention.test.ts`.
+
+## Three rows first, one button (owner, 2027-01-02)
+
+"CAN WE MAKE THE BUTTON THE SAME - View Deal ... ALL OTHER VIEW DEALS SHOULD BE GREY - BUT THE EBAY AND TCG PLAYER AND AMAZON ONES ARE GREEN"; "EVEN IF THERE ISNT A
+PRICE - THE TOP THREE ROWS SHOULD BE 1. TCGPLAYER, 2. EBAY, 3. AMAZON - AND IF THERE IS NO PRICE JUST MAKE THE BUTTON SAY "CHECK ON XXX"". Every price table and quick
+view opens with those three rows, always. A price: "View deal". None: a tagged search with "Check on TCGplayer / eBay / Amazon" and no number. Those three buttons are
+green, every other store's is grey. With no eBay listing stored, the eBay block shows tagged search tiles (never an API call, never a price). Amazon only ever shows its API's price.
+Replaces every older line on button words and colours, "an empty block is not drawn" for eBay, and "no Amazon" in price rows. `tests/three-rows.test.ts`.
 
 ## Cases first in every ad (owner, 2026-12-31)
 

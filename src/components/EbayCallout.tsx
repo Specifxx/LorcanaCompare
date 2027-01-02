@@ -49,8 +49,8 @@ export function EbayCallout({ offers, productId, query }: { offers: Offer[]; pro
         <p className="flex-1 text-sm text-muted">No matching Buy It Now listing on our last check.</p>
       )}
       {stalePick && (
-        <a href={goHref(stalePick, productId, "card-ebay")} rel="sponsored nofollow noopener" target="_blank" className="btn-ghost min-h-11">
-          Buy on eBay
+        <a href={goHref(stalePick, productId, "card-ebay")} rel="sponsored nofollow noopener" target="_blank" className="btn-buy min-h-11">
+          {pick ? "View deal" : "Check on eBay"}
         </a>
       )}
       <a href={goHref({ url: ebaySearchUrl(query, searchMarket), source: "ebay", market: searchMarket }, productId, "card-ebay-search")} rel="sponsored nofollow noopener" target="_blank" className="text-sm font-semibold text-brand hover:underline">

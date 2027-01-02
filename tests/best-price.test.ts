@@ -33,11 +33,11 @@ test("an affiliate cheapest row keeps the full highlight and no hint", () => {
   assert.deepEqual(bestTreatment(null, []), { loud: true, hint: null });
 });
 
-test("the price table only draws the green tint, the green chip and the filled button when the treatment is loud", () => {
+test("the price table only draws the green tint and the green chip when the treatment is loud", () => {
   const src = readFileSync("src/components/PriceTable.tsx", "utf8");
   assert.match(src, /const loud = best && treatment\.loud/);
   assert.match(src, /\$\{loud && !pinned\.includes\(o\) \? "bg-open-soft\/40" : ""\}/, "a paid row is never tinted (owner, 2026-12-05)");
-  assert.match(src, /loud \? "btn-primary px-3 py-1\.5"/);
+  assert.match(src, /buyButtonClass\(o\.source\)/, "the button's colour is the shop's, never the cheapest row's (owner, 2027-01-02)");
   assert.doesNotMatch(src, /best \? "btn-primary/);
   const tag = readFileSync("src/components/BestPriceTag.tsx", "utf8");
   const plain = tag.slice(tag.indexOf("data-best-plain"));
