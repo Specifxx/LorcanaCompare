@@ -98,6 +98,8 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: npx tsx scripts/launch-cards.ts
+      - name: Local events (tcgcompare's daily read of shops' own tickets; never fatal)
+        run: npx tsx scripts/events-sync.ts lorcana || true
       - name: Commit data (the main run's commit is the daily release)
         env:
           RELEASE: ${{ github.event.schedule != '17 18 * * *' && '1' || '' }}
